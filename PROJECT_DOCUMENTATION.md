@@ -40,6 +40,13 @@ Le voci più recenti vanno in cima. Formato:
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
 
+### 2026-12-21 — Niente firma di Claude nei commit
+- **Tipo:** Fix puntuale
+- **Riferimenti:** —
+- **Cosa:** rimossa la riga `Co-Authored-By` di Claude dal commit iniziale (ora `794062c`); aggiunte in `CLAUDE.md` la regola che vieta attribuzioni a Claude in commit e pull request e la convenzione dei messaggi di commit (italiano, prefisso convenzionale).
+- **Perché:** richiesta dell'utente.
+- **File principali:** `CLAUDE.md`
+
 ### 2026-12-21 — Constitution v1.1.1: eccezione per le migrazioni EF Core
 - **Tipo:** Setup
 - **Riferimenti:** `.specify/memory/constitution.md` (Principio IV)

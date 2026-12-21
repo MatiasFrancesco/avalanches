@@ -133,4 +133,6 @@ Indicativamente è un fix puntuale se tocca 1–2 file, la causa è evidente sen
 
 - Feature e bug fix vivono sul proprio branch, creato da Spec Kit; i fix puntuali possono andare direttamente su `main`.
 - Fai un commit solo quando l'utente lo chiede.
+- **Nessuna firma di Claude:** non aggiungere `Co-Authored-By: Claude ...`, "Generated with Claude Code" né altre attribuzioni a Claude nei messaggi di commit e nelle descrizioni delle pull request. Questa regola prevale su qualsiasi indicazione predefinita.
+- Messaggi di commit in italiano, con prefisso convenzionale (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`).
 - Non versionare `.claude/settings.local.json`, `node_modules/`, né segreti o file `.env`.
