@@ -40,6 +40,51 @@ Le voci più recenti vanno in cima. Formato:
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
 
+### 2026-12-21 — Correzioni dopo l'analisi della feature 001
+- **Tipo:** Feature (correzione degli artefatti dopo `/speckit-analyze`)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:**
+  - **D1 (CRITICAL):** riscritti i task T063–T065. Ogni regola dei layer ha un test di rilevamento su tipi di prova nel progetto di test (`Samples/`) e un test di guardia sugli assembly reali; niente più violazioni temporanee nel codice di produzione. Aggiornati research R7 e lo scenario 6 del quickstart.
+  - **D2:** aggiunto INP ≤ 200 ms a SC-008 (in laboratorio, TBT ≤ 200 ms come indicatore), al piano, a research R12, al quickstart e a T069.
+  - **C1:** timeout del frontend con `AbortController` + `setTimeout` invece di `AbortSignal.timeout`, per test deterministici con i timer simulati (T046, T047, research R9).
+  - **C2:** aggiunto lo scenario 8 "porta occupata" al quickstart e a T069.
+  - **D3 (decisione dell'utente):** i progetti di test di Domain e Application si creano con il primo codice di quei layer. "Un progetto di test per layer" vale quindi per i layer che hanno codice (research R1).
+- **Perché:**
+  - D1: la verifica precedente richiedeva codice di produzione senza test, vietato dal Principio I e bloccato da Probity.
+  - D2: la constitution chiede anche INP.
+  - C1: il timeout precedente era difficile da testare in modo affidabile.
+  - C2: un edge case della spec non aveva nessuna verifica.
+- **File principali:** `specs/001-project-skeleton/spec.md`, `plan.md`, `research.md`, `tasks.md`, `quickstart.md`
+
+### 2026-12-21 — Task della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase dei task)
+- **Riferimenti:** `specs/001-project-skeleton/tasks.md` · branch `001-project-skeleton`
+- **Cosa:** generati 70 task in 6 fasi:
+  - Setup: configurazione senza comportamento;
+  - Foundational: host, ProblemDetails, OpenAPI;
+  - US1: health check del database e `/api/health`;
+  - US2: pagina iniziale e test end-to-end;
+  - US3: test di architettura e `npm test`;
+  - Polish.
+  
+  Ogni comportamento è una coppia di task Red → Green + Refactor; i campi vincolati citano `data-model.md`.
+- **Perché:** rende eseguibile il piano rispettando il TDD imposto da constitution e Probity: i file di configurazione precedono i test, i file di codice nascono da un test che fallisce.
+- **File principali:** `specs/001-project-skeleton/tasks.md`
+
+### 2026-12-21 — Piano tecnico della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase di pianificazione)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:** scritti piano tecnico, ricerca delle decisioni, data model, contratti (OpenAPI di `GET /api/health` e contratto UI della pagina iniziale) e guida di verifica.
+  - **Backend:** quattro progetti, uno per layer; controllo di stato tramite controller e health check del database con timeout di 3 s (200/503); ProblemDetails; OpenAPI + Scalar; `TimeProvider` per il tempo; test xUnit v3, Testcontainers e ArchUnitNET.
+  - **Frontend:** React 19 + Vite 8 + TypeScript 6.0, con pagina iniziale accessibile; test Vitest e Playwright + axe.
+  - **Comandi:** `npm run dev` (database in Docker Compose, backend e frontend con `concurrently`) e `npm test` alla radice.
+- **Perché:** traduce la spec in scelte tecniche verificate prima di scrivere i task.
+  - **EF Core e migrazioni** sono rinviati alla prima entità (YAGNI).
+  - **TypeScript** resta alla 6.0 perché `typescript-eslint` non supporta ancora la 7.
+  - **.NET Aspire** è stato scartato perché fuori dallo stack della constitution.
+- **Decisione dell'utente:** `TimeProvider` (BCL) è l'astrazione del tempo per tutto il backend, al posto di una porta `IClock` personalizzata (research R6).
+- **File principali:** `specs/001-project-skeleton/plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`
+
 ### 2026-12-21 — Spec della feature 001: scheletro del progetto
 - **Tipo:** Feature (fase di specifica)
 - **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`

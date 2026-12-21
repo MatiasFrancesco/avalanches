@@ -130,7 +130,7 @@ Lo sviluppatore esegue con un solo comando tutti i test automatici di backend e 
 - **SC-005**: L'intera suite di test si esegue con un comando e termina in meno di 5 minuti su una macchina di sviluppo (escluso il primo download delle dipendenze).
 - **SC-006**: Una dipendenza vietata tra livelli introdotta di proposito fa fallire la suite nel 100% dei casi.
 - **SC-007**: La pagina iniziale non ha violazioni di accessibilità gravi o critiche ai controlli automatici, ed è pienamente utilizzabile da tastiera.
-- **SC-008**: Nella build di produzione locale la pagina iniziale rispetta le soglie della constitution: LCP ≤ 2,5 s, CLS ≤ 0,1.
+- **SC-008**: Nella build di produzione locale la pagina iniziale rispetta le soglie della constitution: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1. INP richiede interazioni reali: nella misura di laboratorio si usa come indicatore il Total Blocking Time (≤ 200 ms).
 
 ## Assumptions
 
