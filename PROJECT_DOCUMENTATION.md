@@ -40,6 +40,13 @@ Le voci più recenti vanno in cima. Formato:
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
 
+### 2026-12-21 — Spec della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase di specifica)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:** scritta la specifica dello scheletro funzionante: database, backend e frontend avviabili con un solo comando; controllo di stato del backend con verifica del database; pagina iniziale con disclaimer e stato del servizio; un comando per tutti i test, compresi i test di architettura. Chiariti con l'utente tre punti: database incluso, avvio con un comando, CI rinviata a una feature separata.
+- **Perché:** è la base da cui partiranno tutte le feature sui bollettini. Non contiene ancora codice: il prossimo passo è `/speckit-plan`.
+- **File principali:** `specs/001-project-skeleton/spec.md`, `specs/001-project-skeleton/checklists/requirements.md`, `.specify/feature.json`
+
 ### 2026-12-21 — Niente firma di Claude nei commit
 - **Tipo:** Fix puntuale
 - **Riferimenti:** —
