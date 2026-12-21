@@ -165,54 +165,58 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`; scr
 
 ### Client API: `fetchSystemStatus` (research R9)
 
-- [ ] T042 [P] [US2] [Red] Creare `frontend/src/features/system-status/api/fetchSystemStatus.test.ts` con il test "restituisce operational quando il report è healthy": risposta 200 simulata con `vi.stubGlobal('fetch', …)`, risultato `kind: 'operational'` ([data-model.md](./data-model.md) `SystemStatusView.kind`). Stub che lancia un errore. Vedere fallire.
-- [ ] T043 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/api/fetchSystemStatus.ts`: `GET /api/health`, con i tipi `HealthReport` e `SystemStatusView` da [data-model.md](./data-model.md) (`HealthReportDto.status`, `HealthStatus`, `SystemStatusView.kind`). Suite verde.
-- [ ] T044 [US2] [Red] Aggiungere in `fetchSystemStatus.test.ts` i test "restituisce impaired con i componenti coinvolti" (503 `unhealthy` con `database` `unhealthy`, e 200 `degraded`): il risultato atteso è `kind: 'impaired'` con `affectedComponents: ['database']` ([data-model.md](./data-model.md) `SystemStatusView.kind`, `SystemStatusView.affectedComponents`, `HealthComponentDto.status`). Un test alla volta. Vedere fallire.
-- [ ] T045 [US2] [Green + Refactor] Gestire `impaired` in `fetchSystemStatus.ts`. Suite verde.
-- [ ] T046 [US2] [Red] Aggiungere in `fetchSystemStatus.test.ts` i test che portano a `unavailable` ([data-model.md](./data-model.md) `SystemStatusView.kind`), uno alla volta, ciascuno seguito dal suo Green (T047):
+- [X] T042 [P] [US2] [Red] Creare `frontend/src/features/system-status/api/fetchSystemStatus.test.ts` con il test "restituisce operational quando il report è healthy": risposta 200 simulata con `vi.stubGlobal('fetch', …)`, risultato `kind: 'operational'` ([data-model.md](./data-model.md) `SystemStatusView.kind`). Stub che lancia un errore. Vedere fallire.
+- [X] T043 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/api/fetchSystemStatus.ts`: `GET /api/health`, con i tipi `HealthReport` e `SystemStatusView` da [data-model.md](./data-model.md) (`HealthReportDto.status`, `HealthStatus`, `SystemStatusView.kind`). Suite verde.
+- [X] T044 [US2] [Red] Aggiungere in `fetchSystemStatus.test.ts` i test "restituisce impaired con i componenti coinvolti" (503 `unhealthy` con `database` `unhealthy`, e 200 `degraded`): il risultato atteso è `kind: 'impaired'` con `affectedComponents: ['database']` ([data-model.md](./data-model.md) `SystemStatusView.kind`, `SystemStatusView.affectedComponents`, `HealthComponentDto.status`). Un test alla volta. Vedere fallire.
+- [X] T045 [US2] [Green + Refactor] Gestire `impaired` in `fetchSystemStatus.ts`. Suite verde.
+- [X] T046 [US2] [Red] Aggiungere in `fetchSystemStatus.test.ts` i test che portano a `unavailable` ([data-model.md](./data-model.md) `SystemStatusView.kind`), uno alla volta, ciascuno seguito dal suo Green (T047):
   - errore di rete;
   - nessuna risposta entro 5 s: `vi.useFakeTimers()`, un `fetch` simulato che resta in attesa finché il segnale non viene annullato, poi `vi.advanceTimersByTimeAsync(5000)`;
   - codice HTTP diverso da 200/503 (es. 500);
   - corpo non conforme a `HealthReport`.
-- [ ] T047 [US2] [Green + Refactor] In `fetchSystemStatus.ts`:
+- [X] T047 [US2] [Green + Refactor] In `fetchSystemStatus.ts`:
   - timeout con `AbortController` + `setTimeout`, usando la costante con nome `STATUS_REQUEST_TIMEOUT_MS = 5000` e annullando il timer al termine della richiesta. Non `AbortSignal.timeout`: è nativo e i timer simulati di Vitest non lo controllano (research R9);
   - type guard sul corpo;
   - nessuna eccezione propagata al chiamante.
   
   Suite verde.
+  
+  *(Esito: 11 test. Oltre ai casi elencati, test di caratterizzazione per 200 `degraded`, corpo con `components` non array e report senza componenti; test separati per stato del report non riconosciuto, componente con stato non riconosciuto e `checkedAt` mancante, che hanno guidato le type guard una alla volta.)*
 
 ### Testi dello stato ([contracts/ui-home.md](./contracts/ui-home.md))
 
-- [ ] T048 [P] [US2] [Red] Creare `frontend/src/features/system-status/systemStatusMessages.test.ts`. Per ogni `SystemStatusView.kind` ([data-model.md](./data-model.md)), testo principale e dettagli come nella tabella "Messaggi di stato" del contratto UI. `database` → "Database non raggiungibile"; un nome sconosciuto si mostra così come arriva. Un test alla volta. Vedere fallire.
-- [ ] T049 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/systemStatusMessages.ts`, con i testi come costanti con nome. Suite verde.
+- [X] T048 [P] [US2] [Red] Creare `frontend/src/features/system-status/systemStatusMessages.test.ts`. Per ogni `SystemStatusView.kind` ([data-model.md](./data-model.md)), testo principale e dettagli come nella tabella "Messaggi di stato" del contratto UI. `database` → "Database non raggiungibile"; un nome sconosciuto si mostra così come arriva. Un test alla volta. Vedere fallire.
+- [X] T049 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/systemStatusMessages.ts`, con i testi come costanti con nome. Suite verde. *(Esito: la variante `{ kind: 'checking' }` di `SystemStatusView` è stata aggiunta in `fetchSystemStatus.ts` quando il primo test l'ha richiesta. `describeSystemStatus` è uno `switch` esaustivo su `kind`.)*
 
 ### Componenti
 
-- [ ] T050 [US2] [Red] Creare `frontend/src/features/system-status/SystemStatus.test.tsx`. Il componente riceve una funzione `loadStatus` e mostra in `role="status"`:
+- [X] T050 [US2] [Red] Creare `frontend/src/features/system-status/SystemStatus.test.tsx`. Il componente riceve una funzione `loadStatus` e mostra in `role="status"`:
   - prima "Verifica dello stato del servizio in corso…";
   - poi "Servizio operativo".
   
   Vedere fallire.
-- [ ] T051 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/SystemStatus.tsx`: regione `role="status"` con `aria-live="polite"`, testi da `systemStatusMessages`, icona solo decorativa (`aria-hidden`). Suite verde.
-- [ ] T052 [US2] [Red] Aggiungere in `SystemStatus.test.tsx` i casi `impaired` (testo principale e una riga per componente) e `unavailable` (testo principale e "Riprova più tardi."). Un test alla volta. Vedere fallire.
-- [ ] T053 [US2] [Green + Refactor] Completare il rendering di `impaired` e `unavailable` in `SystemStatus.tsx`. Suite verde.
-- [ ] T054 [P] [US2] [Red] Creare `frontend/src/shared/ui/Disclaimer.test.tsx`: il testo del disclaimer è quello di [contracts/ui-home.md](./contracts/ui-home.md). Vedere fallire.
-- [ ] T055 [US2] [Green + Refactor] Implementare `frontend/src/shared/ui/Disclaimer.tsx`. Suite verde.
-- [ ] T056 [US2] [Red] Creare `frontend/src/app/App.test.tsx`: un `banner` con titolo di livello 1 "Valanghe", un `main` con la regione di stato e il disclaimer visibile fuori dalla regione di stato. `loadStatus` è iniettabile per il test. Vedere fallire.
-- [ ] T057 [US2] [Green + Refactor] Implementare `frontend/src/app/App.tsx`, che compone `SystemStatus` (con `fetchSystemStatus` come default) e `Disclaimer`. Suite verde.
+- [X] T051 [US2] [Green + Refactor] Implementare `frontend/src/features/system-status/SystemStatus.tsx`: regione `role="status"` con `aria-live="polite"`, testi da `systemStatusMessages`, icona solo decorativa (`aria-hidden`). Suite verde. *(Esito: nessuna icona, che il contratto UI dichiara facoltativa. In `frontend/src/test/setup.ts` è stato aggiunto `cleanup()` dopo ogni test: con i globals di Vitest disattivati Testing Library non lo registra da sola.)*
+- [X] T052 [US2] [Red] Aggiungere in `SystemStatus.test.tsx` i casi `impaired` (testo principale e una riga per componente) e `unavailable` (testo principale e "Riprova più tardi."). Un test alla volta. Vedere fallire. *(Esito: `impaired` è fallito come atteso; `unavailable` è passato subito, perché il rendering dei dettagli era già generico, e resta come caratterizzazione.)*
+- [X] T053 [US2] [Green + Refactor] Completare il rendering di `impaired` e `unavailable` in `SystemStatus.tsx`. Suite verde.
+- [X] T054 [P] [US2] [Red] Creare `frontend/src/shared/ui/Disclaimer.test.tsx`: il testo del disclaimer è quello di [contracts/ui-home.md](./contracts/ui-home.md). Vedere fallire.
+- [X] T055 [US2] [Green + Refactor] Implementare `frontend/src/shared/ui/Disclaimer.tsx`. Suite verde.
+- [X] T056 [US2] [Red] Creare `frontend/src/app/App.test.tsx`: un `banner` con titolo di livello 1 "Valanghe", un `main` con la regione di stato e il disclaimer visibile fuori dalla regione di stato. `loadStatus` è iniettabile per il test. Vedere fallire. *(Esito: tre test, uno per comportamento, ciascuno con il suo Green.)*
+- [X] T057 [US2] [Green + Refactor] Implementare `frontend/src/app/App.tsx`, che compone `SystemStatus` (con `fetchSystemStatus` come default) e `Disclaimer`. Suite verde. *(Esito: `loadStatus` è una prop obbligatoria senza default, perché nessun test richiedeva il default; `fetchSystemStatus` viene passato da `main.tsx`, che è il punto di composizione.)*
 
 ### End-to-end (Playwright con API simulata tramite `page.route`)
 
-- [ ] T058 [US2] [Red] Creare `frontend/e2e/home.spec.ts` con il test "mostra nome, disclaimer e Servizio operativo": `/api/health` simulata 200 `healthy`; verifica il titolo del documento "Valanghe" e `lang="it"`. Vedere fallire (pagina assente).
-- [ ] T059 [US2] [Green + Refactor] Creare:
+- [X] T058 [US2] [Red] Creare `frontend/e2e/home.spec.ts` con il test "mostra nome, disclaimer e Servizio operativo": `/api/health` simulata 200 `healthy`; verifica il titolo del documento "Valanghe" e `lang="it"`. Vedere fallire (pagina assente).
+- [X] T059 [US2] [Green + Refactor] Creare:
   - `frontend/index.html`: `lang="it"`, `<title>Valanghe</title>`, contenitore root;
   - `frontend/src/main.tsx`: monta `App` in `StrictMode`;
   - `frontend/src/app/app.css`: stili di base, layout fluido, focus visibile, contrasto ≥ 4.5:1.
   
   Suite verde.
-- [ ] T060 [US2] [Red] Aggiungere in `frontend/e2e/home.spec.ts` il test "mostra Servizio non disponibile quando l'API non risponde" (`route.abort()`): il messaggio compare entro 10 s (SC-004). Vedere fallire, oppure registrarlo come caratterizzazione.
-- [ ] T061 [US2] [Red] Aggiungere in `frontend/e2e/home.spec.ts` il test "nessuno scorrimento orizzontale a 360 px" (`scrollWidth <= clientWidth`) e il test "nessuna violazione axe serious o critical" (`@axe-core/playwright`). Un test alla volta. Vedere fallire, oppure registrarli come caratterizzazione.
-- [ ] T062 [US2] [Green + Refactor] Correggere `frontend/src/app/app.css` e i componenti finché T060–T061 passano. Eseguire `npm --prefix frontend run lint`. Suite verde.
+  
+  *(Esito: creati `index.html` e `main.tsx`; `app.css` non ancora, perché nessun test lo richiedeva: la pagina usa gli stili predefiniti del browser.)*
+- [X] T060 [US2] [Red] Aggiungere in `frontend/e2e/home.spec.ts` il test "mostra Servizio non disponibile quando l'API non risponde" (`route.abort()`): il messaggio compare entro 10 s (SC-004). Vedere fallire, oppure registrarlo come caratterizzazione. *(Esito: caratterizzazione, passato subito.)*
+- [X] T061 [US2] [Red] Aggiungere in `frontend/e2e/home.spec.ts` il test "nessuno scorrimento orizzontale a 360 px" (`scrollWidth <= clientWidth`) e il test "nessuna violazione axe serious o critical" (`@axe-core/playwright`). Un test alla volta. Vedere fallire, oppure registrarli come caratterizzazione. *(Esito: entrambi caratterizzazione, passati subito.)*
+- [X] T062 [US2] [Green + Refactor] Correggere `frontend/src/app/app.css` e i componenti finché T060–T061 passano. Eseguire `npm --prefix frontend run lint`. Suite verde. *(Esito: nessuna correzione necessaria; lint, build, 23 test unitari e 4 end-to-end verdi. Scenario 4 verificato a mano con lo stack reale: "Servizio operativo", poi "Servizio con problemi / Database non raggiungibile" con il database fermo, poi "Servizio non disponibile al momento / Riprova più tardi." con l'API ferma.)*
 
 **Checkpoint**: le User Story 1 e 2 funzionano; [quickstart.md](./quickstart.md) scenario 4 verificato a mano con lo stack reale.
 

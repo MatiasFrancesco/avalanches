@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) in corso: backend con `GET /api/health` completato (Phase 1–3); frontend da fare (Phase 4) |
+| Fase | Feature 001 (scheletro) in corso: backend con `GET /api/health` (Phase 1–3) e pagina iniziale con lo stato del servizio (Phase 4) completati; mancano i test di architettura (Phase 5) e la rifinitura (Phase 6) |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173 |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
@@ -84,6 +84,17 @@ Le voci più recenti vanno in cima. Formato:
       - con il db fermo → 503 `unhealthy`;
       - 404 in `problem+json`;
       - OpenAPI e Scalar raggiungibili.
+  - **Phase 4, frontend (T042–T062):**
+    - `fetchSystemStatus` interroga `/api/health` con timeout di 5 s e traduce il report in `SystemStatusView` (`operational`, `impaired` con i componenti coinvolti, `unavailable`). Non propaga eccezioni: errori di rete, timeout, codici diversi da 200/503 e corpi non validi diventano `unavailable`.
+    - `describeSystemStatus` produce i testi del contratto UI per ogni stato, compreso `checking`.
+    - `SystemStatus` mostra i testi in una regione `role="status"` con `aria-live="polite"`. `Disclaimer` mostra il disclaimer.
+    - `App` compone intestazione, stato e disclaimer; `main.tsx` le passa `fetchSystemStatus`. `index.html` ha `lang="it"` e titolo "Valanghe".
+    - Test: 23 unitari (Vitest) e 4 end-to-end (Playwright con API simulata): pagina operativa, API irraggiungibile, nessuno scorrimento a 360 px, nessuna violazione axe serious o critical. Gli ultimi tre sono caratterizzazioni.
+    - Verifica manuale con lo stack reale (quickstart, scenario 4): "Servizio operativo"; con il database fermo "Servizio con problemi / Database non raggiungibile"; con l'API ferma "Servizio non disponibile al momento / Riprova più tardi.".
+    - **Scostamenti:**
+      - `app.css` non è stato creato: nessun test lo richiedeva, e la pagina usa gli stili predefiniti del browser;
+      - niente icona di stato, che il contratto dichiara facoltativa;
+      - `loadStatus` è una prop obbligatoria di `App`, senza default.
   - **Deviazione dal piano:** test su Microsoft Testing Platform invece di VSTest, perché l'SDK .NET 10 lo richiede (research R8 aggiornato).
 - **Interruzione:**
   - Primo stop a T021: Probity ha bloccato la creazione di un nuovo file di test (`OpenApiDocumentTests.cs`), sostenendo che il test non era stato visto fallire prima di essere scritto. Lo stesso era successo con `ProblemDetailsTests.cs`, passato al secondo tentativo con il consenso dell'utente.
@@ -92,7 +103,7 @@ Le voci più recenti vanno in cima. Formato:
     - le altre due chiedendo di vedere il test fallire prima ancora di scriverlo.
   - L'utente ha scelto di fermarsi per rivedere Probity. Il validatore di Probity è un modello senza ragionamento, che vede solo gli ultimi 10 eventi e a volte contraddice le proprie regole (aggiungere un test non richiede di vederlo fallire prima). L'utente aveva scelto l'autorizzazione esplicita in chat per i singoli casi. Si è poi visto che Probity non legge i messaggi dell'utente, e l'utente ha autorizzato le istruzioni aggiuntive (voce sopra).
 - **Perché:** implementazione dello scheletro del progetto.
-- **File principali:** `backend/`, `frontend/`, `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
+- **File principali:** `backend/`, `frontend/` (in Phase 4: `src/features/system-status/`, `src/shared/ui/`, `src/app/`, `src/main.tsx`, `index.html`, `e2e/home.spec.ts`), `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
 
 ### 2026-12-21 — Correzioni dopo l'analisi della feature 001
 - **Tipo:** Feature (correzione degli artefatti dopo `/speckit-analyze`)
