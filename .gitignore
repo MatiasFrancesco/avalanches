@@ -1,0 +1,16 @@
+# Claude Code - impostazioni locali (possono contenere permessi/dati personali)
+.claude/settings.local.json
+
+# Dipendenze
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ambiente
+.env
+.env.*
+!.env.example
