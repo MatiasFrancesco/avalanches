@@ -8,7 +8,8 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Setup completato, constitution v1.1.1 (nessun codice applicativo) |
+| Fase | Feature 001 (scheletro) in corso: backend con `GET /api/health` completato (Phase 1–3); frontend da fare (Phase 4) |
+| Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173 |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
@@ -39,6 +40,59 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-21 — Istruzioni aggiuntive per il validatore TDD di Probity
+- **Tipo:** Fix puntuale (configurazione, autorizzata dall'utente)
+- **Riferimenti:** branch `001-project-skeleton`
+- **Cosa:** `enforceTdd()` riceve un'appendice alle istruzioni di default (`TDD_PROJECT_ADDENDUM` in `probity.config.ts`). L'appendice ribadisce tre punti:
+  - un nuovo test non va visto fallire prima di essere scritto;
+  - dopo un errore di compilazione si può scrivere lo stub del simbolo mancante, purché non implementi il comportamento atteso;
+  - l'assenza di messaggi dell'utente nella sessione non è un indizio di niente.
+- **Perché:**
+  - Il validatore, un modello senza ragionamento che vede gli ultimi 10 eventi, bloccava passi consentiti dalle sue stesse regole: nuovi test e stub dopo un errore di compilazione.
+  - L'autorizzazione caso per caso in chat non funziona. Probity 1.10.1 legge dalla trascrizione solo i messaggi utente salvati come lista di blocchi, mentre questa app li salva come testo semplice, quindi il validatore non vede mai i messaggi dell'utente.
+  - Le altre regole non cambiano.
+- **File principali:** `probity.config.ts`
+
+### 2026-12-21 — Implementazione della feature 001 (in corso)
+- **Tipo:** Feature (implementazione parziale)
+- **Riferimenti:** `specs/001-project-skeleton/tasks.md` · branch `001-project-skeleton`
+- **Cosa:**
+  - **Phase 1 completata (T001–T016):**
+    - `.gitignore`, `.editorconfig`;
+    - soluzione `backend/Valanghe.slnx` con 4 progetti di produzione e 3 di test, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `appsettings*`, `launchSettings`;
+    - `compose.yaml` e `.env.example`;
+    - configurazione del frontend: `package.json`, `tsconfig`, Vite/Vitest, ESLint, Playwright, `src/test/setup.ts`;
+    - script radice `dev`, `test`, `lint`;
+    - dipendenze installate.
+  - **Phase 2 avviata (T017–T020):** `Program.cs` con ProblemDetails, guidato dai test `GetUnknownRoute_Returns404AsProblemDetails` (Red visto fallire, poi Green) e `UnhandledException_Returns500AsProblemDetailsWithoutStackTrace` (passato subito: caratterizzazione). Suite backend verde, 2 test.
+  - **Phase 2 completata (T021–T023):**
+    - `Program.cs` registra `AddOpenApi()` e, solo in Development, `MapOpenApi()` e `MapScalarApiReference()`.
+    - `OpenApiDocument_IsServedInDevelopment` e `ScalarUi_IsServedInDevelopment` sono stati visti fallire con 404, poi sono passati.
+    - `OpenApiDocument_IsNotServedInProduction` è passato subito: caratterizzazione.
+    - Suite backend verde, 5 test. I progetti Infrastructure e Architecture non hanno ancora test e chiudono con il codice 8 di Microsoft Testing Platform ("nessun test eseguito").
+  - **Phase 3, backend (T024–T040):**
+    - `DatabaseHealthCheck` esegue `SELECT 1` dal `NpgsqlDataSource` e restituisce `Unhealthy` sulle `NpgsqlException`.
+    - `AddInfrastructure` registra il data source dalla connection string `Valanghe`, che è obbligatoria, e il check `database` con timeout di 3 s.
+    - `GET /api/health` restituisce il report (`status`, `checkedAt` dal `TimeProvider`, `components`) con 200, oppure 503 se lo stato è `unhealthy`. È documentato in OpenAPI con entrambe le risposte.
+    - Test su PostgreSQL reale con Testcontainers. Suite backend verde, 14 test.
+  - **T041, verifica di `npm run dev` (Phase 3 completata):**
+    - Su questa macchina un PostgreSQL 16 locale, installato come servizio Windows, occupava la porta 5432. Docker pubblica comunque il container sulla stessa porta senza errori, ma le connessioni a `localhost:5432` arrivavano al Postgres locale, e `/api/health` rispondeva 503 per password errata.
+    - Su indicazione dell'utente ("usa docker") resta il database del container, con la **porta di default 5433**. Ho aggiornato `compose.yaml`, `.env.example`, `appsettings.Development.json`, research R10–R11, il quickstart (scenario 8) e tasks.
+    - Dopo la correzione:
+      - `GET /api/health` → 200 `healthy`, anche tramite il proxy Vite;
+      - con il db fermo → 503 `unhealthy`;
+      - 404 in `problem+json`;
+      - OpenAPI e Scalar raggiungibili.
+  - **Deviazione dal piano:** test su Microsoft Testing Platform invece di VSTest, perché l'SDK .NET 10 lo richiede (research R8 aggiornato).
+- **Interruzione:**
+  - Primo stop a T021: Probity ha bloccato la creazione di un nuovo file di test (`OpenApiDocumentTests.cs`), sostenendo che il test non era stato visto fallire prima di essere scritto. Lo stesso era successo con `ProblemDetailsTests.cs`, passato al secondo tentativo con il consenso dell'utente.
+  - Alla ripresa la creazione del file è passata. Probity ha però bloccato tre volte l'aggiunta di `ScalarUi_IsServedInDevelopment`:
+    - la prima volta a ragione, perché il test usava una costante non ancora definita;
+    - le altre due chiedendo di vedere il test fallire prima ancora di scriverlo.
+  - L'utente ha scelto di fermarsi per rivedere Probity. Il validatore di Probity è un modello senza ragionamento, che vede solo gli ultimi 10 eventi e a volte contraddice le proprie regole (aggiungere un test non richiede di vederlo fallire prima). L'utente aveva scelto l'autorizzazione esplicita in chat per i singoli casi. Si è poi visto che Probity non legge i messaggi dell'utente, e l'utente ha autorizzato le istruzioni aggiuntive (voce sopra).
+- **Perché:** implementazione dello scheletro del progetto.
+- **File principali:** `backend/`, `frontend/`, `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
 
 ### 2026-12-21 — Correzioni dopo l'analisi della feature 001
 - **Tipo:** Feature (correzione degli artefatti dopo `/speckit-analyze`)

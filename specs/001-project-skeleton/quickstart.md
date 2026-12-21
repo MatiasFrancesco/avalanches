@@ -7,7 +7,7 @@ Guida per verificare end-to-end che la feature funziona. I dettagli dei contratt
 - Docker Desktop (o Docker Engine con Compose v2) **in esecuzione**
 - .NET SDK 10.0.4xx
 - Node.js ≥ 22
-- Porte libere: 5432 (database; sovrascrivibile con `VALANGHE_DB_PORT`), 5080 (backend), 5173 (frontend)
+- Porte libere: 5433 (database; sovrascrivibile con `VALANGHE_DB_PORT`), 5080 (backend), 5173 (frontend)
 
 ## Preparazione (una volta)
 
@@ -123,5 +123,5 @@ npm test
    ```
 
 2. In un altro terminale esegui `npm run dev`. **Atteso:** il processo `web` termina con un errore che nomina la porta 5173 già in uso (Vite con `strictPort`), invece di partire su un'altra porta. `concurrently` mostra quale processo è fallito.
-3. Ripeti occupando la porta del database: avvia un altro container sulla 5432, oppure imposta `VALANGHE_DB_PORT` su una porta occupata. **Atteso:** `docker compose up` fallisce con un errore di porta già allocata e il backend non viene avviato.
+3. Ripeti occupando la porta del database con un altro container sulla 5433, oppure imposta `VALANGHE_DB_PORT` sulla porta di un altro container. **Atteso:** `docker compose up` fallisce con un errore di porta già allocata e il backend non viene avviato. Su Windows, se la porta è occupata da un processo nativo (per esempio un PostgreSQL installato come servizio), Docker non segnala errori: `GET /api/health` risponde 503 perché il backend si collega al Postgres locale. Per questo il default è 5433 (research R10).
 4. Libera le porte e verifica che `npm run dev` torni a funzionare.

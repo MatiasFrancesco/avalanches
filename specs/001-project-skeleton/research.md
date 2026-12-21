@@ -61,7 +61,9 @@ Le versioni sono state verificate il 2026-12-21 sui registri npm e NuGet. Lo sta
 ## R8. Test del backend
 
 - **Decisione:**
-  - **xUnit v3** (`xunit.v3` 4.x, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`), con le asserzioni di xUnit e nessuna libreria di asserzioni aggiuntiva.
+  - **xUnit v3** (`xunit.v3` 4.x) su **Microsoft Testing Platform** (MTP), con le asserzioni di xUnit e nessuna libreria di asserzioni aggiuntiva.
+    - **Aggiornato in implementazione (2026-12-21):** con l'SDK .NET 10, `dotnet test` non supporta più VSTest per i progetti MTP. `backend/global.json` attiva quindi `"test": { "runner": "Microsoft.Testing.Platform" }`, e i pacchetti `xunit.runner.visualstudio` e `Microsoft.NET.Test.Sdk` sono stati rimossi.
+    - I comandi diventano `dotnet test --solution Valanghe.slnx` e `dotnet test --project <progetto>`, eseguiti dentro `backend/` perché lì si trova il `global.json`.
   - **`Valanghe.Api.Tests`:** test di integrazione HTTP con `WebApplicationFactory` (`Microsoft.AspNetCore.Mvc.Testing` 10.0.x) su PostgreSQL reale (`Testcontainers.PostgreSql` 4.x, immagine `postgres:18-alpine`), con un container condiviso per collezione di test.
   - **`Valanghe.Infrastructure.Tests`:** `DatabaseHealthCheck` contro il container (raggiungibile) e contro un indirizzo chiuso (non raggiungibile, deterministico e veloce, senza fermare container).
 - **Motivazione:** stack fissato dalla constitution; un container condiviso tiene la suite sotto i 5 minuti (SC-005).
@@ -99,7 +101,8 @@ Le versioni sono state verificate il 2026-12-21 sui registri npm e NuGet. Lo sta
 - **Motivazione:**
   - È un solo comando (FR-001) e mantiene hot reload e velocità native su Windows.
   - `--wait` aspetta che il database sia sano prima di avviare il backend.
-  - Docker Compose riporta un errore esplicito se la porta 5432 è occupata, e Vite con `strictPort` fa lo stesso (edge case "risorse occupate").
+  - Docker Compose riporta un errore esplicito se la porta è occupata da un altro container, e Vite con `strictPort` fa lo stesso (edge case "risorse occupate").
+  - **Porta del database 5433 (aggiornamento in implementazione, T041):** su Windows Docker pubblica la porta anche se la occupa un processo nativo, per esempio un PostgreSQL installato come servizio, e non dà errori. Le connessioni a `localhost` arrivano però al Postgres locale, e il backend fallisce l'autenticazione. Per questo il default è 5433 invece di 5432.
   - Il `package.json` radice esiste già (Probity).
 - **Alternative scartate:**
   - **Tutto in container** (immagini SDK e Node con bind mount): su Windows il file watching nei bind mount è lento e richiede polling.
@@ -109,7 +112,7 @@ Le versioni sono state verificate il 2026-12-21 sui registri npm e NuGet. Lo sta
 ## R11. Configurazione e segreti
 
 - **Decisione:**
-  - **Credenziali di sviluppo:** in `compose.yaml` con default sovrascrivibili (`${VALANGHE_DB_PASSWORD:-valanghe_dev}`, `${VALANGHE_DB_PORT:-5432}`).
+  - **Credenziali di sviluppo:** in `compose.yaml` con default sovrascrivibili (`${VALANGHE_DB_PASSWORD:-valanghe_dev}`, `${VALANGHE_DB_PORT:-5433}`).
   - **Backend:** `appsettings.Development.json` contiene la connection string locale con gli stessi default; si sovrascrive con la variabile `ConnectionStrings__Valanghe`.
   - **Override documentati:** `.env.example`, versionato. I file `.env` sono già ignorati.
 - **Motivazione:**

@@ -4,6 +4,22 @@
 # Dipendenze
 node_modules/
 
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+
+# Frontend: build e report dei test
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+*.log
+*.tmp
+
 # OS / editor
 .DS_Store
 Thumbs.db

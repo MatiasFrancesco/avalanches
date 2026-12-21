@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Valanghe.Domain/Valanghe.Domain.csproj" />
+    <Project Path="src/Valanghe.Application/Valanghe.Application.csproj" />
+    <Project Path="src/Valanghe.Infrastructure/Valanghe.Infrastructure.csproj" />
+    <Project Path="src/Valanghe.Api/Valanghe.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Valanghe.Api.Tests/Valanghe.Api.Tests.csproj" />
+    <Project Path="tests/Valanghe.Infrastructure.Tests/Valanghe.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Valanghe.ArchitectureTests/Valanghe.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

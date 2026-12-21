@@ -39,50 +39,50 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`; scr
 
 **Purpose**: creare progetti e configurazioni secondo [plan.md](./plan.md) e [research.md](./research.md) R1, R9–R11. Nessun file di codice.
 
-- [ ] T001 Aggiornare `.gitignore` alla radice con `bin/`, `obj/`, `*.user`, `frontend/dist/`, `frontend/coverage/`, `frontend/playwright-report/`, `frontend/test-results/`
-- [ ] T002 [P] Creare `.editorconfig` alla radice (indentazione 4 spazi per C#, 2 per TS/JSON/YAML, fine riga LF, regole di stile C# di base: `var`, namespace file-scoped, campi privati `_camelCase`)
-- [ ] T003 [P] Creare `backend/global.json` (SDK `10.0.400`, `rollForward: latestFeature`) come da research R1
-- [ ] T004 [P] Creare `backend/Directory.Build.props` (`net10.0`, `Nullable` e `ImplicitUsings` attivi, `TreatWarningsAsErrors`, `AnalysisLevel` `latest-recommended`) come da research R1
-- [ ] T005 [P] Creare `backend/Directory.Packages.props` con la gestione centralizzata delle versioni. Pacchetti: `Microsoft.AspNetCore.OpenApi` 10.0.x, `Scalar.AspNetCore` 3.x, `Npgsql.DependencyInjection` 10.x, `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `Microsoft.AspNetCore.Mvc.Testing` 10.0.x, `Testcontainers.PostgreSql` 4.x, `TngTech.ArchUnitNET.xUnitV3`, `Microsoft.Extensions.TimeProvider.Testing`
-- [ ] T006 Creare i progetti di produzione:
+- [X] T001 Aggiornare `.gitignore` alla radice con `bin/`, `obj/`, `*.user`, `frontend/dist/`, `frontend/coverage/`, `frontend/playwright-report/`, `frontend/test-results/`
+- [X] T002 [P] Creare `.editorconfig` alla radice (indentazione 4 spazi per C#, 2 per TS/JSON/YAML, fine riga LF, regole di stile C# di base: `var`, namespace file-scoped, campi privati `_camelCase`)
+- [X] T003 [P] Creare `backend/global.json` (SDK `10.0.400`, `rollForward: latestFeature`) come da research R1
+- [X] T004 [P] Creare `backend/Directory.Build.props` (`net10.0`, `Nullable` e `ImplicitUsings` attivi, `TreatWarningsAsErrors`, `AnalysisLevel` `latest-recommended`) come da research R1
+- [X] T005 [P] Creare `backend/Directory.Packages.props` con la gestione centralizzata delle versioni. Pacchetti: `Microsoft.AspNetCore.OpenApi` 10.0.x, `Scalar.AspNetCore` 3.x, `Npgsql.DependencyInjection` 10.x, `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `Microsoft.AspNetCore.Mvc.Testing` 10.0.x, `Testcontainers.PostgreSql` 4.x, `TngTech.ArchUnitNET.xUnitV3`, `Microsoft.Extensions.TimeProvider.Testing`
+- [X] T006 Creare i progetti di produzione:
   - `backend/src/Valanghe.Domain/Valanghe.Domain.csproj`: nessun riferimento;
   - `backend/src/Valanghe.Application/Valanghe.Application.csproj`: riferisce Domain;
   - `backend/src/Valanghe.Infrastructure/Valanghe.Infrastructure.csproj`: riferisce Application e Domain, più i pacchetti `Npgsql.DependencyInjection` e `Microsoft.Extensions.Diagnostics.HealthChecks`;
   - `backend/src/Valanghe.Api/Valanghe.Api.csproj`: SDK Web; riferisce Application e Infrastructure, più `Microsoft.AspNetCore.OpenApi` e `Scalar.AspNetCore`.
-- [ ] T007 Creare i progetti di test:
+- [X] T007 Creare i progetti di test:
   - `backend/tests/Valanghe.Api.Tests/Valanghe.Api.Tests.csproj`: riferisce Api; pacchetti xUnit v3, Mvc.Testing, Testcontainers.PostgreSql, TimeProvider.Testing;
   - `backend/tests/Valanghe.Infrastructure.Tests/Valanghe.Infrastructure.Tests.csproj`: riferisce Infrastructure; xUnit v3, Testcontainers.PostgreSql;
   - `backend/tests/Valanghe.ArchitectureTests/Valanghe.ArchitectureTests.csproj`: riferisce tutti e quattro i progetti di produzione; xUnit v3, ArchUnitNET.
-- [ ] T008 Creare `backend/Valanghe.slnx` con le cartelle `src` e `tests` e i sette progetti di T006–T007
-- [ ] T009 [P] Creare `backend/src/Valanghe.Api/appsettings.json` (logging), `backend/src/Valanghe.Api/appsettings.Development.json` (`ConnectionStrings:Valanghe` verso `localhost:5432`, database `valanghe`, utente `valanghe`, password `valanghe_dev`) e `backend/src/Valanghe.Api/Properties/launchSettings.json` (profilo `http` su `http://localhost:5080`, `ASPNETCORE_ENVIRONMENT=Development`), come da research R10–R11
-- [ ] T010 [P] Creare alla radice `compose.yaml` e `.env.example` come da research R10–R11:
-  - `compose.yaml`: servizio `db` con `postgres:18-alpine`, variabili `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` con default sovrascrivibili, porta `${VALANGHE_DB_PORT:-5432}`, healthcheck `pg_isready`, volume nominato `valanghe-db-data`;
+- [X] T008 Creare `backend/Valanghe.slnx` con le cartelle `src` e `tests` e i sette progetti di T006–T007
+- [X] T009 [P] Creare `backend/src/Valanghe.Api/appsettings.json` (logging), `backend/src/Valanghe.Api/appsettings.Development.json` (`ConnectionStrings:Valanghe` verso `localhost:5433`, porta aggiornata in T041, database `valanghe`, utente `valanghe`, password `valanghe_dev`) e `backend/src/Valanghe.Api/Properties/launchSettings.json` (profilo `http` su `http://localhost:5080`, `ASPNETCORE_ENVIRONMENT=Development`), come da research R10–R11
+- [X] T010 [P] Creare alla radice `compose.yaml` e `.env.example` come da research R10–R11:
+  - `compose.yaml`: servizio `db` con `postgres:18-alpine`, variabili `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` con default sovrascrivibili, porta `${VALANGHE_DB_PORT:-5433}` (aggiornata in T041), healthcheck `pg_isready`, volume nominato `valanghe-db-data`;
   - `.env.example`: documenta `VALANGHE_DB_PORT` e `VALANGHE_DB_PASSWORD`.
-- [ ] T011 [P] Creare i file di configurazione del frontend come da research R9:
+- [X] T011 [P] Creare i file di configurazione del frontend come da research R9:
   - `frontend/package.json`:
     - dipendenze: React 19.3, Vite 8, `@vitejs/plugin-react` 6, TypeScript 6.0, Vitest 5, jsdom, Testing Library (`react`, `dom`, `jest-dom`, `user-event`), Playwright 1.66, `@axe-core/playwright`, ESLint 10, `typescript-eslint`, `eslint-plugin-react-hooks`, `@types/react`, `@types/react-dom`;
     - script: `dev`, `build`, `preview`, `test` (`vitest run`), `test:e2e` (`playwright test`), `lint`.
   - `frontend/tsconfig.json`, `frontend/tsconfig.app.json` (`strict`), `frontend/tsconfig.node.json`.
-- [ ] T012 [P] Creare `frontend/vite.config.ts`:
+- [X] T012 [P] Creare `frontend/vite.config.ts`:
   - server su porta 5173 con `strictPort`;
   - proxy `/api` verso `http://localhost:5080`;
   - sezione `test` di Vitest: ambiente `jsdom`, `setupFiles: ['src/test/setup.ts']`, include `src/**/*.test.{ts,tsx}`.
-- [ ] T013 [P] Creare `frontend/eslint.config.js` (flat config: `typescript-eslint` recommended, `react-hooks`) e `frontend/playwright.config.ts`:
+- [X] T013 [P] Creare `frontend/eslint.config.js` (flat config: `typescript-eslint` recommended, `react-hooks`) e `frontend/playwright.config.ts`:
   - `testDir: 'e2e'`, solo Chromium;
   - `webServer` che esegue `npm run build && npm run preview -- --port 4173 --strictPort`;
   - `baseURL` `http://localhost:4173`.
-- [ ] T014 Aggiornare `package.json` alla radice con `concurrently` 10 tra le devDependencies e gli script (research R10):
+- [X] T014 Aggiornare `package.json` alla radice con `concurrently` 10 tra le devDependencies e gli script (research R10):
   - `dev`: `docker compose up -d --wait db`, poi `concurrently` con i nomi `api,web` che esegue `dotnet watch --project backend/src/Valanghe.Api` e `npm --prefix frontend run dev`;
   - `test`: `dotnet test backend/Valanghe.slnx`, poi `npm --prefix frontend test`, poi `npm --prefix frontend run test:e2e`;
   - `lint`: `dotnet build backend/Valanghe.slnx` e `npm --prefix frontend run lint`.
-- [ ] T015 Installare le dipendenze dalla shell (consentito):
+- [X] T015 Installare le dipendenze dalla shell (consentito):
   - `npm install` alla radice;
   - `npm --prefix frontend install`;
   - `npx --prefix frontend playwright install chromium`;
   - `dotnet restore backend/Valanghe.slnx`.
   
   Verificare che il restore riesca e che `docker compose config` sia valido.
-- [ ] T016 Creare `frontend/src/test/setup.ts` con l'import di `@testing-library/jest-dom/vitest`. È supporto ai test, non codice di produzione: se Probity lo blocca, chiedere all'utente.
+- [X] T016 Creare `frontend/src/test/setup.ts` con l'import di `@testing-library/jest-dom/vitest`. È supporto ai test, non codice di produzione: se Probity lo blocca, chiedere all'utente.
 
 **Checkpoint**: dipendenze installate; la configurazione è completa. Il backend non compila ancora per intero, perché manca `Program.cs`: nasce in Phase 2 da un test.
 
@@ -94,13 +94,13 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`; scr
 
 **⚠️ CRITICAL**: nessuna user story del backend può iniziare prima della fine di questa fase.
 
-- [ ] T017 [Red] Creare `backend/tests/Valanghe.Api.Tests/Infrastructure/ApiFactory.cs`: `WebApplicationFactory<Program>`, ambiente `Development`, senza database. Creare anche `backend/tests/Valanghe.Api.Tests/ErrorHandling/ProblemDetailsTests.cs` con il test `GetUnknownRoute_Returns404AsProblemDetails` (404, `Content-Type` `application/problem+json`). Lo stub minimo di `backend/src/Valanghe.Api/Program.cs` (builder, build, run, `public partial class Program;`) serve solo a compilare. Eseguire e vedere fallire l'asserzione sul content type.
-- [ ] T018 [Green + Refactor] In `backend/src/Valanghe.Api/Program.cs`: `AddControllers`, `AddProblemDetails`, `UseExceptionHandler`, `UseStatusCodePages`, `MapControllers`. Suite verde.
-- [ ] T019 [Red] Aggiungere in `backend/tests/Valanghe.Api.Tests/ErrorHandling/ProblemDetailsTests.cs` il test `UnhandledException_Returns500AsProblemDetailsWithoutStackTrace`. Usa un controller di prova definito nel progetto di test e registrato nella factory con `AddApplicationPart`; la risposta deve essere 500 `application/problem+json`, senza il messaggio dell'eccezione né lo stack trace. Vedere fallire.
-- [ ] T020 [Green + Refactor] Configurare il gestore delle eccezioni in `backend/src/Valanghe.Api/Program.cs` perché restituisca ProblemDetails senza dettagli interni, anche in Development. Suite verde.
-- [ ] T021 [Red] Creare `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs` con i test `OpenApiDocument_IsServedInDevelopment` (`GET /openapi/v1.json` → 200 JSON) e `ScalarUi_IsServedInDevelopment` (`GET /scalar` → 200). Scrivere un test alla volta: Red, poi T022.
-- [ ] T022 [Green + Refactor] In `backend/src/Valanghe.Api/Program.cs`: `AddOpenApi`, `MapOpenApi` e `MapScalarApiReference`, solo se `IsDevelopment()`. Suite verde.
-- [ ] T023 [Red] Aggiungere `OpenApiDocument_IsNotServedInProduction` in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: factory con ambiente `Production`, risposta 404. Vedere fallire, oppure, se passa già grazie a T022, registrarlo come test di caratterizzazione. Poi Green e Refactor se serve.
+- [X] T017 [Red] Creare `backend/tests/Valanghe.Api.Tests/Infrastructure/ApiFactory.cs`: `WebApplicationFactory<Program>`, ambiente `Development`, senza database. Creare anche `backend/tests/Valanghe.Api.Tests/ErrorHandling/ProblemDetailsTests.cs` con il test `GetUnknownRoute_Returns404AsProblemDetails` (404, `Content-Type` `application/problem+json`). Lo stub minimo di `backend/src/Valanghe.Api/Program.cs` (builder, build, run, `public partial class Program;`) serve solo a compilare. Eseguire e vedere fallire l'asserzione sul content type.
+- [X] T018 [Green + Refactor] In `backend/src/Valanghe.Api/Program.cs`: `AddControllers`, `AddProblemDetails`, `UseExceptionHandler`, `UseStatusCodePages`, `MapControllers`. Suite verde.
+- [X] T019 [Red] Aggiungere in `backend/tests/Valanghe.Api.Tests/ErrorHandling/ProblemDetailsTests.cs` il test `UnhandledException_Returns500AsProblemDetailsWithoutStackTrace`. Usa un controller di prova definito nel progetto di test e registrato nella factory con `AddApplicationPart`; la risposta deve essere 500 `application/problem+json`, senza il messaggio dell'eccezione né lo stack trace. Vedere fallire.
+- [X] T020 [Green + Refactor] Configurare il gestore delle eccezioni in `backend/src/Valanghe.Api/Program.cs` perché restituisca ProblemDetails senza dettagli interni, anche in Development. Suite verde. *(Esito: il test di T019 è passato subito con la configurazione di T018. È registrato come test di caratterizzazione, e non è servito codice aggiuntivo.)*
+- [X] T021 [Red] Creare `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs` con i test `OpenApiDocument_IsServedInDevelopment` (`GET /openapi/v1.json` → 200 JSON) e `ScalarUi_IsServedInDevelopment` (`GET /scalar` → 200). Scrivere un test alla volta: Red, poi T022.
+- [X] T022 [Green + Refactor] In `backend/src/Valanghe.Api/Program.cs`: `AddOpenApi`, `MapOpenApi` e `MapScalarApiReference`, solo se `IsDevelopment()`. Suite verde. *(Esito: due cicli, uno per test. Entrambi i test sono stati visti fallire con 404 prima del Green.)*
+- [X] T023 [Red] Aggiungere `OpenApiDocument_IsNotServedInProduction` in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: factory con ambiente `Production`, risposta 404. Vedere fallire, oppure, se passa già grazie a T022, registrarlo come test di caratterizzazione. Poi Green e Refactor se serve. *(Esito: passato subito grazie a T022. È registrato come test di caratterizzazione.)*
 
 **Checkpoint**: `dotnet test backend/Valanghe.slnx` è verde; host, errori uniformi e OpenAPI sono pronti.
 
@@ -114,44 +114,44 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`; scr
 
 ### Infrastructure: verifica del database (research R3)
 
-- [ ] T024 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/PostgresContainerFixture.cs` (Testcontainers `postgres:18-alpine`, condiviso con `IAsyncLifetime`/collection fixture) e `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseHealthCheckTests.cs` con `CheckHealthAsync_ReturnsHealthy_WhenDatabaseIsReachable`. Lo stub di `backend/src/Valanghe.Infrastructure/Persistence/DatabaseHealthCheck.cs` restituisce `Unhealthy`. Vedere fallire.
-- [ ] T025 [US1] [Green + Refactor] Implementare `DatabaseHealthCheck` (`IHealthCheck`) in `backend/src/Valanghe.Infrastructure/Persistence/DatabaseHealthCheck.cs`: apre una connessione dal `NpgsqlDataSource` iniettato ed esegue `SELECT 1`. Suite verde.
-- [ ] T026 [US1] [Red] Aggiungere `CheckHealthAsync_ReturnsUnhealthy_WhenDatabaseIsUnreachable` in `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseHealthCheckTests.cs`: data source verso una porta chiusa, nessuna eccezione propagata. Vedere fallire.
-- [ ] T027 [US1] [Green + Refactor] Gestire in `DatabaseHealthCheck` gli errori di connessione e di cancellazione, restituendo `Unhealthy` con l'eccezione allegata (non esposta dal DTO). Suite verde.
-- [ ] T028 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs` con `AddInfrastructure_RegistersDatabaseHealthCheckWithThreeSecondTimeout`. Legge `HealthCheckServiceOptions`: deve esserci una registrazione `database` con `Timeout` di 3 s. Stub di `backend/src/Valanghe.Infrastructure/DependencyInjection.cs` vuoto. Vedere fallire.
-- [ ] T029 [US1] [Green + Refactor] Implementare `AddInfrastructure(IServiceCollection, IConfiguration)` in `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`: `AddNpgsqlDataSource` dalla connection string `Valanghe` e `AddHealthChecks().AddCheck<DatabaseHealthCheck>(...)`. Il nome del check e il timeout sono costanti con nome. Suite verde.
-- [ ] T030 [US1] [Red] Aggiungere `AddInfrastructure_Throws_WhenConnectionStringIsMissing` in `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs`: `InvalidOperationException` con un messaggio che nomina `ConnectionStrings:Valanghe`. Vedere fallire.
-- [ ] T031 [US1] [Green + Refactor] Validare la connection string in `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`. Suite verde.
+- [X] T024 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/PostgresContainerFixture.cs` (Testcontainers `postgres:18-alpine`, condiviso con `IAsyncLifetime`/collection fixture) e `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseHealthCheckTests.cs` con `CheckHealthAsync_ReturnsHealthy_WhenDatabaseIsReachable`. Lo stub di `backend/src/Valanghe.Infrastructure/Persistence/DatabaseHealthCheck.cs` restituisce `Unhealthy`. Vedere fallire.
+- [X] T025 [US1] [Green + Refactor] Implementare `DatabaseHealthCheck` (`IHealthCheck`) in `backend/src/Valanghe.Infrastructure/Persistence/DatabaseHealthCheck.cs`: apre una connessione dal `NpgsqlDataSource` iniettato ed esegue `SELECT 1`. Suite verde.
+- [X] T026 [US1] [Red] Aggiungere `CheckHealthAsync_ReturnsUnhealthy_WhenDatabaseIsUnreachable` in `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseHealthCheckTests.cs`: data source verso una porta chiusa, nessuna eccezione propagata. Vedere fallire.
+- [X] T027 [US1] [Green + Refactor] Gestire in `DatabaseHealthCheck` gli errori di connessione e di cancellazione, restituendo `Unhealthy` con l'eccezione allegata (non esposta dal DTO). Suite verde. *(Esito: si intercetta solo `NpgsqlException`, che copre anche il timeout di connessione. La cancellazione per il timeout di 3 s la gestisce già `HealthCheckService`, che la riporta come `Unhealthy`; una cancellazione chiesta dal chiamante deve invece propagarsi.)*
+- [X] T028 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs` con `AddInfrastructure_RegistersDatabaseHealthCheckWithThreeSecondTimeout`. Legge `HealthCheckServiceOptions`: deve esserci una registrazione `database` con `Timeout` di 3 s. Stub di `backend/src/Valanghe.Infrastructure/DependencyInjection.cs` vuoto. Vedere fallire.
+- [X] T029 [US1] [Green + Refactor] Implementare `AddInfrastructure(IServiceCollection, IConfiguration)` in `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`: `AddNpgsqlDataSource` dalla connection string `Valanghe` e `AddHealthChecks().AddCheck<DatabaseHealthCheck>(...)`. Il nome del check e il timeout sono costanti con nome. Suite verde.
+- [X] T030 [US1] [Red] Aggiungere `AddInfrastructure_Throws_WhenConnectionStringIsMissing` in `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs`: `InvalidOperationException` con un messaggio che nomina `ConnectionStrings:Valanghe`. Vedere fallire.
+- [X] T031 [US1] [Green + Refactor] Validare la connection string in `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`. Suite verde.
 
 ### Api: `GET /api/health` (research R2, R6; [contracts/openapi.yaml](./contracts/openapi.yaml))
 
-- [ ] T032 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Infrastructure/PostgresApiFactory.cs`: factory con container PostgreSQL condiviso; la connection string `Valanghe` punta al container e permette di sostituire il `TimeProvider`. Creare anche `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs` con `GetHealth_Returns200AndHealthy_WhenDatabaseIsReachable`. Il test verifica:
+- [X] T032 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Infrastructure/PostgresApiFactory.cs`: factory con container PostgreSQL condiviso; la connection string `Valanghe` punta al container e permette di sostituire il `TimeProvider`. Creare anche `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs` con `GetHealth_Returns200AndHealthy_WhenDatabaseIsReachable`. Il test verifica:
   - `HealthReportDto.status` = `healthy` ([data-model.md](./data-model.md) `HealthReportDto.status`, `HealthStatus`);
   - `HealthReportDto.components` contiene `database` con `HealthComponentDto.status` = `healthy` ([data-model.md](./data-model.md) `HealthReportDto.components`, `HealthComponentDto.name`, `HealthComponentDto.status`).
   
-  Vedere fallire (404).
-- [ ] T033 [US1] [Green + Refactor] Implementare:
+  Vedere fallire (404). *(Esito: il `TimeProvider` si sostituisce nel singolo test con `ConfigureTestServices`, senza codice dedicato nella factory.)*
+- [X] T033 [US1] [Green + Refactor] Implementare:
   - `backend/src/Valanghe.Api/Dtos/HealthReportDto.cs` e `backend/src/Valanghe.Api/Dtos/HealthComponentDto.cs`, con i campi di [data-model.md](./data-model.md) `HealthReportDto.status`, `HealthReportDto.components`, `HealthComponentDto.name` e `HealthComponentDto.status`;
   - la serializzazione di `HealthStatus` in minuscolo, come in [data-model.md](./data-model.md) `HealthStatus`;
   - `backend/src/Valanghe.Api/Controllers/HealthController.cs` (`GET /api/health` tramite `HealthCheckService`);
   - in `backend/src/Valanghe.Api/Program.cs`: `AddInfrastructure`, più la configurazione JSON degli enum.
   
   Aggiornare `ApiFactory` (T017) in modo che i test della Phase 2 restino verdi, per esempio fornendo una connection string fittizia. Suite verde.
-- [ ] T034 [US1] [Red] Aggiungere `GetHealth_Returns503AndUnhealthy_WhenDatabaseIsUnreachable` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`. La factory usa una connection string verso una porta chiusa. Il test verifica:
+- [X] T034 [US1] [Red] Aggiungere `GetHealth_Returns503AndUnhealthy_WhenDatabaseIsUnreachable` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`. La factory usa una connection string verso una porta chiusa. Il test verifica:
   - HTTP 503 con il corpo presente;
   - `HealthReportDto.status` = `unhealthy` e componente `database` `unhealthy` ([data-model.md](./data-model.md) `HealthReportDto.status`, `HealthComponentDto.status`; codici HTTP da [data-model.md](./data-model.md) `HealthStatus`).
   
   Vedere fallire (200).
-- [ ] T035 [US1] [Green + Refactor] Mappare lo stato complessivo sul codice HTTP in `backend/src/Valanghe.Api/Controllers/HealthController.cs` (`healthy`/`degraded` → 200, `unhealthy` → 503). Suite verde.
-- [ ] T036 [US1] [Red] Aggiungere `GetHealth_ReportsCheckedAtFromInjectedTimeProvider` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`: con `FakeTimeProvider` fissato a un istante, `HealthReportDto.checkedAt` coincide, in UTC ISO 8601 ([data-model.md](./data-model.md) `HealthReportDto.checkedAt`). Vedere fallire.
-- [ ] T037 [US1] [Green + Refactor] Iniettare `TimeProvider` in `HealthController` e registrare `TimeProvider.System` in `backend/src/Valanghe.Api/Program.cs` (research R6). Suite verde.
-- [ ] T038 [US1] [Red] Aggiungere `GetHealth_ExposesOnlyContractFields` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`. Le proprietà JSON devono essere esattamente `status`, `checkedAt` e `components`; ogni componente ha esattamente `name` e `status` ([contracts/openapi.yaml](./contracts/openapi.yaml) `HealthReport`, `additionalProperties: false`; [data-model.md](./data-model.md) `HealthComponentDto.name`). Vedere fallire, oppure registrarlo come caratterizzazione se passa già.
-- [ ] T039 [US1] [Red] Aggiungere `OpenApiDocument_DescribesHealthEndpointWith200And503` in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: il documento contiene `/api/health` con le risposte 200 e 503 e lo schema del report. Vedere fallire.
-- [ ] T040 [US1] [Green + Refactor] Annotare `HealthController` con `ProducesResponseType` per 200 e 503 (`HealthReportDto`). Estrarre il mapping `HealthReport` → `HealthReportDto` in un metodo factory con un nome chiaro, per esempio `HealthReportDto.From(report, checkedAt)`. Suite verde.
+- [X] T035 [US1] [Green + Refactor] Mappare lo stato complessivo sul codice HTTP in `backend/src/Valanghe.Api/Controllers/HealthController.cs` (`healthy`/`degraded` → 200, `unhealthy` → 503). Suite verde.
+- [X] T036 [US1] [Red] Aggiungere `GetHealth_ReportsCheckedAtFromInjectedTimeProvider` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`: con `FakeTimeProvider` fissato a un istante, `HealthReportDto.checkedAt` coincide, in UTC ISO 8601 ([data-model.md](./data-model.md) `HealthReportDto.checkedAt`). Vedere fallire.
+- [X] T037 [US1] [Green + Refactor] Iniettare `TimeProvider` in `HealthController` e registrare `TimeProvider.System` in `backend/src/Valanghe.Api/Program.cs` (research R6). Suite verde.
+- [X] T038 [US1] [Red] Aggiungere `GetHealth_ExposesOnlyContractFields` in `backend/tests/Valanghe.Api.Tests/Health/HealthEndpointTests.cs`. Le proprietà JSON devono essere esattamente `status`, `checkedAt` e `components`; ogni componente ha esattamente `name` e `status` ([contracts/openapi.yaml](./contracts/openapi.yaml) `HealthReport`, `additionalProperties: false`; [data-model.md](./data-model.md) `HealthComponentDto.name`). Vedere fallire, oppure registrarlo come caratterizzazione se passa già. *(Esito: passato subito, registrato come caratterizzazione.)*
+- [X] T039 [US1] [Red] Aggiungere `OpenApiDocument_DescribesHealthEndpointWith200And503` in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: il documento contiene `/api/health` con le risposte 200 e 503 e lo schema del report. Vedere fallire.
+- [X] T040 [US1] [Green + Refactor] Annotare `HealthController` con `ProducesResponseType` per 200 e 503 (`HealthReportDto`). Estrarre il mapping `HealthReport` → `HealthReportDto` in un metodo factory con un nome chiaro, per esempio `HealthReportDto.From(report, checkedAt)`. Suite verde.
 
 ### Avvio con un comando (research R10)
 
-- [ ] T041 [US1] Verificare l'avvio seguendo [quickstart.md](./quickstart.md), scenari 1–3: `npm run dev` avvia db, api e web; `GET /api/health` → 200; con il db fermo → 503 entro circa 3 s; 404 → problem+json; `/openapi/v1.json` e `/scalar` sono raggiungibili. Correggere solo la configurazione (T009, T010, T014) se serve.
+- [X] T041 [US1] Verificare l'avvio seguendo [quickstart.md](./quickstart.md), scenari 1–3: `npm run dev` avvia db, api e web; `GET /api/health` → 200; con il db fermo → 503 entro circa 3 s; 404 → problem+json; `/openapi/v1.json` e `/scalar` sono raggiungibili. Correggere solo la configurazione (T009, T010, T014) se serve. *(Esito: un PostgreSQL locale sulla 5432 intercettava le connessioni, quindi la porta di default del database è passata a 5433 (research R10). Dopo la correzione: 200 `healthy` anche tramite il proxy Vite; con il db fermo 503 `unhealthy` in meno di 0,1 s; 404 problem+json; OpenAPI e Scalar 200.)*
 
 **Checkpoint**: la User Story 1 è funzionante e verificabile da sola (MVP).
 
