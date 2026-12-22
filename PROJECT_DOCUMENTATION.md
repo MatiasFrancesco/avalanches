@@ -43,6 +43,37 @@ Le voci più recenti vanno in cima. Formato:
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
 
+### 2026-12-22 — Feature 002, fase 3 (US1), parte backend: valutazione del percorso ed endpoint
+- **Tipo:** Feature (implementazione, fase 3 di 5, parte backend)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T061–T086) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain (Routes):**
+    - `PlannedRoute` divide il percorso in tratti di al massimo 50 m e rifiuta percorsi con meno di 2 punti o più lunghi di 30 km;
+    - `OutingDatePolicy` ammette oggi e domani e propone domani se il suo bollettino è pubblicato;
+    - `SegmentAssessment` è "valutato" oppure "dati non disponibili" con un motivo, e mai entrambi;
+    - `RouteSummary` riporta lunghezza, dislivello positivo, quota massima, grado più alto e conteggi per livello;
+    - `BulletinSource.BulletinPageFor` dà il link al bollettino originale.
+  - **Application:**
+    - `RouteAssessmentService` cerca il bollettino valido, localizza ogni tratto, campiona il terreno con una sola richiesta e classifica ogni tratto. Raccoglie anche le attribuzioni dei servizi valanghe attraversati e del terreno;
+    - `OutingDatesService` restituisce le date dell'uscita;
+    - `BulletinCalendar` calcola la data di oggi nel fuso Europe/Rome, condivisa con l'acquisizione.
+  - **Infrastructure:** modello del terreno Mapterhorn:
+    - decodifica le tile Terrarium WebP con SkiaSharp e interpola in modo bilineare;
+    - scarica in parallelo le tile distinte;
+    - tiene una cache dedicata limitata a `Terrain:CacheSizeTiles`;
+    - una tile assente (404) diventa "dato mancante".
+  - **Api:**
+    - `GET /api/outing-dates` e `POST /api/route-assessments` con i DTO del contratto;
+    - errori 400 `application/problem+json` con `errorCode` (`route-too-short`, `route-too-long`, `outing-date-not-allowed`, `invalid-coordinates`) tramite `RouteValidationExceptionHandler`.
+- **Scostamenti** (dettagli nelle note "Esito" di tasks.md):
+  - `equipment` manca ancora nella risposta (deviazione prevista, la chiude US2);
+  - l'attribuzione della mappa resta al frontend;
+  - lo User-Agent del terreno è coperto dal test dei default HTTP;
+  - sono stati aggiunti test per il download parallelo, il limite della cache e l'attribuzione del terreno.
+- **Verifica:** `dotnet test --solution Valanghe.slnx`: 233/233 verdi.
+- **Perché:** è il motore della storia US1: dato un percorso e una data, ogni tratto riceve il livello di attenzione con il suo perché.
+- **File principali:** `backend/src/Valanghe.Domain/Routes/`, `backend/src/Valanghe.Application/{Routes,Bulletins/BulletinCalendar.cs}`, `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/`, `backend/src/Valanghe.Api/{Controllers,Dtos,ErrorHandling}/`, `backend/tests/*`
+
 ### 2026-12-22 — Feature 002, fase 2: fondamenta (bollettini, micro-regioni, acquisizione)
 - **Tipo:** Feature (implementazione, fase 2 di 5)
 - **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T009–T060) · branch `002-route-avalanche-risk`

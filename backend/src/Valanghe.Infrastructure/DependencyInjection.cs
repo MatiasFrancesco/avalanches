@@ -1,15 +1,19 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Npgsql;
 using Valanghe.Application.Bulletins;
 using Valanghe.Application.Regions;
+using Valanghe.Application.Routes;
 using Valanghe.Infrastructure.Ingestion;
 using Valanghe.Infrastructure.Persistence;
 using Valanghe.Infrastructure.Repositories;
 using Valanghe.Infrastructure.Sources.EawsRegions;
 using Valanghe.Infrastructure.Sources.Euregio;
+using Valanghe.Infrastructure.Sources.Mapterhorn;
 
 namespace Valanghe.Infrastructure;
 
@@ -21,6 +25,7 @@ public static class DependencyInjection
     private const string MigrateOnStartupKey = "Database:MigrateOnStartup";
     private const string EuregioSection = "Sources:Euregio";
     private const string EawsRegionsSection = "Sources:EawsRegions";
+    private const string TerrainSection = "Terrain";
     private const string IngestionSection = "Ingestion";
     private const string HttpUserAgentKey = "Http:UserAgent";
     private const string HttpTimeoutSecondsKey = "Http:TimeoutSeconds";
@@ -35,6 +40,7 @@ public static class DependencyInjection
         AddHttpClientDefaults(services, configuration);
         AddBulletins(services, configuration);
         AddMicroRegions(services, configuration);
+        AddTerrain(services, configuration);
         AddIngestion(services, configuration);
 
         return services;
@@ -78,6 +84,17 @@ public static class DependencyInjection
         services.AddHttpClient<IMicroRegionSource, EawsMicroRegionSource>();
         services.AddSingleton<IMicroRegionRepository, MicroRegionRepository>();
         services.AddSingleton<IMicroRegionLocator, MicroRegionLocator>();
+    }
+
+    private static void AddTerrain(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<TerrainOptions>(configuration.GetSection(TerrainSection));
+        services.AddKeyedSingleton<IMemoryCache>(MapterhornTerrainModel.TileCacheKey, (provider, _) =>
+            new MemoryCache(new MemoryCacheOptions
+            {
+                SizeLimit = provider.GetRequiredService<IOptions<TerrainOptions>>().Value.CacheSizeTiles,
+            }));
+        services.AddHttpClient<ITerrainModel, MapterhornTerrainModel>();
     }
 
     private static void AddIngestion(IServiceCollection services, IConfiguration configuration)

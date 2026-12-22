@@ -7,9 +7,12 @@ using Valanghe.Infrastructure.Ingestion;
 using Valanghe.Infrastructure.Persistence;
 using Valanghe.Application.Bulletins;
 using Valanghe.Application.Regions;
+using Valanghe.Application.Routes;
+using Valanghe.Infrastructure.Tests.Sources.Mapterhorn;
 using Valanghe.Infrastructure.Repositories;
 using Valanghe.Infrastructure.Sources.EawsRegions;
 using Valanghe.Infrastructure.Sources.Euregio;
+using Valanghe.Infrastructure.Sources.Mapterhorn;
 
 namespace Valanghe.Infrastructure.Tests;
 
@@ -57,6 +60,38 @@ public sealed class DependencyInjectionTests
         Assert.IsType<EawsMicroRegionSource>(provider.GetRequiredService<IMicroRegionSource>());
         Assert.IsType<MicroRegionRepository>(provider.GetRequiredService<IMicroRegionRepository>());
         Assert.IsType<MicroRegionLocator>(provider.GetRequiredService<IMicroRegionLocator>());
+    }
+
+    [Fact]
+    public void AddInfrastructure_RegistersTerrainModel()
+    {
+        var services = new ServiceCollection();
+
+        services.AddInfrastructure(CompleteConfiguration());
+
+        using var provider = services.BuildServiceProvider();
+        Assert.IsType<MapterhornTerrainModel>(provider.GetRequiredService<ITerrainModel>());
+    }
+
+    [Fact]
+    public async Task AddInfrastructure_LimitsTerrainTileCacheToConfiguredSize()
+    {
+        using var tileServer = new FakeTileServer();
+        tileServer.Serve(TestTiles.WesternTileUri, TerrariumImages.Uniform(2400, TestTiles.SizePixels));
+        tileServer.Serve(TestTiles.EasternTileUri, TerrariumImages.Uniform(1800, TestTiles.SizePixels));
+        var services = new ServiceCollection();
+        services.AddInfrastructure(ConfigurationWith(("Terrain:CacheSizeTiles", "1")));
+        services.AddHttpClient<ITerrainModel, MapterhornTerrainModel>().ConfigurePrimaryHttpMessageHandler(() => tileServer);
+        await using var provider = services.BuildServiceProvider();
+        var terrain = provider.GetRequiredService<ITerrainModel>();
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        await terrain.GetElevationsAsync([TestTiles.PointInWesternTile], cancellationToken);
+        await terrain.GetElevationsAsync([TestTiles.PointInEasternTile], cancellationToken);
+        tileServer.ForgetRequests();
+        await terrain.GetElevationsAsync([TestTiles.PointInEasternTile], cancellationToken);
+
+        Assert.Equal([TestTiles.EasternTileUri], tileServer.RequestedUris);
     }
 
     [Fact]
@@ -133,6 +168,15 @@ public sealed class DependencyInjectionTests
                 ["Ingestion:Interval"] = "00:15:00",
                 ["Http:UserAgent"] = "Valanghe-demo/1.0",
                 ["Http:TimeoutSeconds"] = "10",
+                ["Terrain:TileUrlTemplate"] = "https://tiles.example.test/{z}/{x}/{y}.webp",
+                ["Terrain:Zoom"] = "14",
+                ["Terrain:CacheSizeTiles"] = "64",
             })
+            .Build();
+
+    private static IConfiguration ConfigurationWith(params (string Key, string Value)[] overrides) =>
+        new ConfigurationBuilder()
+            .AddConfiguration(CompleteConfiguration())
+            .AddInMemoryCollection(overrides.ToDictionary(setting => setting.Key, string? (setting) => setting.Value))
             .Build();
 }

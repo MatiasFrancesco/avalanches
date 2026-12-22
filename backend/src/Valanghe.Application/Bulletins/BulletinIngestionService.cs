@@ -4,10 +4,6 @@ namespace Valanghe.Application.Bulletins;
 
 public sealed partial class BulletinIngestionService
 {
-    private const string BulletinTimeZoneId = "Europe/Rome";
-
-    private static readonly TimeZoneInfo BulletinTimeZone = TimeZoneInfo.FindSystemTimeZoneById(BulletinTimeZoneId);
-
     private readonly IBulletinSource _source;
     private readonly IBulletinRepository _repository;
     private readonly TimeProvider _timeProvider;
@@ -27,7 +23,7 @@ public sealed partial class BulletinIngestionService
 
     public async Task IngestAsync(CancellationToken cancellationToken)
     {
-        var today = TodayInBulletinTimeZone();
+        var today = BulletinCalendar.Today(_timeProvider);
         foreach (var validityDate in new[] { today, today.AddDays(1) })
         {
             await IngestBulletinAsync(validityDate, cancellationToken);
@@ -58,9 +54,6 @@ public sealed partial class BulletinIngestionService
             await _repository.SaveAsync(published.Bulletin, cancellationToken);
         }
     }
-
-    private DateOnly TodayInBulletinTimeZone() =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), BulletinTimeZone).DateTime);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Bollettino del {ValidityDate} non acquisito: fonte non disponibile.")]
     private partial void LogSourceUnavailable(DateOnly validityDate, Exception exception);

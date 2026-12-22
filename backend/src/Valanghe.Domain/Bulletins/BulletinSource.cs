@@ -1,9 +1,12 @@
+using System.Globalization;
 using Valanghe.Domain.Regions;
 
 namespace Valanghe.Domain.Bulletins;
 
 public sealed class BulletinSource
 {
+    private const string BulletinPagePathFormat = "'bulletin/'yyyy-MM-dd";
+
     private readonly IReadOnlyDictionary<string, string> _avalancheServicesByRegionPrefix;
 
     private BulletinSource(
@@ -35,6 +38,9 @@ public sealed class BulletinSource
     public Uri Url { get; }
 
     public string License { get; }
+
+    public Uri BulletinPageFor(DateOnly validityDate) =>
+        new(Url, validityDate.ToString(BulletinPagePathFormat, CultureInfo.InvariantCulture));
 
     public string AttributionFor(MicroRegionId regionId) =>
         _avalancheServicesByRegionPrefix

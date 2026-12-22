@@ -5,4 +5,5 @@ public enum AttentionLevel
     Critical,
     ToEvaluate,
     NoMatch,
+    DataUnavailable,
 }

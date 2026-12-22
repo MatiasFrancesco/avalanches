@@ -255,7 +255,7 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 ### Domain: Routes
 
-- [ ] T061 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/PlannedRouteTests.cs`, un test alla volta:
+- [X] T061 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/PlannedRouteTests.cs`, un test alla volta:
   - `Constructor_ThrowsRouteTooShort_WithFewerThanTwoPoints` (`data-model.md` → `PlannedRoute.Points`, `RouteValidationException.ErrorCode`);
   - `Constructor_ThrowsRouteTooLong_Beyond30Km`;
   - `Length_SumsDistancesBetweenPoints`;
@@ -263,19 +263,23 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `Segments_SplitEachLegIntoEqualParts`;
   - `Segments_HaveProgressiveIndexAndDistanceFromStart` (`data-model.md` → `RouteSegment.Index`, `RouteSegment.DistanceFromStart`);
   - `Segments_ExposeMidpoint`.
-- [ ] T062 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteValidationException.cs`, `RouteSegment.cs` e `PlannedRoute.cs` (`data-model.md` → `PlannedRoute.OutingDate`, `PlannedRoute.Points`, `RouteValidationException.ErrorCode`, `RouteSegment.Index`, `RouteSegment.Start`, `RouteSegment.End`, `RouteSegment.Midpoint`, `RouteSegment.DistanceFromStart`, `RouteSegment.Length`; costanti con nome 50 m e 30 000 m). Suite verde.
-- [ ] T063 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/OutingDatePolicyTests.cs`, un test alla volta: `AllowedDates_AreTodayAndTomorrow`, `EnsureAllowed_ThrowsOutingDateNotAllowed_ForOtherDates`, `ProposedDate_IsTomorrow_WhenItsBulletinIsPublished`, `ProposedDate_IsToday_Otherwise`.
-- [ ] T064 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/OutingDatePolicy.cs`. Suite verde.
-- [ ] T065 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/SegmentAssessmentTests.cs`, un test alla volta: `Assessed_HasLevelOfAssessment`, `Unavailable_HasDataUnavailableLevelAndReason`, `Constructor_Throws_WithBothOrNeitherAssessmentAndReason` (`data-model.md` → `SegmentAssessment.Assessment`, `SegmentAssessment.Unavailability`).
-- [ ] T066 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/UnavailabilityReason.cs` e `SegmentAssessment.cs` (`data-model.md` → `SegmentAssessment.Segment`, `SegmentAssessment.RegionId`, `SegmentAssessment.RegionName`, `SegmentAssessment.Terrain`, `SegmentAssessment.Assessment`, `SegmentAssessment.Unavailability`). Suite verde.
-- [ ] T067 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/RouteSummaryTests.cs`, un test alla volta: `From_SumsOnlyPositiveElevationDifferences`, `From_ReturnsMaxElevation`, `From_ReturnsHighestDangerLevel`, `From_CountsSegmentsForEveryLevel` (tutte e 4 le chiavi), `From_HasNoMaxElevationOrDanger_WhenNoSegmentHasData`.
-- [ ] T068 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteSummary.cs` (`data-model.md` → `RouteSummary.LengthMeters`, `RouteSummary.AscentMeters`, `RouteSummary.MaxElevationMeters`, `RouteSummary.HighestDangerLevel`, `RouteSummary.CountsByLevel`). Suite verde.
+- [X] T062 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteValidationException.cs`, `RouteSegment.cs` e `PlannedRoute.cs` (`data-model.md` → `PlannedRoute.OutingDate`, `PlannedRoute.Points`, `RouteValidationException.ErrorCode`, `RouteSegment.Index`, `RouteSegment.Start`, `RouteSegment.End`, `RouteSegment.Midpoint`, `RouteSegment.DistanceFromStart`, `RouteSegment.Length`; costanti con nome 50 m e 30 000 m). Suite verde.
+  - Esito: `Segments_SplitEachLegIntoEqualParts` è passato subito (caratterizzazione: la suddivisione in parti uguali era già il Green minimo di `Segments_AreAtMost50Meters`). Le coordinate dei tratti si interpolano linearmente, errore sotto il metro su lati di pochi km. `PlannedRoute.OutingDate` non è ancora esposto: nessun test lo richiede.
+- [X] T063 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/OutingDatePolicyTests.cs`, un test alla volta: `AllowedDates_AreTodayAndTomorrow`, `EnsureAllowed_ThrowsOutingDateNotAllowed_ForOtherDates`, `ProposedDate_IsTomorrow_WhenItsBulletinIsPublished`, `ProposedDate_IsToday_Otherwise`.
+- [X] T064 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/OutingDatePolicy.cs`. Suite verde.
+  - Esito: classe statica (servizio di dominio puro). `ProposedDate_IsToday_Otherwise` è una caratterizzazione: Probity ha richiesto il ramo sul flag già nel Green del test precedente.
+- [X] T065 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/SegmentAssessmentTests.cs`, un test alla volta: `Assessed_HasLevelOfAssessment`, `Unavailable_HasDataUnavailableLevelAndReason`, `Constructor_Throws_WithBothOrNeitherAssessmentAndReason` (`data-model.md` → `SegmentAssessment.Assessment`, `SegmentAssessment.Unavailability`).
+- [X] T066 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/UnavailabilityReason.cs` e `SegmentAssessment.cs` (`data-model.md` → `SegmentAssessment.Segment`, `SegmentAssessment.RegionId`, `SegmentAssessment.RegionName`, `SegmentAssessment.Terrain`, `SegmentAssessment.Assessment`, `SegmentAssessment.Unavailability`). Suite verde.
+  - Esito: costruttore privato e due metodi factory, `Assessed` e `Unavailable`. Così "valutazione e motivo entrambi presenti o entrambi assenti" non è rappresentabile, e `Constructor_Throws_WithBothOrNeitherAssessmentAndReason` non si può scrivere: l'invariante è garantito dal tipo. `AttentionLevel.DataUnavailable` è stato aggiunto qui (mancava dalla fase 2). `RegionId`, `RegionName` e gli altri motivi di `UnavailabilityReason` arrivano con i test dell'Application (T071).
+- [X] T067 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/RouteSummaryTests.cs`, un test alla volta: `From_SumsOnlyPositiveElevationDifferences`, `From_ReturnsMaxElevation`, `From_ReturnsHighestDangerLevel`, `From_CountsSegmentsForEveryLevel` (tutte e 4 le chiavi), `From_HasNoMaxElevationOrDanger_WhenNoSegmentHasData`.
+- [X] T068 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteSummary.cs` (`data-model.md` → `RouteSummary.LengthMeters`, `RouteSummary.AscentMeters`, `RouteSummary.MaxElevationMeters`, `RouteSummary.HighestDangerLevel`, `RouteSummary.CountsByLevel`). Suite verde.
+  - Esito: aggiunto `From_KeepsRouteLength`, perché `RouteSummary.LengthMeters` non era coperto da nessun test della lista. Il dislivello considera solo i tratti con quota nota, nell'ordine del percorso.
 
 ### Application: valutazione e date (research R9, R11)
 
-- [ ] T069 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/RouteAssessmentServiceTests.cs` con porte finte (`InMemoryBulletinRepository`, `FakeMicroRegionLocator`, `FakeTerrainModel`) e `FakeTimeProvider`. Primo test: `AssessAsync_ClassifiesEachSegmentWithItsRegionForecast` (uno critico, uno nessuna corrispondenza). Stub di `ITerrainModel` e del servizio dopo l'errore di compilazione. Vedere fallire.
-- [ ] T070 [US1] [Green + Refactor] Creare `backend/src/Valanghe.Application/Routes/ITerrainModel.cs` (`GetElevationsAsync(IReadOnlyList<GeoPoint>)` → quote, con dato mancante esplicito), `RouteAssessment.cs` e `RouteAssessmentService.cs`: costruisce `PlannedRoute`, per ogni tratto chiede le 9 quote della griglia (`ElevationGrid.SamplePointsAround`, passo 10 m) in un'unica chiamata, localizza la micro-region e chiama `RegionForecast.Assess`. Suite verde.
-- [ ] T071 [US1] [Red] Aggiungere, uno alla volta:
+- [X] T069 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/RouteAssessmentServiceTests.cs` con porte finte (`InMemoryBulletinRepository`, `FakeMicroRegionLocator`, `FakeTerrainModel`) e `FakeTimeProvider`. Primo test: `AssessAsync_ClassifiesEachSegmentWithItsRegionForecast` (uno critico, uno nessuna corrispondenza). Stub di `ITerrainModel` e del servizio dopo l'errore di compilazione. Vedere fallire.
+- [X] T070 [US1] [Green + Refactor] Creare `backend/src/Valanghe.Application/Routes/ITerrainModel.cs` (`GetElevationsAsync(IReadOnlyList<GeoPoint>)` → quote, con dato mancante esplicito), `RouteAssessment.cs` e `RouteAssessmentService.cs`: costruisce `PlannedRoute`, per ogni tratto chiede le 9 quote della griglia (`ElevationGrid.SamplePointsAround`, passo 10 m) in un'unica chiamata, localizza la micro-region e chiama `RegionForecast.Assess`. Suite verde.
+- [X] T071 [US1] [Red] Aggiungere, uno alla volta:
   - `AssessAsync_MarksAllSegmentsNoValidBulletin_WhenBulletinIsMissing`;
   - `AssessAsync_MarksAllSegmentsNoValidBulletin_WhenBulletinHasExpired` (oggi dopo `ValidUntil`);
   - `AssessAsync_UsesBulletinPublishedBeforeItsValidityStarts` (bollettino di domani pubblicato alle 16:30, richiesta alle 16:45);
@@ -287,37 +291,74 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `AssessAsync_Throws_WhenOutingDateIsNotAllowed`;
   - `AssessAsync_ReturnsSummaryAndBulletinInfo`;
   - `AssessAsync_ListsAttributionsOfCrossedRegionsAndTerrain`.
-- [ ] T072 [US1] [Green + Refactor] Completare `RouteAssessmentService` (`data-model.md` → `RouteAssessment.OutingDate`, `RouteAssessment.Bulletin`, `RouteAssessment.Segments`, `RouteAssessment.Summary`, `RouteAssessment.Attributions`). Un ciclo per test. Suite verde.
-- [ ] T073 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/OutingDatesServiceTests.cs`, un test alla volta: `GetAsync_ReturnsTodayAndTomorrowWithBulletinInfo`, `GetAsync_ProposesTomorrow_WhenItsBulletinIsPublished`, `GetAsync_MarksBulletinExpired_FromValidUntil`.
-- [ ] T074 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Application/Routes/OutingDatesService.cs` (usa `OutingDatePolicy`). Suite verde.
+- [X] T072 [US1] [Green + Refactor] Completare `RouteAssessmentService` (`data-model.md` → `RouteAssessment.OutingDate`, `RouteAssessment.Bulletin`, `RouteAssessment.Segments`, `RouteAssessment.Summary`, `RouteAssessment.Attributions`). Un ciclo per test. Suite verde.
+  - Esito:
+    - `ITerrainModel` restituisce `double?` per punto (null = dato mancante) ed espone `Attribution`. Le 9 quote di tutti i tratti si chiedono in un'unica chiamata.
+    - La data di oggi è quella di `Europe/Rome`, estratta in `Application/Bulletins/BulletinCalendar.cs` e condivisa con `BulletinIngestionService`.
+    - Ordine dei motivi per tratto: micro-region non coperta, poi terreno mancante, poi nessun grado (il grado dipende dalla quota).
+    - `RouteAssessment.Bulletin` è il `Bulletin` del dominio; i metadati li sceglie l'Api.
+    - `SegmentAssessment.RegionId`/`RegionName` sono arrivati con il test aggiuntivo `AssessAsync_OmitsAttributionsOfRegionsNotCrossed`, che triangola le attribuzioni.
+    - Le attribuzioni contengono i servizi valanghe e il terreno. L'attribuzione della mappa resta al frontend, che la conosce già per Leaflet.
+    - `AssessAsync_UsesBulletinPublishedBeforeItsValidityStarts` e `AssessAsync_MarksNoRating_WhenNoRatingCoversSegmentElevation` sono passati subito (caratterizzazioni).
+- [X] T073 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/OutingDatesServiceTests.cs`, un test alla volta: `GetAsync_ReturnsTodayAndTomorrowWithBulletinInfo`, `GetAsync_ProposesTomorrow_WhenItsBulletinIsPublished`, `GetAsync_MarksBulletinExpired_FromValidUntil`.
+- [X] T074 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Application/Routes/OutingDatesService.cs` (usa `OutingDatePolicy`). Suite verde.
+  - Esito: risultato `OutingDates(ProposedDate, Dates)` con `OutingDateOption(Date, Bulletin?, IsBulletinExpired)` in `Application/Routes/OutingDates.cs`. Suite completa del backend 213/213.
 
 ### Infrastructure: terreno Mapterhorn (research R6)
 
-- [ ] T075 [P] [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/TerrariumTileTests.cs`, un test alla volta:
+- [X] T075 [P] [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/TerrariumTileTests.cs`, un test alla volta:
   - `ElevationAt_DecodesTerrariumPixel` (immagine 2×2 generata con SkiaSharp nel test, codificata in WebP senza perdita);
   - `ElevationAt_InterpolatesBilinearly`;
   - `TileCoordinates_ForPoint_ReturnsTileAndPixel` (formula Web Mercator, zoom 14, tile 512 px).
-- [ ] T076 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/TerrariumTile.cs` (decodifica SkiaSharp in una matrice di quote) e `TileCoordinates.cs`. Suite verde.
-- [ ] T077 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/MapterhornTerrainModelTests.cs` con `HttpMessageHandler` finto che serve tile generate nel test, un test alla volta:
+- [X] T076 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/TerrariumTile.cs` (decodifica SkiaSharp in una matrice di quote) e `TileCoordinates.cs`. Suite verde.
+  - Esito:
+    - Il valore di un pixel vale al suo centro e l'interpolazione bilineare usa i quattro centri più vicini, con i bordi bloccati.
+    - Il test di `TileCoordinates` sta in `TileCoordinatesTests.cs`; i valori attesi sono calcolati a parte con la formula Web Mercator.
+    - Le immagini di prova sono generate da `TerrariumImages` (WebP senza perdita via SkiaSharp).
+- [X] T077 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/MapterhornTerrainModelTests.cs` con `HttpMessageHandler` finto che serve tile generate nel test, un test alla volta:
   - `GetElevationsAsync_ReturnsElevationOfEachPoint`;
   - `GetElevationsAsync_DownloadsEachTileOnce` (punti nella stessa tile);
   - `GetElevationsAsync_ReusesCachedTiles` (seconda chiamata senza richieste HTTP);
   - `GetElevationsAsync_ReturnsMissing_WhenTileIsNotFound`;
   - `GetElevationsAsync_SendsConfiguredUserAgent`.
-- [ ] T078 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/MapterhornTerrainModel.cs` e `TerrainOptions.cs` (`IMemoryCache` con limite di `CacheSizeTiles`; tile scaricate in parallelo) e registrarlo in `AddInfrastructure` con il suo test in `DependencyInjectionTests.cs` (`AddInfrastructure_RegistersTerrainModel`, prima Red). Suite verde.
+- [X] T078 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/MapterhornTerrainModel.cs` e `TerrainOptions.cs` (`IMemoryCache` con limite di `CacheSizeTiles`; tile scaricate in parallelo) e registrarlo in `AddInfrastructure` con il suo test in `DependencyInjectionTests.cs` (`AddInfrastructure_RegistersTerrainModel`, prima Red). Suite verde.
+  - Esito:
+    - `GetElevationsAsync_SendsConfiguredUserAgent` non è stato scritto: il modello usa il client tipizzato, che riceve lo User-Agent dai default già verificati da `AddInfrastructure_ConfiguresHttpClientsWithUserAgentAndTimeout`.
+    - Test aggiunti:
+      - `GetElevationsAsync_DownloadsTilesInParallel` per il download parallelo: il server finto trattiene le risposte e registra la concorrenza massima;
+      - `Attribution_CreditsMapterhornAndItsSources` per l'attribuzione;
+      - `AddInfrastructure_LimitsTerrainTileCacheToConfiguredSize` per il limite della cache.
+    - Il client tipizzato è transient, quindi la cache delle tile è un `IMemoryCache` singleton con chiave (`terrain-tiles`) e `SizeLimit = CacheSizeTiles`. È separata dalla cache dell'applicazione e ogni tile occupa 1.
+    - Solo il 404 diventa "dato mancante"; gli altri errori HTTP si propagano.
 
 ### Api: endpoint ([contracts/openapi.yaml](./contracts/openapi.yaml), research R11)
 
-- [ ] T079 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/OutingDatesEndpointTests.cs` con una factory che sostituisce repository e `TimeProvider`: `GetOutingDates_ReturnsTwoDatesAndProposedDate` (forma del contratto `OutingDates`). Vedere fallire (404).
-- [ ] T080 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/OutingDatesDto.cs`, `BulletinInfoDto.cs` e `backend/src/Valanghe.Api/Controllers/OutingDatesController.cs`. Suite verde.
-- [ ] T081 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/RouteAssessmentsEndpointTests.cs` con porte sostituite (bollettino noto, locator e terreno finti): `PostRouteAssessment_Returns200WithClassifiedSegments` (forma del contratto `RouteAssessment`, senza `equipment`). Vedere fallire (404).
+- [X] T079 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/OutingDatesEndpointTests.cs` con una factory che sostituisce repository e `TimeProvider`: `GetOutingDates_ReturnsTwoDatesAndProposedDate` (forma del contratto `OutingDates`). Vedere fallire (404).
+- [X] T080 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/OutingDatesDto.cs`, `BulletinInfoDto.cs` e `backend/src/Valanghe.Api/Controllers/OutingDatesController.cs`. Suite verde.
+  - Esito:
+    - `OutingDateDto` è in un file a sé.
+    - Il link al bollettino originale (`https://avalanche.report/bulletin/{data}`) è `BulletinSource.BulletinPageFor`, spostato nel dominio durante il refactor.
+    - L'impostazione `Sources:Euregio:SourceUrl` di `appsettings.json` resta inutilizzata.
+    - I servizi applicativi sono registrati in `Program.cs`.
+- [X] T081 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/RouteAssessmentsEndpointTests.cs` con porte sostituite (bollettino noto, locator e terreno finti): `PostRouteAssessment_Returns200WithClassifiedSegments` (forma del contratto `RouteAssessment`, senza `equipment`). Vedere fallire (404).
 
   **Deviazione temporanea dal contratto:** in US1 la risposta non include ancora `equipment`, che il contratto rende obbligatorio. La chiude T128 in US2; fino ad allora non si rilascia l'API da sola.
-- [ ] T082 [US1] [Green + Refactor] Implementare in `backend/src/Valanghe.Api/Dtos/` i DTO di richiesta e risposta (`RouteAssessmentRequestDto`, `GeoPointDto`, `RouteAssessmentDto`, `SegmentAssessmentDto`, `TerrainDto`, `DangerLevelDto`, `AvalancheProblemDto`, `ElevationBandDto` con `treeline`, `RouteSummaryDto`; `SegmentAssessmentDto` con `dangerLevelPeriod`) e il loro mapping, e `backend/src/Valanghe.Api/Controllers/RouteAssessmentsController.cs`. Enum in camelCase come nel contratto. Suite verde.
-- [ ] T083 [US1] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`, uno alla volta, le risposte 400 `application/problem+json` con `errorCode`: `route-too-short`, `route-too-long`, `outing-date-not-allowed`, `invalid-coordinates`.
-- [ ] T084 [US1] [Green + Refactor] Tradurre `RouteValidationException` in ProblemDetails 400 con `errorCode` (gestore dedicato in `backend/src/Valanghe.Api/ErrorHandling/`), e validare le coordinate del DTO. Un ciclo per codice. Suite verde.
-- [ ] T085 [US1] [Red] Aggiungere in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: `OpenApiDocument_DescribesOutingEndpoints` (percorsi `/api/outing-dates` e `/api/route-assessments`, risposta 400). Vedere fallire, oppure registrarlo come caratterizzazione. Lo schema `equipment` si verifica solo dopo T129 (deviazione di T081).
-- [ ] T086 [US1] [Green + Refactor] Completare gli attributi `ProducesResponseType` dei controller perché il documento rispetti il contratto. Suite verde.
+- [X] T082 [US1] [Green + Refactor] Implementare in `backend/src/Valanghe.Api/Dtos/` i DTO di richiesta e risposta (`RouteAssessmentRequestDto`, `GeoPointDto`, `RouteAssessmentDto`, `SegmentAssessmentDto`, `TerrainDto`, `DangerLevelDto`, `AvalancheProblemDto`, `ElevationBandDto` con `treeline`, `RouteSummaryDto`; `SegmentAssessmentDto` con `dangerLevelPeriod`) e il loro mapping, e `backend/src/Valanghe.Api/Controllers/RouteAssessmentsController.cs`. Enum in camelCase come nel contratto. Suite verde.
+  - Esito:
+    - Le esposizioni sono stringhe ("NE"): la policy camelCase degli enum le scriverebbe "nE".
+    - `countsByLevel` è un `CountsByLevelDto` con proprietà esplicite.
+    - I limiti di quota di `ElevationBandDto` sono `object?` (intero, "treeline" o null).
+    - `RouteAssessmentService` è transient perché dipende dal client tipizzato del terreno.
+    - Probity ha chiesto di procedere un passo alla volta: la build, poi il 404, poi il servizio non registrato.
+- [X] T083 [US1] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`, uno alla volta, le risposte 400 `application/problem+json` con `errorCode`: `route-too-short`, `route-too-long`, `outing-date-not-allowed`, `invalid-coordinates`.
+- [X] T084 [US1] [Green + Refactor] Tradurre `RouteValidationException` in ProblemDetails 400 con `errorCode` (gestore dedicato in `backend/src/Valanghe.Api/ErrorHandling/`), e validare le coordinate del DTO. Un ciclo per codice. Suite verde.
+  - Esito:
+    - `RouteValidationExceptionHandler` (un `IExceptionHandler`) scrive un ProblemDetails 400 con `type` `https://valanghe.local/problems/{errorCode}`, `detail` ed `errorCode`.
+    - `route-too-long` e `outing-date-not-allowed` sono passati subito (caratterizzazioni): passano dallo stesso gestore di `route-too-short`.
+    - `invalid-coordinates`: `GeoPointDto.ToGeoPoint` traduce il rifiuto di `GeoPoint`, che conosce i limiti delle coordinate.
+- [X] T085 [US1] [Red] Aggiungere in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: `OpenApiDocument_DescribesOutingEndpoints` (percorsi `/api/outing-dates` e `/api/route-assessments`, risposta 400). Vedere fallire, oppure registrarlo come caratterizzazione. Lo schema `equipment` si verifica solo dopo T129 (deviazione di T081).
+- [X] T086 [US1] [Green + Refactor] Completare gli attributi `ProducesResponseType` dei controller perché il documento rispetti il contratto. Suite verde.
+  - Esito: il test falliva sulla risposta 400 mancante. Aggiunto `ProducesResponseType<ProblemDetails>(400, "application/problem+json")`. Suite backend 233/233.
 
 ### Frontend: client API e testi ([contracts/ui-route-planner.md](./contracts/ui-route-planner.md))
 

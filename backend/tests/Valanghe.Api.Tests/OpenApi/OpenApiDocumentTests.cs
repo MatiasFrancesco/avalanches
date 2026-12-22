@@ -47,6 +47,22 @@ public sealed class OpenApiDocumentTests(ApiFactory factory) : IClassFixture<Api
     }
 
     [Fact]
+    public async Task OpenApiDocument_DescribesOutingEndpoints()
+    {
+        using var client = factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonElement>(OpenApiDocumentPath, TestContext.Current.CancellationToken);
+
+        var paths = document.GetProperty("paths");
+        var outingDatesResponses = paths.GetProperty("/api/outing-dates").GetProperty("get").GetProperty("responses");
+        Assert.True(outingDatesResponses.TryGetProperty("200", out _));
+        var routeAssessmentResponses = paths.GetProperty("/api/route-assessments").GetProperty("post").GetProperty("responses");
+        Assert.True(routeAssessmentResponses.TryGetProperty("200", out _));
+        var badRequest = routeAssessmentResponses.GetProperty("400");
+        Assert.True(badRequest.GetProperty("content").TryGetProperty("application/problem+json", out _));
+    }
+
+    [Fact]
     public async Task OpenApiDocument_IsNotServedInProduction()
     {
         using var productionFactory = factory.WithWebHostBuilder(builder => builder.UseEnvironment(Environments.Production));
