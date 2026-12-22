@@ -233,25 +233,35 @@ Le regole dei layer sono codice di test, scritto in `LayerRules`. La loro capaci
 - un test di **rilevamento**, che deve trovare la violazione nei tipi di prova: è il vero Red;
 - un test di **guardia**, che applica la regola agli assembly di produzione e deve passare.
 
-- [ ] T063 [P] [US3] [Red] Creare:
+> **Decisione dell'utente (2026-12-22), che sostituisce l'impostazione sopra e T063–T065:** i tipi di prova in `Samples/` e i test di rilevamento sono test dei test e si sono rivelati impalcatura superflua (YAGNI). Le regole di **Domain e Application sono rinviate** alla prima feature che aggiunge tipi a quei layer: oggi sono vuoti e la regola non proteggerebbe nulla. In questa feature restano **solo i test di guardia** sugli assembly di produzione per i layer che contengono codice: `Infrastructure_DoesNotDependOnApi` e `Controllers_DoNotDependOnInfrastructure`, scritti direttamente nei test (niente `LayerRules`), con costanti con nome e `Because(...)`. Passano subito: sono **test di caratterizzazione** di un vincolo già rispettato, come T052 e T060. `LayerRules.cs`, `Samples/` e i test del Domain già scritti vanno rimossi.
+
+- [X] T063 [P] [US3] [Red] Creare:
   - `backend/tests/Valanghe.ArchitectureTests/ArchitectureFixture.cs`: architettura ArchUnitNET caricata dai quattro assembly di produzione e dall'assembly di test, che contiene i tipi di prova;
   - `backend/tests/Valanghe.ArchitectureTests/LayerRules.cs`: stub del metodo della regola del Domain, che restituisce una regola sempre soddisfatta;
   - `backend/tests/Valanghe.ArchitectureTests/Samples/ViolatingDomain/SampleDomainPolicy.cs`: tipo di prova, nel namespace di prova che fa da Domain, che usa un tipo di `Valanghe.Infrastructure`;
   - `backend/tests/Valanghe.ArchitectureTests/LayerDependencyTests.cs` con `DomainRule_DetectsDependencyOnInfrastructure`: la regola applicata al namespace di prova deve riportare la violazione.
   
   Vedere fallire.
-- [ ] T064 [US3] [Green + Refactor] Implementare in `LayerRules.cs` la regola del Domain con ArchUnitNET. È parametrica sul namespace del layer, così si applica sia ai tipi di prova sia agli assembly reali, e vieta Application, Infrastructure, Api, `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore` e `Npgsql`.
+
+  *(Esito: eseguito come previsto, poi superato dalla decisione dell'utente riportata sopra: `LayerRules.cs`, `Samples/` e i test del Domain sono stati rimossi. `ArchitectureFixture` carica solo gli assembly di Infrastructure e Api.)*
+- [X] T064 [US3] [Green + Refactor] Implementare in `LayerRules.cs` la regola del Domain con ArchUnitNET. È parametrica sul namespace del layer, così si applica sia ai tipi di prova sia agli assembly reali, e vieta Application, Infrastructure, Api, `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore` e `Npgsql`.
   - Aggiungere il test di guardia `Domain_DoesNotDependOnOtherLayersOrFrameworks` sugli assembly di produzione.
   - Refactor: nomi dei layer e dei framework vietati come costanti con nome; messaggi di fallimento leggibili, con il nome della regola (`Because(...)`).
   
   Suite verde.
-- [ ] T065 [US3] [Red → Green + Refactor] Ripetere il ciclo di T063–T064 per ogni regola restante, una alla volta. Ogni regola ha il suo tipo di prova in `Samples/`, il test di rilevamento (Red), l'implementazione in `LayerRules.cs` (Green) e il test di guardia sugli assembly reali:
+
+  *(Esito: rinviato alla prima feature che aggiunge tipi al Domain, per decisione dell'utente.)*
+- [X] T065 [US3] [Red → Green + Refactor] Ripetere il ciclo di T063–T064 per ogni regola restante, una alla volta. Ogni regola ha il suo tipo di prova in `Samples/`, il test di rilevamento (Red), l'implementazione in `LayerRules.cs` (Green) e il test di guardia sugli assembly reali:
   - `ApplicationRule_DetectsDependencyOnInfrastructure` → `Application_DoesNotDependOnInfrastructureApiOrFrameworks`;
   - `InfrastructureRule_DetectsDependencyOnApi` → `Infrastructure_DoesNotDependOnApi`;
   - `ControllersRule_DetectsDependencyOnInfrastructure` → `Controllers_DoNotDependOnInfrastructure`.
   
   Suite verde.
-- [ ] T066 [US3] Verificare `npm test` alla radice ([quickstart.md](./quickstart.md), scenario 5): esegue backend, frontend unitario ed end-to-end; termina con codice 0 se tutto è verde e con codice ≠ 0 se un test viene fatto fallire di proposito (poi ripristinato). Misurare la durata (SC-005: meno di 5 minuti). Correggere solo lo script in `package.json` se serve.
+
+  *(Esito: solo `Infrastructure_DoesNotDependOnApi` e `Controllers_DoNotDependOnInfrastructure`, come test di guardia di caratterizzazione direttamente in `LayerDependencyTests`, senza tipi di prova né test di rilevamento. La regola di Application è rinviata come quella del Domain.)*
+- [X] T066 [US3] Verificare `npm test` alla radice ([quickstart.md](./quickstart.md), scenario 5): esegue backend, frontend unitario ed end-to-end; termina con codice 0 se tutto è verde e con codice ≠ 0 se un test viene fatto fallire di proposito (poi ripristinato). Misurare la durata (SC-005: meno di 5 minuti). Correggere solo lo script in `package.json` se serve.
+
+  *(Esito: 16 test backend, 23 unitari e 4 end-to-end, codice 0 in 35–71 s. Probity ha bloccato la modifica temporanea di un test verde, quindi il fallimento è stato provocato senza toccare file: con `PLAYWRIGHT_BROWSERS_PATH` puntato a una cartella inesistente i 4 end-to-end falliscono e `npm test` esce con codice 1. Script invariato.)*
 
 **Checkpoint**: tutte le user story funzionano e sono verificabili da sole.
 

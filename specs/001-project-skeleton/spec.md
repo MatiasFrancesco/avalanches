@@ -111,7 +111,7 @@ Lo sviluppatore esegue con un solo comando tutti i test automatici di backend e 
 **Qualità e test**
 
 - **FR-014**: Un unico comando documentato MUST eseguire tutti i test automatici di backend e frontend, riportare l'esito complessivo e terminare con un codice di errore se un test fallisce.
-- **FR-015**: Le regole di dipendenza tra i livelli dell'architettura (Principio VII della constitution) MUST essere verificate da test automatici che falliscono in caso di violazione.
+- **FR-015**: Le regole di dipendenza tra i livelli dell'architettura (Principio VII della constitution) MUST essere verificate da test automatici che falliscono in caso di violazione. *(2026-12-22, decisione dell'utente: in questa feature sono verificate solo le regole dei layer che contengono codice, cioè Infrastructure e Api. Le regole di Domain e Application sono rinviate alla prima feature che aggiunge tipi a quei layer.)*
 - **FR-016**: Ogni comportamento introdotto da questa feature MUST essere coperto da test scritti prima del codice, secondo il ciclo red → green → refactor.
 - **FR-017**: La verifica della raggiungibilità del database MUST essere coperta da test di integrazione su un database reale ed effimero.
 
