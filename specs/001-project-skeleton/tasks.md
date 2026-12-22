@@ -269,10 +269,25 @@ Le regole dei layer sono codice di test, scritto in `LayerRules`. La loro capaci
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T067 [P] Creare `README.md` alla radice (FR-004): descrizione del progetto, disclaimer, prerequisiti, preparazione, `npm run dev`, `npm test`, `npm run lint`, indirizzi (5173, 5080, `/scalar`), variabili di `.env.example`, link a constitution e spec
-- [ ] T068 Passata di refactor Clean Code su tutto il codice della feature (nomi, costanti, funzioni piccole, nessun codice morto). `npm run lint` senza errori né warning, `npm test` verde.
-- [ ] T069 Eseguire tutta la validazione di [quickstart.md](./quickstart.md) (scenari 1–8) e annotare gli esiti. Comprende Lighthouse sulla build di produzione (SC-008: LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms come indicatore di INP ≤ 200 ms) e l'avvio con una porta occupata.
-- [ ] T070 Aggiornare `PROJECT_DOCUMENTATION.md`: voce di registro per l'implementazione e sezione "Stato del progetto" (fase, come avviare e testare, struttura `backend/` e `frontend/`)
+- [X] T067 [P] Creare `README.md` alla radice (FR-004): descrizione del progetto, disclaimer, prerequisiti, preparazione, `npm run dev`, `npm test`, `npm run lint`, indirizzi (5173, 5080, `/scalar`), variabili di `.env.example`, link a constitution e spec
+
+  *(Esito: aggiunto anche `npm --prefix frontend run build`, perché `npm run lint` non controlla i tipi del frontend.)*
+- [X] T068 Passata di refactor Clean Code su tutto il codice della feature (nomi, costanti, funzioni piccole, nessun codice morto). `npm run lint` senza errori né warning, `npm test` verde.
+
+  *(Esito: tolti gli export non usati delle costanti dei messaggi e di `DISCLAIMER_TEXT`; estratta la costante `UNAVAILABLE` in `fetchSystemStatus`; `LayerDependencyTests` reso `sealed` come le altre classi di test. Probity ha bloccato la rimozione della classe CSS `disclaimer`, che non ha stili ed è rimasta. Lint con 0 avvisi e 0 errori, build e `npm test` verdi.)*
+- [X] T069 Eseguire tutta la validazione di [quickstart.md](./quickstart.md) (scenari 1–8) e annotare gli esiti. Comprende Lighthouse sulla build di produzione (SC-008: LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms come indicatore di INP ≤ 200 ms) e l'avvio con una porta occupata.
+
+  *(Esito, 2026-12-22:*
+  - *Scenario 1: `npm run dev` pronto in 19 s, database sano, API su 5080, frontend su 5173.*
+  - *Scenario 2: 200 `healthy`; con il database fermo 503 `unhealthy` in 0,06 s.*
+  - *Scenario 3: 404 `application/problem+json`; OpenAPI con `/api/health`, 200, 503 e `HealthReportDto`; `/scalar` reindirizza (302) a `/scalar/`, che risponde 200.*
+  - *Scenario 4: "Servizio operativo", poi "Servizio con problemi / Database non raggiungibile", poi "Servizio non disponibile al momento / Riprova più tardi.". I 360 px sono coperti dall'end-to-end; la pagina non ha elementi focalizzabili.*
+  - *Scenario 5: vedi T066.*
+  - *Scenario 6: la verifica manuale è riservata a una persona.*
+  - *Scenario 7: Lighthouse non è installato, e scaricarlo richiede il consenso dell'utente. Misura sostitutiva con le API Performance del browser sulla build di produzione, senza throttling: LCP 88 ms, CLS 0,003, nessun long task (TBT 0 ms). Il Lighthouse in modalità Mobile resta da eseguire.*
+  - *Scenario 8: con la 5173 occupata da un altro Vite dello stesso progetto, il processo `web` fallisce subito per il lock di Vite 8 (`vite:command-lock`, che cita `http://localhost:5173/`) e `concurrently` chiude tutto con codice 1. Con la 5433 occupata da un altro container, `docker compose up` fallisce con "port is already allocated" e il backend non parte. Liberate le porte, il database riparte sano.*
+  - *Nota: fermare `npm run dev` dal task in background lascia orfani i processi `dotnet watch` su Windows; sono stati chiusi a mano. Non è stato verificato se Ctrl+C in un terminale li chiude.)*
+- [X] T070 Aggiornare `PROJECT_DOCUMENTATION.md`: voce di registro per l'implementazione e sezione "Stato del progetto" (fase, come avviare e testare, struttura `backend/` e `frontend/`)
 
 ---
 

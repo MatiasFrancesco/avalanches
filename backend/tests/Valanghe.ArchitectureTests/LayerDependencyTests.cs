@@ -3,7 +3,7 @@ using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace Valanghe.ArchitectureTests;
 
-public class LayerDependencyTests
+public sealed class LayerDependencyTests
 {
     private const string InfrastructureNamespace = "Valanghe.Infrastructure";
     private const string ApiNamespace = "Valanghe.Api";

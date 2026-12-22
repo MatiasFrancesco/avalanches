@@ -5,11 +5,11 @@ export type SystemStatusDescription = {
   details: string[]
 }
 
-export const CHECKING_MESSAGE = 'Verifica dello stato del servizio in corso…'
-export const OPERATIONAL_MESSAGE = 'Servizio operativo'
-export const IMPAIRED_MESSAGE = 'Servizio con problemi'
-export const UNAVAILABLE_MESSAGE = 'Servizio non disponibile al momento'
-export const RETRY_LATER_MESSAGE = 'Riprova più tardi.'
+const CHECKING_MESSAGE = 'Verifica dello stato del servizio in corso…'
+const OPERATIONAL_MESSAGE = 'Servizio operativo'
+const IMPAIRED_MESSAGE = 'Servizio con problemi'
+const UNAVAILABLE_MESSAGE = 'Servizio non disponibile al momento'
+const RETRY_LATER_MESSAGE = 'Riprova più tardi.'
 
 const COMPONENT_LABELS: Record<string, string> = {
   database: 'Database',

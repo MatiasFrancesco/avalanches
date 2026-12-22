@@ -89,12 +89,12 @@ npm test
 
 ## Scenario 6: violazione dell'architettura (FR-015, SC-006)
 
-**Verifica automatica:** in `Valanghe.ArchitectureTests`, ogni regola ha un test di rilevamento (`*Rule_Detects*`). Il test applica la regola a tipi di prova che la violano, scritti nel progetto di test (`Samples/`), e verifica che la violazione venga riportata con il nome della regola. Questi test fanno parte di `npm test`.
+**Verifica automatica:** `Valanghe.ArchitectureTests` contiene i test di guardia `Infrastructure_DoesNotDependOnApi` e `Controllers_DoNotDependOnInfrastructure`, eseguiti da `npm test`. Le regole di Domain e Application sono rinviate alla prima feature che aggiunge tipi a quei layer (decisione dell'utente del 2026-12-22, vedi FR-015).
 
 **Verifica manuale facoltativa**, solo per una persona, non per l'agente: Probity bloccherebbe la scrittura di codice di produzione senza test.
 
-1. Aggiungi temporaneamente in `Valanghe.Domain` un riferimento a `Valanghe.Infrastructure` e una classe che usa un suo tipo.
-2. Esegui `npm test`. **Atteso:** la suite fallisce e il messaggio indica la regola "Domain non dipende da Infrastructure".
+1. Aggiungi temporaneamente in `HealthController` un campo di un tipo di `Valanghe.Infrastructure` (per esempio `DatabaseHealthCheck`).
+2. Esegui `npm test`. **Atteso:** la suite fallisce e il messaggio indica la regola violata, con il motivo dato da `Because(...)`.
 3. Annulla la modifica (`git restore`, `git clean` sui file aggiunti) e verifica che la suite torni verde.
 
 ## Scenario 7: prestazioni (SC-008)
@@ -122,6 +122,6 @@ npm test
    npx --prefix frontend vite --port 5173 --strictPort
    ```
 
-2. In un altro terminale esegui `npm run dev`. **Atteso:** il processo `web` termina con un errore che nomina la porta 5173 già in uso (Vite con `strictPort`), invece di partire su un'altra porta. `concurrently` mostra quale processo è fallito.
+2. In un altro terminale esegui `npm run dev`. **Atteso:** il processo `web` termina con un errore che nomina la porta 5173 già in uso (Vite con `strictPort`), invece di partire su un'altra porta. `concurrently` mostra quale processo è fallito. Se la porta è occupata da un altro Vite dello stesso progetto, come nel comando sopra, Vite 8 si ferma prima con l'errore `vite:command-lock`, che cita `http://localhost:5173/`: l'esito è lo stesso.
 3. Ripeti occupando la porta del database con un altro container sulla 5433, oppure imposta `VALANGHE_DB_PORT` sulla porta di un altro container. **Atteso:** `docker compose up` fallisce con un errore di porta già allocata e il backend non viene avviato. Su Windows, se la porta è occupata da un processo nativo (per esempio un PostgreSQL installato come servizio), Docker non segnala errori: `GET /api/health` risponde 503 perché il backend si collega al Postgres locale. Per questo il default è 5433 (research R10).
 4. Libera le porte e verifica che `npm run dev` torni a funzionare.

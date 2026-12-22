@@ -8,8 +8,10 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) in corso: backend con `GET /api/health` (Phase 1–3), pagina iniziale con lo stato del servizio (Phase 4) e test di architettura con `npm test` unico (Phase 5) completati; manca la rifinitura (Phase 6). Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
-| Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173 |
+| Fase | Feature 001 (scheletro) implementata sul branch `001-project-skeleton`: backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Restano Lighthouse in modalità Mobile (SC-008) e il merge su `main`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
+| Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
+| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
@@ -54,8 +56,8 @@ Le voci più recenti vanno in cima. Formato:
   - Le altre regole non cambiano.
 - **File principali:** `probity.config.ts`
 
-### 2026-12-21 — Implementazione della feature 001 (in corso)
-- **Tipo:** Feature (implementazione parziale)
+### 2026-12-21 — Implementazione della feature 001
+- **Tipo:** Feature
 - **Riferimenti:** `specs/001-project-skeleton/tasks.md` · branch `001-project-skeleton`
 - **Cosa:**
   - **Phase 1 completata (T001–T016):**
@@ -99,6 +101,11 @@ Le voci più recenti vanno in cima. Formato:
     - `LayerDependencyTests` (ArchUnitNET) verifica due regole sugli assembly di produzione: Infrastructure non dipende dall'Api; i controller non dipendono da Infrastructure. Sono caratterizzazioni di vincoli già rispettati.
     - `npm test` alla radice esegue 16 test backend, 23 unitari frontend e 4 end-to-end: exit code 0 in 35–71 s (SC-005: meno di 5 minuti). Facendo fallire di proposito gli end-to-end (Playwright puntato a una cartella di browser inesistente, senza toccare file) esce con codice 1.
     - **Scostamento, deciso dall'utente:** il piano prevedeva tipi di prova che violano le regole (`Samples/`) e test di rilevamento per ogni regola. Erano test dei test e hanno causato blocchi ripetuti di Probity. Le regole di Domain e Application sono **rinviate** alla prima feature che aggiunge tipi a quei layer, oggi vuoti; per le altre restano solo i test di guardia, senza `LayerRules` né `Samples/`.
+  - **Phase 6, rifinitura (T067–T070, 2026-12-22):**
+    - `README.md` alla radice: descrizione, disclaimer, prerequisiti, preparazione, comandi, indirizzi, variabili d'ambiente, metodologia.
+    - Passata di Clean Code: tolti export non usati, estratta la costante `UNAVAILABLE` in `fetchSystemStatus`, classi di test tutte `sealed`. Lint senza avvisi, `npm test` verde.
+    - Validazione del quickstart (esiti in `tasks.md`, T069): scenari 1–5 e 8 superati. Lo scenario 6 è manuale, riservato a una persona. Per lo scenario 7, Lighthouse non è installato: con le API Performance del browser, senza throttling, LCP 88 ms, CLS 0,003 e TBT 0 ms. Il Lighthouse Mobile resta da eseguire.
+    - Quickstart aggiornato: scenario 6 senza test di rilevamento; scenario 8 con il lock di Vite 8, che ferma un secondo Vite dello stesso progetto prima del controllo della porta.
   - **Deviazione dal piano:** test su Microsoft Testing Platform invece di VSTest, perché l'SDK .NET 10 lo richiede (research R8 aggiornato).
 - **Interruzione:**
   - Primo stop a T021: Probity ha bloccato la creazione di un nuovo file di test (`OpenApiDocumentTests.cs`), sostenendo che il test non era stato visto fallire prima di essere scritto. Lo stesso era successo con `ProblemDetailsTests.cs`, passato al secondo tentativo con il consenso dell'utente.
@@ -107,7 +114,7 @@ Le voci più recenti vanno in cima. Formato:
     - le altre due chiedendo di vedere il test fallire prima ancora di scriverlo.
   - L'utente ha scelto di fermarsi per rivedere Probity. Il validatore di Probity è un modello senza ragionamento, che vede solo gli ultimi 10 eventi e a volte contraddice le proprie regole (aggiungere un test non richiede di vederlo fallire prima). L'utente aveva scelto l'autorizzazione esplicita in chat per i singoli casi. Si è poi visto che Probity non legge i messaggi dell'utente, e l'utente ha autorizzato le istruzioni aggiuntive (voce sopra).
 - **Perché:** implementazione dello scheletro del progetto.
-- **File principali:** `backend/`, `frontend/` (in Phase 4: `src/features/system-status/`, `src/shared/ui/`, `src/app/`, `src/main.tsx`, `index.html`, `e2e/home.spec.ts`; in Phase 5: `backend/tests/Valanghe.ArchitectureTests/`), `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
+- **File principali:** `backend/`, `frontend/` (in Phase 4: `src/features/system-status/`, `src/shared/ui/`, `src/app/`, `src/main.tsx`, `index.html`, `e2e/home.spec.ts`; in Phase 5: `backend/tests/Valanghe.ArchitectureTests/`), `README.md`, `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
 
 ### 2026-12-21 — Correzioni dopo l'analisi della feature 001
 - **Tipo:** Feature (correzione degli artefatti dopo `/speckit-analyze`)

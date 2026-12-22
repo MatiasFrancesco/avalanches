@@ -1,4 +1,4 @@
-export const DISCLAIMER_TEXT =
+const DISCLAIMER_TEXT =
   'Progetto dimostrativo: non sostituisce i bollettini valanghe ufficiali. ' +
   'Prima di ogni attività in montagna consulta sempre il bollettino del servizio valanghe competente.'
 

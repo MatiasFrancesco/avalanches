@@ -22,6 +22,7 @@ export const STATUS_REQUEST_TIMEOUT_MS = 5000
 const HTTP_OK = 200
 const HTTP_SERVICE_UNAVAILABLE = 503
 const HEALTH_REPORT_STATUS_CODES = [HTTP_OK, HTTP_SERVICE_UNAVAILABLE]
+const UNAVAILABLE: SystemStatusView = { kind: 'unavailable' }
 
 export async function fetchSystemStatus(): Promise<SystemStatusView> {
   // AbortController + setTimeout instead of AbortSignal.timeout: Vitest fake timers cannot drive the native one.
@@ -30,12 +31,12 @@ export async function fetchSystemStatus(): Promise<SystemStatusView> {
   try {
     const response = await fetch(HEALTH_ENDPOINT, { signal: controller.signal })
     if (!HEALTH_REPORT_STATUS_CODES.includes(response.status)) {
-      return { kind: 'unavailable' }
+      return UNAVAILABLE
     }
     const body: unknown = await response.json()
-    return isHealthReport(body) ? toSystemStatusView(body) : { kind: 'unavailable' }
+    return isHealthReport(body) ? toSystemStatusView(body) : UNAVAILABLE
   } catch {
-    return { kind: 'unavailable' }
+    return UNAVAILABLE
   } finally {
     clearTimeout(timeoutId)
   }
