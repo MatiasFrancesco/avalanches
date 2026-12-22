@@ -63,7 +63,8 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 | `Upper` | `ElevationBound?` | assente = nessun limite superiore |
 
 - Se entrambi sono in metri: `Lower` < `Upper`. `ElevationBand.All` = nessun limite.
-- `Contains(elevation)` con la regola prudente del limite del bosco (R4): `Lower = Treeline` vale 1800 m, `Upper = Treeline` vale 2200 m.
+- `Contains(elevation)`: entrambi i limiti sono **inclusi** (`Lower` ≤ quota ≤ `Upper`). A 2200 m valgono sia "sopra i 2200 m" sia "sotto i 2200 m": si applica la situazione più severa, come per il limite del bosco.
+- Regola prudente del limite del bosco (R4): `Lower = Treeline` vale 1800 m, `Upper = Treeline` vale 2200 m.
 - `UsesTreeline` (derivato): per la spiegazione "limite stimato".
 
 ### DayPeriod (enum)
@@ -102,9 +103,9 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 | `DangerRatings` | lista di `DangerRating` | 0 o più; vuota = grado non assegnato dalla fonte (`no_rating`, `no_snow`) |
 | `Problems` | lista di `AvalancheProblem` | 0 o più |
 
-- `IsRated` (derivato): almeno un grado.
-- `DangerLevelAt(elevation)`: il massimo tra i gradi le cui fasce contengono la quota, di qualunque parte della giornata (FR-011, FR-014).
-- `Assess(TerrainSample)` → `TerrainAssessment`: la regola di classificazione FR-012 (research R9). Si chiama solo se `IsRated`; altrimenti lancia `InvalidOperationException`.
+- `IsRatedAt(elevation)`: almeno un grado ha una fascia che contiene la quota. Falso senza gradi, oppure se nessuna fascia copre la quota; in entrambi i casi il tratto è "dati non disponibili" con motivo `NoRating`.
+- `DangerLevelAt(elevation)`: il massimo tra i gradi le cui fasce contengono la quota, di qualunque parte della giornata (FR-011, FR-014). Si chiama solo se `IsRatedAt(elevation)`.
+- `Assess(TerrainSample)` → `TerrainAssessment`: la regola di classificazione FR-012 (research R9). Si chiama solo se `IsRatedAt(terrain.Elevation)`; altrimenti lancia `InvalidOperationException`.
 
 ### AttentionLevel (enum)
 
@@ -116,6 +117,7 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 |---|---|---|
 | `Level` | `AttentionLevel` | mai `DataUnavailable` (deciso prima, nell'Application) |
 | `DangerLevel` | `DangerLevel` | grado alla quota del tratto |
+| `DangerLevelPeriod` | `DayPeriod` | parte della giornata in cui vale `DangerLevel`; `AllDay` se il grado è lo stesso tutto il giorno (FR-014) |
 | `MatchedProblems` | lista di `AvalancheProblem` | vuota se `Level` = `NoMatch` o se la segnalazione dipende solo dal grado |
 | `DangerVariesDuringDay` | bool | vero se mattina e pomeriggio differiscono (FR-014) |
 | `UsesTreelineEstimate` | bool | vero se una fascia usata è `Treeline` (R4) |
@@ -144,7 +146,8 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 | `IsUnscheduled` | bool | aggiornamento straordinario |
 | `Forecasts` | lista di `RegionForecast` | almeno 1; `RegionId` unici |
 
-- `IsValidAt(instant)`: `ValidFrom` ≤ instant < `ValidUntil`. Un bollettino fuori validità non è mai attuale (Principio V).
+- `IsExpiredAt(instant)`: instant ≥ `ValidUntil`. Un bollettino scaduto non è mai attuale (Principio V). Un bollettino non ancora iniziato (pubblicato prima di `ValidFrom`) **non** è scaduto: è la previsione valida per la sua data.
+- Per valutare un'uscita si usa il bollettino con `ValidityDate` uguale alla data dell'uscita, se non è scaduto all'istante della richiesta.
 - `ForecastFor(MicroRegionId)` → `RegionForecast?`.
 - `Supersedes(Bulletin other)`: stessa fonte e data, `PublishedAt` più recente (FR-001, R2).
 - Identità di business: (`Source.Name`, `ValidityDate`).
@@ -217,7 +220,7 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 
 ### UnavailabilityReason (enum)
 
-`NoValidBulletin, RegionNotCovered, NoRating, TerrainMissing`.
+`NoValidBulletin, RegionNotCovered, NoRating, TerrainMissing`. `NoRating` vale anche quando nessun grado copre la quota del tratto (`RegionForecast.IsRatedAt`).
 
 ### SegmentAssessment (value object)
 

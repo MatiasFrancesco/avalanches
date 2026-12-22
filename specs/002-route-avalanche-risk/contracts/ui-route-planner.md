@@ -64,7 +64,7 @@ La pagina iniziale della feature 001 diventa il pianificatore. Restano intestazi
 - Ogni elemento mostra:
   - livello, distanza dalla partenza e micro-region;
   - terreno: "quota {q} m, pendenza {p}°, esposizione {e}";
-  - "Grado a questa quota: {n} – {etichetta}";
+  - "Grado a questa quota: {n} – {etichetta}", seguito dalla parte della giornata se `dangerLevelPeriod` non è `allDay` (es. "3 – marcato (nel pomeriggio)");
   - per ogni problema: "{tipo}: esposizioni {elenco}, {fascia di quota}" (es. "Neve ventata: esposizioni N, NE, E, sopra i 2200 m");
   - se `usesTreelineEstimate`: "Il limite del bosco è stimato tra 1800 e 2200 m.";
   - se `dangerVariesDuringDay`: la parte della giornata di ogni elemento ("nel pomeriggio: …");
@@ -88,7 +88,7 @@ Se nessun tratto è nell'area coperta: "Il percorso è fuori dalla zona coperta 
 
 - "Fonte: {sourceName} (link al bollettino originale) · Licenza {license}".
 - "Pubblicato il {data ora locale} · Valido dal {data ora} al {data ora}".
-- Un bollettino non più valido non si presenta come attuale: "Bollettino scaduto".
+- Un bollettino scaduto (`isExpired`) non si presenta come attuale: "Bollettino scaduto". Un bollettino pubblicato prima dell'inizio della validità non è scaduto e si mostra normalmente.
 - Attribuzioni: i servizi valanghe delle micro-regioni attraversate, il terreno ("Dati del terreno: © Mapterhorn e fonti indicate") e la mappa ("Dati: © contributori OpenStreetMap, SRTM | Stile: © OpenTopoMap (CC-BY-SA)").
 - La valutazione si presenta come elaborazione dell'app, distinta dal bollettino: "Valutazione automatica di Valanghe basata sul bollettino ufficiale. Non è una pubblicazione del servizio valanghe."
 
@@ -107,7 +107,7 @@ Se nessun tratto è nell'area coperta: "Il percorso è fuori dalla zona coperta 
 
 ## Requisiti trasversali (Principio VI, SC-008, SC-009)
 
-- Nessuno scorrimento orizzontale a 360 px; sotto i 768 px i pannelli vanno sotto la mappa.
+- Nessuno scorrimento orizzontale a 360 px. Da 768 px in su i pannelli stanno accanto alla mappa; sotto i 768 px vanno sotto la mappa.
 - Tutto il flusso (data, disegno, valutazione, elenco, attrezzatura) si completa con la sola tastiera; focus sempre visibile.
-- Nessuna violazione axe `serious` o `critical`.
+- Nessuna violazione axe delle regole WCAG 2.1 A e AA (tag `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`), di qualunque gravità (SC-008).
 - Il codice della mappa si carica dopo il primo disegno della pagina; LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 (lo spazio della mappa è riservato).

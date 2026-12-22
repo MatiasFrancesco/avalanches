@@ -77,11 +77,11 @@ Decisioni e alternative in [research.md](./research.md).
 | IV. Niente file dalla shell | ✅ | Tutti i file con `Write`/`Edit`. Migrazioni solo con `dotnet ef migrations add`, mai modificate a mano. Nessun dato esterno scaricato in file: micro-regioni, bollettini e terreno si acquisiscono a runtime (R5, R6). Le fixture di test sono piccoli JSON scritti a mano o immagini generate nel test. |
 | V. Dati affidabili | ✅ | Fonte, orario di pubblicazione e validità in ogni valutazione. Bollettino scaduto mai attuale. "Dati non disponibili" esplicito; nessun grado inventato. Scala EAWS a 5 gradi. Attribuzioni CC BY 4.0 per servizio, con la valutazione distinta dal bollettino ufficiale. Il limite del bosco è una stima dichiarata (R4, decisa dall'utente). |
 | VI. Qualità da portfolio | ✅ | Livelli distinti anche per spessore e tratteggio; grado con numero ed etichetta; flusso completo da tastiera; 360 px; axe in Playwright; mappa caricata in differita e spazio riservato per CLS. |
-| VII. Architettura DDD a layer | ✅ con nota | Regole nel Domain (`RegionForecast.Assess`, `TerrainSample.FromElevationGrid`, `PlannedRoute.Segments`, `EquipmentList.For`). L'Application coordina con le porte `IBulletinRepository`, `IBulletinSource`, `IMicroRegionLocator`, `IMicroRegionSource`, `ITerrainModel` e `TimeProvider`. Infrastructure implementa le porte: `Persistence`, `Repositories`, `Sources` (ACL CAAML, EAWS, Mapterhorn) e `Ingestion`. I test di architettura aggiungono le regole di Domain e Application. **Nota:** nasce un terzo bounded context, **Routes** (percorso, tratti, valutazione, attrezzatura), accanto a Bulletins e Regions. La constitution elenca Bulletins e Regions senza escluderne altri; Routes dipende da Bulletins, mai il contrario. |
+| VII. Architettura DDD a layer | ✅ con nota | Regole nel Domain (`RegionForecast.Assess`, `TerrainSample.FromElevationGrid`, `PlannedRoute.Segments`, `EquipmentList.For`). L'Application coordina con le porte `IBulletinRepository`, `IBulletinSource`, `IMicroRegionLocator`, `IMicroRegionSource`, `ITerrainModel` e `TimeProvider`. Infrastructure implementa le porte: `Persistence`, `Repositories`, `Sources` (ACL CAAML, EAWS, Mapterhorn) e `Ingestion`. I test di architettura aggiungono le regole di Domain e Application. **Nota:** nasce un terzo bounded context, **Routes** (percorso, tratti, valutazione, attrezzatura), accanto a Bulletins e Regions. La constitution elenca Bulletins e Regions senza escluderne altri; Routes dipende da Bulletins, mai il contrario. Nasce anche un piccolo **nucleo condiviso Geography** (`GeoPoint`, `ElevationGrid`, `TerrainSample`), usato da Bulletins e Routes: non è un bounded context e non dipende da nessuno di essi. Così Bulletins non dipende da Routes. Entrambe le regole sono verificate da test di architettura. |
 | Stack tecnologico | ✅ | EF Core su PostgreSQL come da tabella; PostGIS non serve. Librerie di supporto aggiunte: NetTopologySuite, SkiaSharp, Leaflet, react-leaflet. |
 | Dipendenze esterne isolate | ✅ | Bollettini, micro-regioni e terreno stanno dietro porte dell'Application; le tile della mappa sono confinate nel componente mappa e intercettate negli end-to-end. |
 
-**Esito gate pre-Phase 0:** superato. **Esito gate post-Phase 1:** superato. Data model e contratti rispettano i layer. Resta la nota sul bounded context Routes, da confermare con l'utente insieme al piano.
+**Esito gate pre-Phase 0:** superato. **Esito gate post-Phase 1:** superato. Data model e contratti rispettano i layer. Il bounded context Routes è stato approvato dall'utente insieme al piano; il nucleo Geography, nato durante i task, è stato confermato dopo `/speckit-analyze` (2026-12-22).
 
 ## Ordine di lavoro e TDD
 
@@ -94,11 +94,11 @@ Probity applica `enforceTdd` ai file di codice, tranne i `*.config.*`. I task di
    - impostazioni in `appsettings*.json` (URL delle fonti, intervallo di acquisizione, User-Agent);
    - `package.json` del frontend.
 2. **Domain, dal basso:**
-   1. `MicroRegionId`, `DangerLevel`, `Aspect`/`AspectSet`, `ElevationBound`/`ElevationBand` (con `treeline`), `DayPeriod`, `DangerRating`, `AvalancheProblem`;
-   2. `RegionForecast.DangerLevelAt` e `Assess` (un caso di FR-012 per ciclo);
-   3. `Bulletin` (validità, `Supersedes`);
-   4. `GeoPoint`, `PlannedRoute` (validazione, segmentazione), `ElevationGrid`/`TerrainSample` (Horn, pianeggiante);
-   5. `OutingDatePolicy`, `RouteSummary`, `EquipmentList`.
+   1. Regions e Geography: `MicroRegionId`, `GeoPoint`, `ElevationGrid`/`TerrainSample` (Horn, pianeggiante);
+   2. Bulletins: `DangerLevel`, `Aspect`/`AspectSet`, `ElevationBound`/`ElevationBand` (con `treeline`), `DayPeriod`, `DangerRating`, `AvalancheProblem`;
+   3. `RegionForecast.DangerLevelAt` e `Assess` (un caso di FR-012 per ciclo);
+   4. `Bulletin` (scadenza, `Supersedes`);
+   5. Routes: `PlannedRoute` (validazione, segmentazione), `OutingDatePolicy`, `SegmentAssessment`, `RouteSummary`, `EquipmentList`.
 3. **Application:**
    - `RouteAssessmentService`: bollettino assente o scaduto, micro-region mancante, terreno mancante, composizione del risultato;
    - `OutingDatesService`;
@@ -195,12 +195,13 @@ frontend/
 └── e2e/route-planner.spec.ts        # + home.spec.ts aggiornato
 ```
 
-**Structure Decision**: la stessa struttura a layer della feature 001. Nel backend i bounded context Bulletins, Regions e Routes sono cartelle e namespace in ogni progetto. Nel frontend nasce la feature `route-planner`. Nascono i progetti di test di Domain e Application, come previsto da R1 della feature 001.
+**Structure Decision**: la stessa struttura a layer della feature 001. Nel backend i bounded context Bulletins, Regions e Routes, e il nucleo condiviso Geography, sono cartelle e namespace in ogni progetto. Nel frontend nasce la feature `route-planner`. Nascono i progetti di test di Domain e Application, come previsto da R1 della feature 001.
 
 ## Complexity Tracking
 
 Nessuna violazione della constitution da giustificare. Note:
 
 - terzo bounded context **Routes** (Constitution Check, VII);
+- nucleo condiviso **Geography**, senza dipendenze verso i bounded context (Constitution Check, VII);
 - geometrie in memoria con NetTopologySuite invece di PostGIS (R5);
 - tile del terreno da un servizio pubblico senza policy dichiarata, mitigato con cache e URL configurabile (R6).

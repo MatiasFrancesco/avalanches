@@ -43,6 +43,22 @@ Le voci più recenti vanno in cima. Formato:
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
 
+### 2026-12-22 — Analisi di coerenza della feature 002 e correzioni
+- **Tipo:** Feature (fase di analisi)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** `/speckit-analyze` ha trovato 1 problema critico, 3 alti e 7 medi; l'utente ha approvato le correzioni.
+  - **TDD (critico):** clic, trascinamento e centratura della mappa passano in moduli puri con i loro test (T115–T116); il CSS del layout nasce da un test end-to-end che fallisce (`at 1024 px the panels are beside the map`, T119–T120).
+  - **Test:** corretto il valore atteso della distanza in T011 (1° di latitudine = 111 194,9 m); aggiunte ai task Green le citazioni dei campi vincolati del data model.
+  - **Validità del bollettino:** `IsValidAt` diventa `IsExpiredAt`; un bollettino pubblicato prima dell'inizio della validità non è scaduto. Nel contratto `isCurrentlyValid` diventa `isExpired`.
+  - **Fasce di quota:** limiti numerici inclusi; se nessun grado copre la quota del tratto, il motivo è `noRating` (`RegionForecast.IsRatedAt`).
+  - **Mattina e pomeriggio:** nuovo `TerrainAssessment.DangerLevelPeriod` e `dangerLevelPeriod` nel contratto, per dire in quale parte della giornata vale il grado (FR-014).
+  - **Accessibilità:** i test axe bloccano tutte le violazioni WCAG 2.1 A e AA, come chiede SC-008, anche in `home.spec.ts`.
+  - **Altro:** deviazione temporanea dichiarata per `equipment` in US1 (chiusa da T128); voce del registro a ogni checkpoint di fase; test di architettura per Geography.
+- **Decisione dell'utente:** confermato il nucleo condiviso **Geography** (`GeoPoint`, `ElevationGrid`, `TerrainSample`), registrato nel Constitution Check del piano.
+- **Rinviato:** emendamento PATCH della constitution (`IClock` → `TimeProvider`, elenco dei bounded context), da fare con `/speckit-constitution`; i 7 punti di gravità LOW dell'analisi non sono stati applicati.
+- **Perché:** eliminare le incoerenze prima di `/speckit-implement`, in particolare i passi che Probity avrebbe bloccato.
+- **File principali:** `tasks.md`, `data-model.md`, `plan.md`, `contracts/openapi.yaml`, `contracts/ui-route-planner.md`, `quickstart.md`
+
 ### 2026-12-22 — Task della feature 002: rischio valanghe lungo un percorso
 - **Tipo:** Feature (fase dei task)
 - **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` · branch `002-route-avalanche-risk`

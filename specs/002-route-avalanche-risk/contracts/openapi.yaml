@@ -35,7 +35,7 @@ paths:
                       publishedAt: '2026-12-21T16:00:00Z'
                       validFrom: '2026-12-21T16:00:00Z'
                       validUntil: '2026-12-22T16:00:00Z'
-                      isCurrentlyValid: true
+                      isExpired: false
                   - date: '2026-12-23'
                     bulletin:
                       sourceName: Euregio Tirolo – Alto Adige – Trentino
@@ -44,7 +44,7 @@ paths:
                       publishedAt: '2026-12-22T16:00:00Z'
                       validFrom: '2026-12-22T16:00:00Z'
                       validUntil: '2026-12-23T16:00:00Z'
-                      isCurrentlyValid: false
+                      isExpired: false
         default:
           $ref: '#/components/responses/Problem'
   /api/route-assessments:
@@ -110,7 +110,7 @@ components:
     BulletinInfo:
       type: object
       additionalProperties: false
-      required: [sourceName, sourceUrl, license, publishedAt, validFrom, validUntil, isCurrentlyValid]
+      required: [sourceName, sourceUrl, license, publishedAt, validFrom, validUntil, isExpired]
       properties:
         sourceName: { type: string }
         sourceUrl: { type: string, format: uri, description: Link al bollettino originale. }
@@ -118,9 +118,11 @@ components:
         publishedAt: { type: string, format: date-time }
         validFrom: { type: string, format: date-time }
         validUntil: { type: string, format: date-time }
-        isCurrentlyValid:
+        isExpired:
           type: boolean
-          description: Vero se l'istante della richiesta cade nel periodo di validità.
+          description: >
+            Vero se l'istante della richiesta è uguale o successivo a validUntil.
+            Un bollettino pubblicato prima di validFrom non è scaduto.
     OutingDate:
       type: object
       additionalProperties: false
@@ -228,6 +230,13 @@ components:
         dangerLevel:
           oneOf:
             - $ref: '#/components/schemas/DangerLevel'
+            - type: 'null'
+        dangerLevelPeriod:
+          description: >
+            Parte della giornata in cui vale dangerLevel; allDay se il grado è
+            lo stesso tutto il giorno. Null se il tratto non ha un grado.
+          oneOf:
+            - $ref: '#/components/schemas/DayPeriod'
             - type: 'null'
         matchedProblems:
           type: array

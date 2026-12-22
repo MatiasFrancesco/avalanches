@@ -78,4 +78,4 @@ Trascina un punto, poi cambia data: la valutazione si aggiorna (FR-015).
 1. `npm --prefix frontend run build` e `npm --prefix frontend run preview`.
 2. In Chrome DevTools: Lighthouse, modalità Mobile, sulla pagina principale.
 
-**Atteso:** LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms (indicatore di laboratorio per l'INP). I test Playwright verificano 360 px e axe (nessuna violazione `serious` o `critical`).
+**Atteso:** LCP ≤ 2,5 s, CLS ≤ 0,1, TBT ≤ 200 ms (indicatore di laboratorio per l'INP). I test Playwright verificano 360 px e axe (nessuna violazione delle regole WCAG 2.1 A e AA, di qualunque gravità).
