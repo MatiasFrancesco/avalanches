@@ -26,6 +26,7 @@
 - Q: Se il bollettino distingue mattina e pomeriggio, come si valuta un tratto? → A: Con la situazione più severa (grado più alto e problemi di entrambe le parti), indicando nella spiegazione in quale parte della giornata vale ciascun elemento. L'utente non indica l'orario dell'uscita.
 - Q: Come si trattano i pendii sopra il percorso, da cui una valanga può scendere fino al percorso? → A: Non si valutano in questa feature; ogni valutazione dichiara il limite. Il controllo dei pendii sovrastanti è rinviato a una feature successiva.
 - Q: Quale data dell'uscita propone l'app all'apertura? → A: Domani, se il suo bollettino è già pubblicato; altrimenti oggi. L'utente può sempre cambiarla.
+- Q (durante il piano): Il bollettino a volte usa come limite di quota "il limite del bosco" senza un valore in metri: come si confronta con la quota dei tratti? → A: Con una fascia prudente 1800–2200 m. "Sopra il limite del bosco" vale da 1800 m, "sotto il limite del bosco" vale fino a 2200 m; tra 1800 e 2200 m si applica la situazione più severa. La spiegazione dice che il limite è stimato.
 
 ## Contesto
 
@@ -79,6 +80,7 @@ Dopo la valutazione del percorso, l'utente vede la lista dell'attrezzatura. Il k
 - **Percorso fuori dalla zona coperta:** se nessun tratto cade nella zona della fonte pilota, l'app lo dice chiaramente e non mostra livelli di attenzione.
 - **Percorso a cavallo di più micro-regioni:** ogni tratto è valutato con il bollettino della propria micro-region; il dettaglio indica la micro-region.
 - **Grado diverso sopra e sotto una quota:** il tratto usa il grado valido alla propria quota.
+- **Limite di quota espresso come "limite del bosco":** vale la fascia prudente 1800–2200 m (vedi Clarifications). Un tratto in quella fascia riceve la situazione più severa, e la spiegazione dice che il limite è stimato.
 - **Pericolo diverso tra mattina e pomeriggio:** se il bollettino distingue le due parti del giorno, l'app valuta il tratto con la situazione più severa e segnala che il pericolo cambia nel corso della giornata.
 - **Problema valanghivo senza fascia di quota o senza esposizioni:** si considera esteso a tutte le quote o a tutte le esposizioni, come previsto dallo standard europeo.
 - **Bollettino aggiornato durante la giornata:** l'app usa la versione più recente e ne mostra l'orario di pubblicazione.

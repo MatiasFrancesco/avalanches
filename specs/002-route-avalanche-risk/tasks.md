@@ -1,0 +1,469 @@
+---
+
+description: "Task list per la feature 002-route-avalanche-risk"
+---
+
+# Tasks: Rischio valanghe lungo un percorso pianificato
+
+**Input**: documenti di design in `specs/002-route-avalanche-risk/`
+
+**Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md), [data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
+
+**Tests**: **obbligatori** (constitution, Principio I). Ogni comportamento ha una coppia di task:
+
+- un task **Red**, che scrive **un solo** test e lo esegue, verificando che fallisca per il motivo atteso (un'asserzione, non un errore di compilazione);
+- un task **Green + Refactor**, che scrive il codice minimo per farlo passare, esegue tutta la suite e poi rifattorizza secondo il Clean Code, a suite verde.
+
+Quando un task Red elenca più test, si scrivono **uno alla volta**, ciascuno col suo ciclo Red → Green.
+
+In C#, se il test non compila per un tipo mancante: prima si **esegue** il test e si legge l'errore di compilazione, poi si aggiunge lo stub minimo (firma vuota o `throw new NotImplementedException()`), così che il fallimento sia un'asserzione.
+
+**Organization**: task raggruppati per user story; ogni story è verificabile da sola.
+
+**Probity** (lezioni della feature 001):
+- I file di configurazione (`.csproj`, `.slnx`, `*.props`, JSON, YAML, `*.config.ts`) non hanno comportamento e si scrivono senza test. Le fixture JSON dei test sono dati, non codice.
+- I file di codice (`.cs`, `.ts`, `.tsx`, `.css`) richiedono un test che fallisce prima.
+- Tutti i file si scrivono con `Write`/`Edit`, mai dalla shell. Unica eccezione: `dotnet ef migrations add/remove` (T057).
+- Un test, un comportamento: niente test che raggruppano asserzioni su comportamenti diversi.
+- Costanti e import si definiscono nella stessa modifica che li usa, o prima.
+- Nel refactor, per estrarre un helper si fa prima usare dal chiamante, poi lo si aggiunge.
+- Quando un Green collega un modulo già testato uscito dalla finestra di Probity, prima si mostra il modulo (`cat`) e si eseguono i suoi test.
+- Se Probity blocca un passo consentito, fermarsi e chiedere all'utente; mai modificare `probity.config.ts` o gli hook.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: eseguibile in parallelo (file diversi, nessuna dipendenza da task incompleti)
+- **[Story]**: user story di riferimento (US1, US2)
+- **Citazioni dei vincoli**: `data-model.md` → `Entità.campo` rimanda alla definizione canonica in [data-model.md](./data-model.md).
+
+## Path Conventions
+
+Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel backend, i bounded context sono cartelle e namespace: `Geography`, `Regions`, `Bulletins`, `Routes`.
+
+---
+
+## Phase 1: Setup (configurazione condivisa, senza comportamento)
+
+**Purpose**: dipendenze, progetti di test nuovi e impostazioni secondo [plan.md](./plan.md) e [research.md](./research.md). Nessun file di codice.
+
+- [ ] T001 Aggiornare `backend/Directory.Packages.props` con le versioni (research R5, R6, R12):
+  - produzione: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.x, `Microsoft.EntityFrameworkCore.Design` 10.0.x, `NetTopologySuite` 2.6.x, `NetTopologySuite.IO.GeoJSON4STJ` 4.0.0, `SkiaSharp` 3.x, `SkiaSharp.NativeAssets.Linux.NoDependencies` 3.x, `Microsoft.Extensions.Http` 10.0.x, `Microsoft.Extensions.Caching.Memory` 10.0.x, `Microsoft.Extensions.Logging.Abstractions` 10.0.x, `Microsoft.Extensions.Hosting.Abstractions` 10.0.x;
+  - le versioni esatte sono le ultime stabili compatibili con .NET 10 al momento del task, verificate con `dotnet package search` o la pagina NuGet.
+- [ ] T002 Aggiornare i progetti di produzione:
+  - `backend/src/Valanghe.Application/Valanghe.Application.csproj`: `Microsoft.Extensions.Logging.Abstractions`;
+  - `backend/src/Valanghe.Infrastructure/Valanghe.Infrastructure.csproj`: EF Core Npgsql, NetTopologySuite, GeoJSON4STJ, SkiaSharp (+ asset Linux), `Microsoft.Extensions.Http`, `Microsoft.Extensions.Caching.Memory`, `Microsoft.Extensions.Hosting.Abstractions`;
+  - `backend/src/Valanghe.Api/Valanghe.Api.csproj`: `Microsoft.EntityFrameworkCore.Design` con `PrivateAssets=all` (progetto di avvio per `dotnet ef`).
+- [ ] T003 Creare i progetti di test nuovi (research R14; R1 della feature 001) e aggiungerli a `backend/Valanghe.slnx` sotto `tests`:
+  - `backend/tests/Valanghe.Domain.Tests/Valanghe.Domain.Tests.csproj`: riferisce solo Domain; pacchetti xUnit v3 come gli altri progetti di test;
+  - `backend/tests/Valanghe.Application.Tests/Valanghe.Application.Tests.csproj`: riferisce Application e Domain; xUnit v3, `Microsoft.Extensions.TimeProvider.Testing`.
+- [ ] T004 [P] Aggiornare `backend/tests/Valanghe.Infrastructure.Tests/Valanghe.Infrastructure.Tests.csproj` con `Microsoft.Extensions.TimeProvider.Testing` e `SkiaSharp` (per generare le tile di prova), e con le fixture `Fixtures/**/*.json` copiate nell'output.
+- [ ] T005 [P] Creare `.config/dotnet-tools.json` con `dotnet-ef` 10.0.x (research R12).
+- [ ] T006 [P] Aggiornare `backend/src/Valanghe.Api/appsettings.json` con le sezioni (research R1, R2, R5, R6):
+  - `Sources:Euregio`: `BaseUrl` `https://static.avalanche.report/bulletins/`, `Language` `it`, `SourceUrl` `https://avalanche.report/bulletin/`;
+  - `Sources:EawsRegions`: `BaseUrl` raw del repository `eaws/eaws-regions` a un **tag fissato** (l'ultimo tag al momento del task), `RegionPrefixes` `["AT-02","AT-07","IT-32-BZ","IT-32-TN"]`;
+  - `Terrain`: `TileUrlTemplate` `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`, `Zoom` 14, `CacheSizeTiles` 64;
+  - `Ingestion`: `Interval` `00:15:00`;
+  - `Http`: `UserAgent` `Valanghe-demo/1.0`, `TimeoutSeconds` 10.
+  
+  In `appsettings.Development.json`: `Database:MigrateOnStartup` `true`.
+- [ ] T007 [P] Aggiornare `frontend/package.json`: dipendenze `leaflet` 1.9.x e `react-leaflet` 5.x, devDependency `@types/leaflet` (research R13).
+- [ ] T008 Installare dalla shell (consentito): `dotnet restore backend/Valanghe.slnx`, `dotnet tool restore`, `npm --prefix frontend install`. Verificare che `dotnet build backend/Valanghe.slnx` riesca e che i due progetti di test nuovi, ancora vuoti, chiudano con il codice "nessun test eseguito".
+
+**Checkpoint**: dipendenze installate, progetti di test pronti, build verde.
+
+---
+
+## Phase 2: Foundational (bollettini e micro-regioni acquisiti e salvati)
+
+**Purpose**: il modello del bollettino nel Domain, le porte, l'acquisizione da Euregio e da EAWS, la persistenza e il servizio in background (FR-001…FR-004, research R1–R5, R12). Senza questa fase nessuna valutazione è possibile.
+
+**⚠️ CRITICAL**: le user story del backend iniziano solo dopo questa fase.
+
+### Domain: Regions e Geography
+
+- [ ] T009 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Regions/MicroRegionIdTests.cs`: `Create_AcceptsEawsIdentifiers` (`AT-07-14-01`, `IT-32-BZ-01`, `IT-32-TN-13`) e `Create_Throws_WhenFormatIsInvalid` (`""`, `"it-32"`, `"AT07"`). Vedere fallire.
+- [ ] T010 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Regions/MicroRegionId.cs` (record con uguaglianza per valore; formato di `data-model.md` → `MicroRegionId.Value`). Suite verde.
+- [ ] T011 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/GeoPointTests.cs`: `Constructor_Throws_WhenLatitudeIsOutOfRange`, `Constructor_Throws_WhenLongitudeIsOutOfRange`, `DistanceTo_ReturnsHaversineMeters` (es. Innsbruck–Bolzano ≈ 81,5 km ± 0,5 km), `Offset_MovesPointByMeters` (10 m a nord e a est ± 0,01 m). Un test alla volta.
+- [ ] T012 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/GeoPoint.cs` (`data-model.md` → `GeoPoint.Latitude`, `GeoPoint.Longitude`; costante con nome per il raggio terrestre medio). Suite verde.
+
+### Domain: Bulletins (research R3, R4, R9)
+
+- [ ] T013 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/DangerLevelTests.cs`: `Constructor_Throws_WhenOutsideOneToFive`, `Label_ReturnsItalianEawsLabel` (1 "debole" … 5 "molto forte"), `IsHigh_IsTrueOnlyForFourAndFive`, `Max_ReturnsHigherLevel`. Un test alla volta.
+- [ ] T014 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/DangerLevel.cs` (`data-model.md` → `DangerLevel.Value`, `DangerLevel.Label`). Suite verde.
+- [ ] T015 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AspectSetTests.cs`: `Constructor_Throws_WhenEmpty`, `All_ContainsEveryAspect`, `Contains_IsTrueOnlyForIncludedAspects`. Un test alla volta.
+- [ ] T016 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/Aspect.cs` (enum) e `backend/src/Valanghe.Domain/Bulletins/AspectSet.cs` (`data-model.md` → `AspectSet.Aspects`). Suite verde.
+- [ ] T017 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/ElevationBandTests.cs`, un test alla volta:
+  - `Meters_Throws_WhenOutsideZeroToNineThousand` (`data-model.md` → `ElevationBound` variante `Meters`);
+  - `Constructor_Throws_WhenLowerIsNotBelowUpper`;
+  - `Contains_RespectsNumericLowerBound` (2200: 2199 no, 2200 sì);
+  - `Contains_RespectsNumericUpperBound`;
+  - `All_ContainsEveryElevation`;
+  - `Contains_TreatsTreelineLowerBoundAs1800` (1800 sì, 1799 no);
+  - `Contains_TreatsTreelineUpperBoundAs2200` (2200 sì, 2201 no);
+  - `UsesTreeline_IsTrueWhenAnyBoundIsTreeline`.
+- [ ] T018 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/ElevationBound.cs` e `backend/src/Valanghe.Domain/Bulletins/ElevationBand.cs` (`data-model.md` → `ElevationBand.Lower`, `ElevationBand.Upper`; costanti con nome 1800 e 2200 per il limite del bosco, research R4). Suite verde.
+- [ ] T019 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/TerrainSampleTests.cs`, un test alla volta (research R7):
+  - `FromElevationGrid_ReturnsZeroSlopeAndNoAspect_ForFlatGrid`;
+  - `FromElevationGrid_ReturnsSlope_ForUniformIncline` (piano inclinato di 30° ± 0,5°);
+  - `FromElevationGrid_ReturnsAspectOfSteepestDescent` (un pendio che scende verso nord-est → `NE`; uno verso sud → `S`);
+  - `FromElevationGrid_ReturnsNoAspect_BelowFiveDegrees`;
+  - `FromElevationGrid_UsesCentralElevation`;
+  - `IsSteep_IsTrueFromThirtyDegrees`;
+  - `ElevationGrid_Throws_WhenNotNineFiniteValues` e `ElevationGrid_Throws_WhenSpacingIsNotPositive`;
+  - `SamplePointsAround_ReturnsNinePointsInGridOrder` (nord-ovest per primo, passo in metri ± 0,01 m).
+- [ ] T020 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/ElevationGrid.cs` e `backend/src/Valanghe.Domain/Geography/TerrainSample.cs` (`data-model.md` → `ElevationGrid.Elevations`, `ElevationGrid.Spacing`, `TerrainSample.Elevation`, `TerrainSample.SlopeDegrees`, `TerrainSample.Aspect`; costanti con nome 30° e 5°; metodo di Horn). Suite verde.
+- [ ] T021 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AvalancheProblemTests.cs`: `Affects_IsTrue_WhenElevationAndAspectMatch`, `Affects_IsFalse_WhenAspectDiffers`, `Affects_IsFalse_WhenElevationOutsideBand`, `Affects_IsFalse_ForFlatTerrain`. Un test alla volta.
+- [ ] T022 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AvalancheProblemType.cs`, `DayPeriod.cs`, `DangerRating.cs` e `AvalancheProblem.cs` (`data-model.md` → `DangerRating.Level`, `DangerRating.Elevation`, `DangerRating.Period`, `AvalancheProblem.Type`, `AvalancheProblem.Aspects`, `AvalancheProblem.Elevation`, `AvalancheProblem.Period`). Suite verde.
+- [ ] T023 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/RegionForecastTests.cs` con i test di costruzione e grado, uno alla volta:
+  - `Constructor_Throws_WhenRegionNameIsEmptyOrTooLong` (`data-model.md` → `RegionForecast.RegionName`);
+  - `IsRated_IsFalse_WithoutDangerRatings` (`data-model.md` → `RegionForecast.DangerRatings`);
+  - `DangerLevelAt_ReturnsRatingWhoseBandContainsElevation` (moderato sotto 1800, marcato sopra);
+  - `DangerLevelAt_ReturnsHighestAcrossDayPeriods` (FR-014);
+  - `DangerLevelAt_ReturnsHighest_InTreelineOverlap` (1900 m con "sotto il limite del bosco: 2" e "sopra: 3" → 3).
+- [ ] T024 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/RegionForecast.cs` con costruttore, `IsRated` e `DangerLevelAt` (`data-model.md` → `RegionForecast.RegionId`, `RegionForecast.RegionName`, `RegionForecast.DangerRatings`, `RegionForecast.Problems`). Suite verde.
+- [ ] T025 [Red] Aggiungere in `RegionForecastTests.cs` i test della classificazione FR-012 (research R9), uno alla volta:
+  - `Assess_IsCritical_WhenProblemMatchesAndSlopeIsAtLeastThirty`;
+  - `Assess_IsToEvaluate_WhenProblemMatchesButSlopeIsBelowThirty`;
+  - `Assess_IsToEvaluate_WhenSteepWithoutProblemAndDangerIsHigh` (grado 4, `IsDiffuseHighDanger` vero);
+  - `Assess_IsNoMatch_WhenSteepWithoutProblemAndDangerIsBelowFour`;
+  - `Assess_IsNoMatch_ForFlatTerrain`;
+  - `Assess_ListsMatchedProblemsOfBothDayPeriods` (FR-014);
+  - `Assess_FlagsDangerVariesDuringDay_WhenEarlierAndLaterDiffer`;
+  - `Assess_FlagsTreelineEstimate_WhenAMatchedBandUsesTreeline`;
+  - `Assess_ReportsDangerLevelAtElevation`;
+  - `Assess_Throws_WhenNotRated`.
+- [ ] T026 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AttentionLevel.cs`, `TerrainAssessment.cs` e `RegionForecast.Assess` (`data-model.md` → `TerrainAssessment.Level`, `TerrainAssessment.DangerLevel`, `TerrainAssessment.MatchedProblems`, `TerrainAssessment.DangerVariesDuringDay`, `TerrainAssessment.UsesTreelineEstimate`, `TerrainAssessment.IsDiffuseHighDanger`). Un ciclo per test di T025. Suite verde.
+- [ ] T027 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinSourceTests.cs`: `AttributionFor_ReturnsAvalancheServiceOfRegionPrefix` (AT-07 → Tirolo, IT-32-BZ → Bolzano, IT-32-TN → Trento, AT-02 → Carinzia; nomi in research R1). Vedere fallire.
+- [ ] T028 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/BulletinSource.cs` (`data-model.md` → `BulletinSource.Name`, `BulletinSource.Url`, `BulletinSource.License`) con `BulletinSource.Euregio` come istanza nota. Suite verde.
+- [ ] T029 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinTests.cs`, un test alla volta:
+  - `Constructor_Throws_WhenValidFromIsNotBeforeValidUntil` (`data-model.md` → `Bulletin.ValidFrom`, `Bulletin.ValidUntil`);
+  - `Constructor_Throws_WhenPublishedAfterValidUntil` (`data-model.md` → `Bulletin.PublishedAt`);
+  - `Constructor_Throws_WhenForecastsAreEmptyOrRegionsRepeat` (`data-model.md` → `Bulletin.Forecasts`);
+  - `IsValidAt_IsTrueOnlyInsideValidityPeriod` (fine esclusa);
+  - `ForecastFor_ReturnsForecastOfRegion`, `ForecastFor_ReturnsNothing_ForUnknownRegion` (senza `null`: `TryGetForecast`);
+  - `Supersedes_IsTrue_ForSameSourceAndDateWithLaterPublication`.
+- [ ] T030 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/Bulletin.cs` (aggregate root, `data-model.md` → `Bulletin.Id`, `Bulletin.Source`, `Bulletin.ValidityDate`, `Bulletin.IsUnscheduled`). Suite verde.
+
+### Application: porte e acquisizione (research R2, R5)
+
+- [ ] T031 [Red] Creare `backend/tests/Valanghe.Application.Tests/Bulletins/BulletinIngestionServiceTests.cs` con porte finte scritte nel progetto di test (`FakeBulletinSource`, `InMemoryBulletinRepository`) e `FakeTimeProvider`. Primo test: `IngestAsync_SavesNewBulletinsForTodayAndTomorrow` (date nel fuso `Europe/Rome`). Stub delle porte e del servizio dopo aver letto l'errore di compilazione. Vedere fallire.
+- [ ] T032 [Green + Refactor] Creare `backend/src/Valanghe.Application/Bulletins/IBulletinSource.cs` (`FetchAsync(DateOnly)` → `BulletinFetchResult`: pubblicato con il bollettino, oppure non pubblicato; errori come `BulletinSourceUnavailableException`), `IBulletinRepository.cs` (`FindAsync(sourceName, date)`, `SaveAsync`) e `BulletinIngestionService.cs`. Fuso orario come costante con nome. Suite verde.
+- [ ] T033 [Red] Aggiungere, uno alla volta: `IngestAsync_ReplacesBulletin_WhenNewOneSupersedesIt`, `IngestAsync_KeepsBulletin_WhenFetchedOneIsNotNewer`, `IngestAsync_KeepsExistingBulletin_WhenSourceIsUnavailable` (nessun salvataggio, errore registrato), `IngestAsync_DoesNothing_WhenBulletinIsNotPublished`.
+- [ ] T034 [Green + Refactor] Completare `BulletinIngestionService` (usa `Bulletin.Supersedes`; log con `ILogger`). Un ciclo per test. Suite verde.
+- [ ] T035 [Red] Creare `backend/tests/Valanghe.Application.Tests/Regions/MicroRegionIngestionServiceTests.cs`: `EnsureLoadedAsync_FetchesAndSavesRegions_WhenRepositoryIsEmpty`, poi `EnsureLoadedAsync_DoesNothing_WhenRegionsAreStored`. Un test alla volta.
+- [ ] T036 [Green + Refactor] Creare `backend/src/Valanghe.Application/Regions/MicroRegionGeometry.cs` (id + GeoJSON + versione dei dati), `IMicroRegionSource.cs`, `IMicroRegionRepository.cs` e `MicroRegionIngestionService.cs`. Suite verde.
+
+### Infrastructure: bollettini Euregio (research R1, R3)
+
+- [ ] T037 [P] Scrivere a mano le fixture JSON CAAML v6 in `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/Euregio/` (forma verificata sui dati reali, research R1): `single-region.json` (un bollettino, una micro-region, un grado, un problema), `elevation-split.json` (gradi sopra e sotto 1800 e un problema sopra `treeline`), `day-periods.json` (`earlier`/`later`), `defaults.json` (problema senza `elevation` né `aspects`, un tipo `favourable_situation`, una regione `no_rating`), `invalid-danger.json` (`mainValue` sconosciuto). Sono dati di test, non codice.
+- [ ] T038 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlTranslatorTests.cs`, un test alla volta:
+  - `Translate_MapsValidityAndPublication`;
+  - `Translate_CreatesAForecastForEachRegionOfEachBulletin`;
+  - `Translate_MapsDangerValuesToEawsLevels`;
+  - `Translate_MapsNumericAndTreelineElevationBounds`;
+  - `Translate_MapsDayPeriods`;
+  - `Translate_UsesAllAspectsAndAllElevations_WhenMissing`;
+  - `Translate_IgnoresNonMainProblemTypes`;
+  - `Translate_LeavesRegionUnrated_ForNoRating`;
+  - `Translate_Throws_ForUnknownValues` (il bollettino è scartato per intero).
+- [ ] T039 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlDocument.cs` (DTO interni del JSON) e `CaamlTranslator.cs` (anti-corruption layer verso `Bulletin`; nessun tipo CAAML esce dalla cartella). Un ciclo per test. Suite verde.
+- [ ] T040 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlBulletinSourceTests.cs` con un `HttpMessageHandler` finto, un test alla volta:
+  - `FetchAsync_RequestsDateUrlInConfiguredLanguage` (`{BaseUrl}{data}/{data}_EUREGIO_it_CAAMLv6.json`);
+  - `FetchAsync_SendsConfiguredUserAgent`;
+  - `FetchAsync_ReturnsNotPublished_On404`;
+  - `FetchAsync_Throws_OnServerErrorOrInvalidJson` (`BulletinSourceUnavailableException`).
+- [ ] T041 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlBulletinSource.cs` e `EuregioOptions.cs`. Suite verde.
+
+### Infrastructure: micro-regioni EAWS (research R5)
+
+- [ ] T042 [P] Scrivere a mano `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/EawsRegions/micro-regions.geojson.json`: tre poligoni quadrati semplici, uno dei quali con `valid_until` nel passato.
+- [ ] T043 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/EawsMicroRegionSourceTests.cs`, un test alla volta: `FetchAsync_RequestsOneFilePerConfiguredPrefix`, `FetchAsync_SkipsHistoricalPolygons`, `FetchAsync_Throws_OnServerError`.
+- [ ] T044 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/EawsMicroRegionSource.cs` e `EawsRegionsOptions.cs` (GeoJSON4STJ). Suite verde.
+- [ ] T045 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/MicroRegionLocatorTests.cs`, un test alla volta: `TryLocate_ReturnsRegionContainingPoint`, `TryLocate_ReturnsFalse_OutsideAllRegions`, `TryLocate_LoadsRegionsFromRepositoryOnce`.
+- [ ] T046 [Green + Refactor] Creare la porta `backend/src/Valanghe.Application/Regions/IMicroRegionLocator.cs` (`TryLocate(GeoPoint, out MicroRegionId)`) e implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/MicroRegionLocator.cs` (`STRtree` di NetTopologySuite, caricato in modo pigro dal repository). Suite verde.
+
+### Infrastructure: persistenza (research R12)
+
+- [ ] T047 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/BulletinRepositoryTests.cs` (PostgreSQL con Testcontainers, fixture esistente): `SaveAsync_ThenFindAsync_RoundTripsTheWholeAggregate` (previsioni, gradi, problemi, fasce con `treeline`, periodi). Stub dopo l'errore di compilazione. Vedere fallire.
+- [ ] T048 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/ValangheDbContext.cs`, `Persistence/Configurations/BulletinConfiguration.cs` (tabella `bulletins`, `forecasts` come complex type `ToJson()`; colonne e vincoli di `data-model.md` → persistenza `bulletins`) e `backend/src/Valanghe.Infrastructure/Repositories/BulletinRepository.cs`. Nel test lo schema si crea con `Database.MigrateAsync()` dopo T057; fino ad allora con `EnsureCreatedAsync()`. Suite verde.
+- [ ] T049 [Red] Aggiungere `SaveAsync_ReplacesBulletinWithSameSourceAndDate` (vincolo unico `source_name` + `validity_date`). Vedere fallire.
+- [ ] T050 [Green + Refactor] Gestire la sostituzione in `BulletinRepository.SaveAsync`. Suite verde.
+- [ ] T051 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/MicroRegionRepositoryTests.cs`, un test alla volta: `SaveAllAsync_ThenGetAllAsync_RoundTripsGeometries`, `HasAnyAsync_IsFalse_ForEmptyTable`.
+- [ ] T052 [Green + Refactor] Implementare `Persistence/Configurations/MicroRegionConfiguration.cs` (tabella `micro_regions`, `data-model.md` → persistenza `micro_regions`) e `backend/src/Valanghe.Infrastructure/Repositories/MicroRegionRepository.cs`. Suite verde.
+
+### Infrastructure: servizio in background e registrazioni (research R2)
+
+- [ ] T053 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Ingestion/BulletinIngestionWorkerTests.cs` con `FakeTimeProvider` e servizi applicativi finti, un test alla volta: `ExecuteAsync_LoadsRegionsAndIngestsAtStart`, `ExecuteAsync_IngestsAgainAfterInterval`, `ExecuteAsync_KeepsRunning_WhenAnIngestionFails`.
+- [ ] T054 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Ingestion/BulletinIngestionWorker.cs` (`BackgroundService`, scope per giro, intervallo da `IngestionOptions`) e `IngestionOptions.cs`. Suite verde.
+- [ ] T055 [Red] Aggiungere in `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs`, uno alla volta: `AddInfrastructure_RegistersBulletinAndRegionPorts`, `AddInfrastructure_RegistersIngestionWorker`, `AddInfrastructure_ConfiguresHttpClientsWithUserAgentAndTimeout`.
+- [ ] T056 [Green + Refactor] Aggiornare `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`: `AddDbContext` (Npgsql), repository, sorgenti con `AddHttpClient` tipizzati, locator singleton, servizi applicativi, worker, opzioni. Estrarre metodi privati per area. Suite verde (compresi i test della feature 001).
+- [ ] T057 Generare la prima migrazione dalla shell (eccezione del Principio IV): `dotnet ef migrations add InitialBulletinsAndRegions --project backend/src/Valanghe.Infrastructure --startup-project backend/src/Valanghe.Api --output-dir Persistence/Migrations`. Non modificarla a mano. Passare i test di T047–T052 a `MigrateAsync()` ed eseguirli: devono restare verdi.
+- [ ] T058 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseMigratorTests.cs`: `StartAsync_AppliesMigrations_WhenMigrateOnStartupIsEnabled` (le tabelle `bulletins` e `micro_regions` esistono). Vedere fallire.
+- [ ] T059 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/DatabaseMigrator.cs` (`IHostedService`, attivo solo con `Database:MigrateOnStartup`) e registrarlo in `AddInfrastructure`. Suite verde.
+
+### Architettura (regole rinviate dalla feature 001, research R14)
+
+- [ ] T060 [Red/caratterizzazione] Aggiornare `backend/tests/Valanghe.ArchitectureTests/ArchitectureFixture.cs` per caricare anche gli assembly di Domain e Application, e aggiungere in `LayerDependencyTests.cs`, uno alla volta:
+  - `Domain_DoesNotDependOnOtherLayers` (Application, Infrastructure, Api);
+  - `Domain_DoesNotDependOnFrameworks` (EF Core, Npgsql, NetTopologySuite, SkiaSharp, ASP.NET Core);
+  - `Application_DoesNotDependOnInfrastructureOrApi`;
+  - `BulletinsContext_DoesNotDependOnRoutesContext`.
+  
+  Sono vincoli già rispettati: passano subito e si registrano come caratterizzazioni. Se uno fallisce, si corregge il codice di produzione (Green), non la regola.
+
+**Checkpoint**: `dotnet test backend/Valanghe.slnx` verde. Con `npm run dev`, nel database compaiono le micro-regioni e il bollettino di oggi (quickstart, scenario 2, prima parte).
+
+---
+
+## Phase 3: User Story 1 - Disegnare un percorso e vedere dove incrocia il pericolo del giorno (Priority: P1) 🎯 MVP
+
+**Goal**: scelta della data, disegno del percorso, valutazione di ogni tratto con spiegazione, fonte e validità, riepilogo (FR-005…FR-022, SC-001…SC-006, SC-008, SC-009).
+
+**Independent Test**: [quickstart.md](./quickstart.md), scenari 3–7. Con un bollettino noto (neve ventata su N, NE, E sopra 2200 m), un percorso su un pendio NE di 35° a 2400 m risulta "critico" con la spiegazione del problema; un tratto pianeggiante a 1800 m risulta "nessuna corrispondenza".
+
+### Domain: Routes
+
+- [ ] T061 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/PlannedRouteTests.cs`, un test alla volta:
+  - `Constructor_ThrowsRouteTooShort_WithFewerThanTwoPoints` (`data-model.md` → `PlannedRoute.Points`, `RouteValidationException.ErrorCode`);
+  - `Constructor_ThrowsRouteTooLong_Beyond30Km`;
+  - `Length_SumsDistancesBetweenPoints`;
+  - `Segments_AreAtMost50Meters` (`data-model.md` → `RouteSegment.Length`);
+  - `Segments_SplitEachLegIntoEqualParts`;
+  - `Segments_HaveProgressiveIndexAndDistanceFromStart` (`data-model.md` → `RouteSegment.Index`, `RouteSegment.DistanceFromStart`);
+  - `Segments_ExposeMidpoint`.
+- [ ] T062 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteValidationException.cs`, `RouteSegment.cs` e `PlannedRoute.cs` (`data-model.md` → `PlannedRoute.OutingDate`, `RouteSegment.Start`, `RouteSegment.End`, `RouteSegment.Midpoint`; costanti con nome 50 m e 30 000 m). Suite verde.
+- [ ] T063 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/OutingDatePolicyTests.cs`, un test alla volta: `AllowedDates_AreTodayAndTomorrow`, `EnsureAllowed_ThrowsOutingDateNotAllowed_ForOtherDates`, `ProposedDate_IsTomorrow_WhenItsBulletinIsPublished`, `ProposedDate_IsToday_Otherwise`.
+- [ ] T064 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/OutingDatePolicy.cs`. Suite verde.
+- [ ] T065 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/SegmentAssessmentTests.cs`, un test alla volta: `Assessed_HasLevelOfAssessment`, `Unavailable_HasDataUnavailableLevelAndReason`, `Constructor_Throws_WithBothOrNeitherAssessmentAndReason` (`data-model.md` → `SegmentAssessment.Assessment`, `SegmentAssessment.Unavailability`).
+- [ ] T066 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/UnavailabilityReason.cs` e `SegmentAssessment.cs` (`data-model.md` → `SegmentAssessment.Segment`, `SegmentAssessment.RegionId`, `SegmentAssessment.RegionName`, `SegmentAssessment.Terrain`). Suite verde.
+- [ ] T067 [P] [US1] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/RouteSummaryTests.cs`, un test alla volta: `From_SumsOnlyPositiveElevationDifferences`, `From_ReturnsMaxElevation`, `From_ReturnsHighestDangerLevel`, `From_CountsSegmentsForEveryLevel` (tutte e 4 le chiavi), `From_HasNoMaxElevationOrDanger_WhenNoSegmentHasData`.
+- [ ] T068 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/RouteSummary.cs` (`data-model.md` → `RouteSummary.LengthMeters`, `RouteSummary.AscentMeters`, `RouteSummary.MaxElevationMeters`, `RouteSummary.HighestDangerLevel`, `RouteSummary.CountsByLevel`). Suite verde.
+
+### Application: valutazione e date (research R9, R11)
+
+- [ ] T069 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/RouteAssessmentServiceTests.cs` con porte finte (`InMemoryBulletinRepository`, `FakeMicroRegionLocator`, `FakeTerrainModel`) e `FakeTimeProvider`. Primo test: `AssessAsync_ClassifiesEachSegmentWithItsRegionForecast` (uno critico, uno nessuna corrispondenza). Stub di `ITerrainModel` e del servizio dopo l'errore di compilazione. Vedere fallire.
+- [ ] T070 [US1] [Green + Refactor] Creare `backend/src/Valanghe.Application/Routes/ITerrainModel.cs` (`GetElevationsAsync(IReadOnlyList<GeoPoint>)` → quote, con dato mancante esplicito), `RouteAssessment.cs` e `RouteAssessmentService.cs`: costruisce `PlannedRoute`, per ogni tratto chiede le 9 quote della griglia (`ElevationGrid.SamplePointsAround`, passo 10 m) in un'unica chiamata, localizza la micro-region e chiama `RegionForecast.Assess`. Suite verde.
+- [ ] T071 [US1] [Red] Aggiungere, uno alla volta:
+  - `AssessAsync_MarksAllSegmentsNoValidBulletin_WhenBulletinIsMissing`;
+  - `AssessAsync_MarksAllSegmentsNoValidBulletin_WhenBulletinHasExpired` (oggi dopo `ValidUntil`);
+  - `AssessAsync_MarksRegionNotCovered_WhenPointIsOutsideRegions`;
+  - `AssessAsync_MarksRegionNotCovered_WhenBulletinHasNoForecastForRegion`;
+  - `AssessAsync_MarksNoRating_WhenForecastIsUnrated`;
+  - `AssessAsync_MarksTerrainMissing_WhenAnElevationIsMissing`;
+  - `AssessAsync_Throws_WhenOutingDateIsNotAllowed`;
+  - `AssessAsync_ReturnsSummaryAndBulletinInfo`;
+  - `AssessAsync_ListsAttributionsOfCrossedRegionsAndTerrain`.
+- [ ] T072 [US1] [Green + Refactor] Completare `RouteAssessmentService` (`data-model.md` → `RouteAssessment.OutingDate`, `RouteAssessment.Bulletin`, `RouteAssessment.Segments`, `RouteAssessment.Summary`, `RouteAssessment.Attributions`). Un ciclo per test. Suite verde.
+- [ ] T073 [US1] [Red] Creare `backend/tests/Valanghe.Application.Tests/Routes/OutingDatesServiceTests.cs`, un test alla volta: `GetAsync_ReturnsTodayAndTomorrowWithBulletinInfo`, `GetAsync_ProposesTomorrow_WhenItsBulletinIsPublished`, `GetAsync_MarksBulletinNotCurrentlyValid_OutsideValidity`.
+- [ ] T074 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Application/Routes/OutingDatesService.cs` (usa `OutingDatePolicy`). Suite verde.
+
+### Infrastructure: terreno Mapterhorn (research R6)
+
+- [ ] T075 [P] [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/TerrariumTileTests.cs`, un test alla volta:
+  - `ElevationAt_DecodesTerrariumPixel` (immagine 2×2 generata con SkiaSharp nel test, codificata in WebP senza perdita);
+  - `ElevationAt_InterpolatesBilinearly`;
+  - `TileCoordinates_ForPoint_ReturnsTileAndPixel` (formula Web Mercator, zoom 14, tile 512 px).
+- [ ] T076 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/TerrariumTile.cs` (decodifica SkiaSharp in una matrice di quote) e `TileCoordinates.cs`. Suite verde.
+- [ ] T077 [US1] [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Mapterhorn/MapterhornTerrainModelTests.cs` con `HttpMessageHandler` finto che serve tile generate nel test, un test alla volta:
+  - `GetElevationsAsync_ReturnsElevationOfEachPoint`;
+  - `GetElevationsAsync_DownloadsEachTileOnce` (punti nella stessa tile);
+  - `GetElevationsAsync_ReusesCachedTiles` (seconda chiamata senza richieste HTTP);
+  - `GetElevationsAsync_ReturnsMissing_WhenTileIsNotFound`;
+  - `GetElevationsAsync_SendsConfiguredUserAgent`.
+- [ ] T078 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/MapterhornTerrainModel.cs` e `TerrainOptions.cs` (`IMemoryCache` con limite di `CacheSizeTiles`; tile scaricate in parallelo) e registrarlo in `AddInfrastructure` con il suo test in `DependencyInjectionTests.cs` (`AddInfrastructure_RegistersTerrainModel`, prima Red). Suite verde.
+
+### Api: endpoint ([contracts/openapi.yaml](./contracts/openapi.yaml), research R11)
+
+- [ ] T079 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/OutingDatesEndpointTests.cs` con una factory che sostituisce repository e `TimeProvider`: `GetOutingDates_ReturnsTwoDatesAndProposedDate` (forma del contratto `OutingDates`). Vedere fallire (404).
+- [ ] T080 [US1] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/OutingDatesDto.cs`, `BulletinInfoDto.cs` e `backend/src/Valanghe.Api/Controllers/OutingDatesController.cs`. Suite verde.
+- [ ] T081 [US1] [Red] Creare `backend/tests/Valanghe.Api.Tests/Outings/RouteAssessmentsEndpointTests.cs` con porte sostituite (bollettino noto, locator e terreno finti): `PostRouteAssessment_Returns200WithClassifiedSegments` (forma del contratto `RouteAssessment`, senza `equipment`, che arriva con US2). Vedere fallire (404).
+- [ ] T082 [US1] [Green + Refactor] Implementare in `backend/src/Valanghe.Api/Dtos/` i DTO di richiesta e risposta (`RouteAssessmentRequestDto`, `GeoPointDto`, `RouteAssessmentDto`, `SegmentAssessmentDto`, `TerrainDto`, `DangerLevelDto`, `AvalancheProblemDto`, `ElevationBandDto` con `treeline`, `RouteSummaryDto`) e il loro mapping, e `backend/src/Valanghe.Api/Controllers/RouteAssessmentsController.cs`. Enum in camelCase come nel contratto. Suite verde.
+- [ ] T083 [US1] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`, uno alla volta, le risposte 400 `application/problem+json` con `errorCode`: `route-too-short`, `route-too-long`, `outing-date-not-allowed`, `invalid-coordinates`.
+- [ ] T084 [US1] [Green + Refactor] Tradurre `RouteValidationException` in ProblemDetails 400 con `errorCode` (gestore dedicato in `backend/src/Valanghe.Api/ErrorHandling/`), e validare le coordinate del DTO. Un ciclo per codice. Suite verde.
+- [ ] T085 [US1] [Red] Aggiungere in `backend/tests/Valanghe.Api.Tests/OpenApi/OpenApiDocumentTests.cs`: `OpenApiDocument_DescribesOutingEndpoints` (percorsi `/api/outing-dates` e `/api/route-assessments`, risposta 400). Vedere fallire, oppure registrarlo come caratterizzazione.
+- [ ] T086 [US1] [Green + Refactor] Completare gli attributi `ProducesResponseType` dei controller perché il documento rispetti il contratto. Suite verde.
+
+### Frontend: client API e testi ([contracts/ui-route-planner.md](./contracts/ui-route-planner.md))
+
+- [ ] T087 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/fetchOutingDates.test.ts`: `returns dates and proposed date on 200`, poi `throws a typed error on network failure or invalid body`. Un test alla volta.
+- [ ] T088 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/types.ts` (tipi del contratto OpenAPI) e `fetchOutingDates.ts`. Suite verde.
+- [ ] T089 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/assessRoute.test.ts`, un test alla volta: `posts date and points and returns the assessment`, `returns the errorCode of a 400 problem`, `returns a generic failure on network error or 5xx`, `forwards an AbortSignal`.
+- [ ] T090 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/assessRoute.ts` (risultato tipizzato, senza eccezioni verso i componenti). Suite verde.
+- [ ] T091 [P] [US1] [Red] Creare `frontend/src/features/route-planner/formatting/formatting.test.ts`, un test alla volta (testi del contratto UI):
+  - `formatDangerLevel` → "3 – marcato";
+  - `formatAspects` → etichette italiane ("N, NE, SO");
+  - `formatElevationBand` → "sopra i 2200 m", "sotto i 1800 m", "tra 1800 e 2400 m", "sopra il limite del bosco", "a tutte le quote";
+  - `formatProblemType` → "Neve ventata", …;
+  - `formatDistanceKm` → "km 1,2";
+  - `formatUnavailability` → i testi della tabella "Dati non disponibili";
+  - `formatLevel` → "Critico", "Da valutare", "Nessuna corrispondenza", "Dati non disponibili".
+- [ ] T092 [US1] [Green + Refactor] Implementare i moduli in `frontend/src/features/route-planner/formatting/` (un file per concetto). Suite verde.
+- [ ] T093 [P] [US1] [Red] Creare `frontend/src/features/route-planner/flaggedSegments.test.ts`, un test alla volta: `keeps only critical and toEvaluate segments in order`, `merges adjacent segments with same level and explanation`, `reports start and end distance of merged groups`.
+- [ ] T094 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/flaggedSegments.ts`. Suite verde.
+
+### Frontend: stato del disegno e valutazione
+
+- [ ] T095 [P] [US1] [Red] Creare `frontend/src/features/route-planner/routeDraftReducer.test.ts`, un test alla volta: `addPoint appends`, `undoLastPoint removes the last`, `movePoint replaces a point`, `removePoint removes by index`, `clear empties the route`, `setDate changes the outing date`.
+- [ ] T096 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/routeDraftReducer.ts`. Suite verde.
+- [ ] T097 [US1] [Red] Creare `frontend/src/features/route-planner/useRouteAssessment.test.tsx` con timer simulati, un test alla volta:
+  - `does not request with fewer than two points`;
+  - `requests 500 ms after the last change` (FR-015);
+  - `aborts the previous request when the route changes`;
+  - `exposes the 400 errorCode and the generic failure`.
+- [ ] T098 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/useRouteAssessment.ts` (costante con nome per i 500 ms). Suite verde.
+
+### Frontend: componenti
+
+- [ ] T099 [P] [US1] [Red] Creare `frontend/src/features/route-planner/components/OutingDatePicker.test.tsx`, un test alla volta: `renders a radiogroup named "Data dell'uscita" with today and tomorrow`, `selects the proposed date`, `shows "Bollettino non ancora disponibile" for a date without bulletin`, `calls onChange on selection`.
+- [ ] T100 [US1] [Green + Refactor] Implementare `OutingDatePicker.tsx`. Suite verde.
+- [ ] T101 [P] [US1] [Red] Creare `components/BulletinInfo.test.tsx`, un test alla volta: `shows source link, license, publication and validity`, `shows "Bollettino scaduto" when not currently valid`, `states that the assessment is not an official publication`.
+- [ ] T102 [US1] [Green + Refactor] Implementare `BulletinInfo.tsx`. Suite verde.
+- [ ] T103 [P] [US1] [Red] Creare `components/PointList.test.tsx`, un test alla volta: `lists points with coordinates`, `"Sposta al centro della mappa" calls onMoveToCenter with the index`, `"Rimuovi" calls onRemove`, `route commands call undo and clear`.
+- [ ] T104 [US1] [Green + Refactor] Implementare `PointList.tsx` (lista dei punti e comandi del percorso). Suite verde.
+- [ ] T105 [P] [US1] [Red] Creare `components/AssessmentStatus.test.tsx`: un test per ogni riga della tabella "Messaggi di stato" del contratto UI, in una regione `aria-live="polite"`. Un test alla volta.
+- [ ] T106 [US1] [Green + Refactor] Implementare `AssessmentStatus.tsx`. Suite verde.
+- [ ] T107 [P] [US1] [Red] Creare `components/Legend.test.tsx`: `shows a sample and label for each attention level` (la resa di linea del contratto si espone come attributi testabili, es. `data-line-style`). Vedere fallire.
+- [ ] T108 [US1] [Green + Refactor] Implementare `Legend.tsx` e `frontend/src/features/route-planner/levelStyles.ts` (colore, spessore e tratteggio per livello, condivisi con la mappa). Suite verde.
+- [ ] T109 [P] [US1] [Red] Creare `components/RouteSummary.test.tsx`: `shows length, ascent, max elevation and highest danger`, poi `shows counts per level`. Un test alla volta.
+- [ ] T110 [US1] [Green + Refactor] Implementare `RouteSummary.tsx`. Suite verde.
+- [ ] T111 [P] [US1] [Red] Creare `components/FlaggedSegments.test.tsx`, un test alla volta (contratto UI, "Tratti segnalati"):
+  - `lists flagged groups with level, distance and region`;
+  - `shows terrain, danger at elevation and each matched problem`;
+  - `adds the treeline, day-period, diffuse-danger and gentle-slope notes when flagged`;
+  - `"Mostra sulla mappa" calls onShowOnMap with the group`;
+  - `shows the no-flagged-segments message`;
+  - `shows the out-of-coverage message when every segment is regionNotCovered`.
+- [ ] T112 [US1] [Green + Refactor] Implementare `FlaggedSegments.tsx` (usa `flaggedSegments.ts` e i formattatori). Suite verde.
+- [ ] T113 [P] [US1] [Red] Creare `components/AssessmentNotes.test.tsx`: `shows the limit about slopes above the route` e `shows attributions of regions, terrain and map`. Un test alla volta.
+- [ ] T114 [US1] [Green + Refactor] Implementare `AssessmentNotes.tsx`. Suite verde.
+
+### Frontend: mappa e composizione (research R13)
+
+- [ ] T115 [US1] [Red] Creare `frontend/src/features/route-planner/map/RouteMap.test.tsx` (react-leaflet in jsdom, tile non caricate), un test alla volta: `renders a focusable region named "Mappa del percorso" with a crosshair`, `Enter adds a point at the map center`, `renders one polyline per segment with the style of its level`.
+- [ ] T116 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/map/RouteMap.tsx`: sfondo OpenTopoMap con attribuzione, clic → `onAddPoint`, marcatori trascinabili → `onMovePoint`, `Invio` → punto al centro, tratti con `levelStyles`, metodo per centrare un gruppo. Import CSS di Leaflet. Suite verde.
+- [ ] T117 [US1] [Red] Creare `frontend/src/features/route-planner/RoutePlanner.test.tsx` con API iniettate finte, un test alla volta:
+  - `selects the proposed date and shows bulletin info`;
+  - `assesses the route after two points and shows status, summary and flagged segments`;
+  - `re-assesses when the date changes`;
+  - `shows the route-too-long message`.
+- [ ] T118 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/RoutePlanner.tsx`: compone i componenti e carica `RouteMap` con `React.lazy` in uno spazio di dimensione fissa (CLS). Suite verde.
+- [ ] T119 [US1] [Red] Aggiornare `frontend/src/app/App.test.tsx`: `renders the route planner with service status and disclaimer`. Vedere fallire.
+- [ ] T120 [US1] [Green + Refactor] Aggiornare `frontend/src/app/App.tsx` e `frontend/src/main.tsx` (passano `fetchOutingDates` e `assessRoute`). Layout responsive: pannelli sotto la mappa sotto i 768 px, senza scorrimento orizzontale a 360 px. Suite verde.
+
+### End-to-end (Playwright, API e tile intercettate con `page.route`)
+
+- [ ] T121 [US1] [Red] Creare `frontend/e2e/fixtures/` (risposte JSON di `outing-dates` e `route-assessments` scritte a mano; tile della mappa sostituite da un'immagine vuota) e `frontend/e2e/route-planner.spec.ts` con `draws a route with the mouse and sees flagged segments, summary and bulletin info`. Vedere fallire, o registrarlo come caratterizzazione se passa subito.
+- [ ] T122 [US1] [Red/caratterizzazione] Aggiungere, uno alla volta: `completes the flow with the keyboard only`, `shows the route-too-long message`, `has no horizontal scroll at 360 px`, `has no serious or critical axe violations on the planner`. Correggere il codice di produzione se uno fallisce.
+- [ ] T123 [US1] Aggiornare `frontend/e2e/home.spec.ts` alla nuova pagina principale: i test della feature 001 (stato del servizio, disclaimer) restano verdi intercettando anche le API del pianificatore.
+
+**Checkpoint**: `npm test` verde; quickstart, scenari 3–7, superati con lo stack reale. US1 è utilizzabile da sola (MVP).
+
+---
+
+## Phase 4: User Story 2 - Sapere quale attrezzatura portare (Priority: P2)
+
+**Goal**: kit obbligatorio sempre presente e suggerimenti motivati dai problemi incrociati (FR-023…FR-026, SC-007).
+
+**Independent Test**: quickstart, scenario 5 (sezione "Attrezzatura"). Un percorso che incrocia "neve ventata" mostra il kit obbligatorio e zaino airbag e casco "per: neve ventata"; un percorso senza problemi mostra solo il kit e l'avviso.
+
+- [ ] T124 [P] [US2] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/EquipmentListTests.cs`, un test alla volta (tabella di research R10):
+  - `For_AlwaysIncludesTransceiverShovelAndProbe` (`data-model.md` → `EquipmentList.Mandatory`);
+  - `For_SuggestsAirbagAndHelmet_ForDryProblems`;
+  - `For_SuggestsHeadlamp_ForWetSnow`;
+  - `For_GivesAdvice_ForGlidingSnow` (`data-model.md` → `EquipmentList.Advice`);
+  - `For_ListsEachSuggestionOnceWithAllMotivatingProblems` (`data-model.md` → `EquipmentList.Suggestions`);
+  - `For_HasOnlyMandatoryKit_WithoutProblems`;
+  - `For_FlagsIgnoredUnavailableSegments` (`data-model.md` → `EquipmentList.IgnoresUnavailableSegments`).
+- [ ] T125 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/EquipmentItem.cs` e `EquipmentList.cs` (tabella come dato del Domain, non come `if` sparsi). Un ciclo per test. Suite verde.
+- [ ] T126 [US2] [Red] Aggiungere in `RouteAssessmentServiceTests.cs`: `AssessAsync_BuildsEquipmentFromProblemsOfFlaggedSegments` (i problemi dei tratti "nessuna corrispondenza" non contano), poi `AssessAsync_FlagsEquipmentWhenSomeSegmentsAreUnavailable`. Un test alla volta.
+- [ ] T127 [US2] [Green + Refactor] Aggiungere `RouteAssessment.Equipment` (`data-model.md` → `RouteAssessment.Equipment`) e calcolarla in `RouteAssessmentService`. Suite verde.
+- [ ] T128 [US2] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`: `PostRouteAssessment_IncludesEquipment` (forma del contratto `Equipment`). Vedere fallire.
+- [ ] T129 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/EquipmentDto.cs` e il mapping. Suite verde.
+- [ ] T130 [P] [US2] [Red] Creare `frontend/src/features/route-planner/components/EquipmentPanel.test.tsx`, un test alla volta (contratto UI, "Attrezzatura"): `lists the mandatory kit`, `lists suggestions with their motivating problems`, `lists advice`, `shows the no-problems message`, `shows the ignored-segments note`.
+- [ ] T131 [US2] [Green + Refactor] Aggiornare `frontend/src/features/route-planner/api/types.ts` con `Equipment`, aggiungere `formatEquipmentItem` ai formattatori (con il suo test Red prima) e implementare `EquipmentPanel.tsx`. Suite verde.
+- [ ] T132 [US2] [Red] Aggiungere in `RoutePlanner.test.tsx`: `shows the equipment after the assessment`. Vedere fallire.
+- [ ] T133 [US2] [Green + Refactor] Inserire `EquipmentPanel` in `RoutePlanner.tsx`. Suite verde.
+- [ ] T134 [US2] [Red/caratterizzazione] Aggiungere in `frontend/e2e/route-planner.spec.ts`: `shows mandatory kit and motivated suggestions`, con le fixture aggiornate. Correggere se fallisce.
+
+**Checkpoint**: `npm test` verde; US1 e US2 funzionano insieme.
+
+---
+
+## Phase 5: Polish & Cross-Cutting Concerns
+
+- [ ] T135 [P] Aggiornare `README.md`: nuove sezioni di configurazione (`Sources__*`, `Terrain__*`, `Ingestion__*`), accesso a Internet richiesto all'avvio, fonti dei dati e attribuzioni, `dotnet tool restore`.
+- [ ] T136 Passata di Clean Code su backend e frontend: nomi, funzioni piccole, costanti con nome (30°, 5°, 50 m, 30 km, 10 m, 1800/2200 m, 15 min, 500 ms), nessun export o codice morto. Suite verde prima e dopo.
+- [ ] T137 `npm run lint` e `npm --prefix frontend run build` senza avvisi né errori.
+- [ ] T138 Eseguire [quickstart.md](./quickstart.md), scenari 1–8, con lo stack reale, e annotare qui l'esito di ciascuno. Per lo scenario 8, Lighthouse Mobile: se non si può eseguire, annotarlo e misurare con le API Performance del browser come nella feature 001.
+- [ ] T139 Verificare SC-002 con un percorso reale di circa 30 km (tempo della prima valutazione e di quella successiva, con tile in cache) e annotare i tempi.
+- [ ] T140 Aggiornare [PROJECT_DOCUMENTATION.md](../../PROJECT_DOCUMENTATION.md): voce di implementazione, sezione "Stato del progetto" (stack, struttura, avvio con le nuove dipendenze di rete).
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: nessuna dipendenza.
+- **Foundational (Phase 2)**: dipende da Setup; blocca US1 e US2 lato backend.
+- **US1 (Phase 3)**:
+  - Domain Routes (T061–T068) dipende solo da Phase 2, parte Domain (T009–T030);
+  - Application (T069–T074) dipende da Domain Routes e dalle porte di Phase 2;
+  - terreno (T075–T078) dipende da Setup e da `ITerrainModel` (T070);
+  - Api (T079–T086) dipende da Application e Infrastructure;
+  - frontend (T087–T120) dipende solo da Setup e dal contratto: i test usano API finte, quindi può procedere in parallelo al backend;
+  - end-to-end (T121–T123) dipende dal frontend.
+- **US2 (Phase 4)**: dipende da US1 (la lista si calcola sui tratti valutati). T124–T125 (Domain) possono partire subito dopo Phase 2.
+- **Polish (Phase 5)**: dipende da US1 e US2.
+
+### Within Each User Story
+
+- Ogni coppia Red → Green + Refactor è sequenziale; non si apre un nuovo Red con la suite rossa.
+- Backend dal centro verso l'esterno: Domain → Application → Infrastructure → Api.
+- Frontend dal basso: client API e formattatori → reducer e hook → componenti → mappa → `RoutePlanner` → `App` → end-to-end.
+
+### Parallel Opportunities
+
+- **Setup:** T004–T007 sono file diversi.
+- **Domain:** T009, T011, T013, T015, T017, T019, T021, T027 aprono file di test diversi; i loro Green sono indipendenti.
+- **Backend e frontend:** dopo il Setup, il frontend di US1 (T087–T120) procede in parallelo a Phase 2 e al backend di US1.
+- **Frontend:** T087, T089, T091, T093, T095 e i test dei componenti T099–T113 aprono file diversi.
+- **US2:** T124 (Domain) e T130 (frontend) possono partire in parallelo.
+
+---
+
+## Parallel Example: User Story 1 (frontend)
+
+```text
+Task: "T087 [Red] fetchOutingDates.test.ts: date e data proposta"
+Task: "T091 [Red] formatting.test.ts: formatDangerLevel"
+Task: "T095 [Red] routeDraftReducer.test.ts: addPoint"
+Task: "T099 [Red] OutingDatePicker.test.tsx: radiogroup"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1)
+
+1. Phase 1 (Setup) e Phase 2 (Foundational): bollettini e micro-regioni acquisiti.
+2. Phase 3 (US1): valutazione del percorso via API e nell'interfaccia.
+3. **Fermarsi e validare** con [quickstart.md](./quickstart.md), scenari 3–7.
+
+### Incremental Delivery
+
+1. Setup + Foundational: dati del bollettino disponibili e verificabili nel database.
+2. US1: valutazione del percorso (MVP).
+3. US2: attrezzatura.
+4. Polish: README, Clean Code, quickstart completo, registro.
+
+---
+
+## Notes
+
+- Ogni task di codice segue red → green → refactor; Probity lo verifica sulla trascrizione, quindi i test vanno **eseguiti davvero** e il loro esito letto.
+- Un test che passa subito non è un Red: registrarlo come test di caratterizzazione e passare al comportamento successivo, senza scrivere codice di produzione.
+- Nessun test usa la rete: fonti finte, fixture scritte a mano, immagini generate nel test, `page.route` negli end-to-end.
+- Segnare `[X]` ogni task completato in questo file durante `/speckit-implement`, con un'annotazione *(Esito: …)* quando qualcosa devia dal piano.
+- Nessun commit senza richiesta esplicita dell'utente.

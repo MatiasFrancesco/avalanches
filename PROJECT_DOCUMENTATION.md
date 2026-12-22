@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) specificata e chiarita sul branch `002-route-avalanche-risk`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) specificata, chiarita e pianificata sul branch `002-route-avalanche-risk`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
 | Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
@@ -42,6 +42,44 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-22 — Task della feature 002: rischio valanghe lungo un percorso
+- **Tipo:** Feature (fase dei task)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` · branch `002-route-avalanche-risk`
+- **Cosa:** generati 140 task in 5 fasi:
+  - Setup (8): pacchetti, progetti di test di Domain e Application, `dotnet-ef` locale, impostazioni delle fonti;
+  - Foundational (52): modello del bollettino nel Domain, porte, acquisizione Euregio ed EAWS, EF Core con la prima migrazione, servizio in background, regole di architettura di Domain e Application;
+  - US1 (63): percorso, valutazione, terreno Mapterhorn, endpoint, pianificatore nel frontend, end-to-end;
+  - US2 (11): attrezzatura dal Domain all'interfaccia;
+  - Polish (6).
+  
+  Ogni comportamento è una coppia Red → Green + Refactor; i campi vincolati citano `data-model.md`. Le note su Probity raccolgono le lezioni della feature 001.
+- **Piano approvato dall'utente:** bounded context Routes e tabella dell'attrezzatura (research R10).
+- **Correzione del design:** `GeoPoint`, `ElevationGrid` e `TerrainSample` passano in un nucleo condiviso `Geography`, e `AttentionLevel` e `TerrainAssessment` in Bulletins. Così Bulletins non dipende da Routes. Una previsione può non avere un grado (`no_rating`) e allora produce "dati non disponibili". Aggiornati `data-model.md` e `plan.md`.
+- **Perché:** rende eseguibile il piano rispettando il TDD imposto da constitution e Probity.
+- **File principali:** `specs/002-route-avalanche-risk/tasks.md`, `data-model.md`, `plan.md`
+
+### 2026-12-22 — Piano tecnico della feature 002: rischio valanghe lungo un percorso
+- **Tipo:** Feature (fase di pianificazione)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** scritti piano, ricerca, data model, contratti (OpenAPI di `GET /api/outing-dates` e `POST /api/route-assessments`, contratto UI del pianificatore) e quickstart.
+  - **Fonti, verificate sui dati reali:**
+    - bollettini CAAML v6 Euregio da `static.avalanche.report`, per data di validità (CC BY 4.0, User-Agent univoco);
+    - confini delle micro-regioni EAWS (CC0);
+    - terreno dalle tile Terrarium di Mapterhorn (zoom 14, circa 3 m; fonti ufficiali a 1–10 m);
+    - mappa OpenTopoMap (CC BY-SA).
+  - **Backend:**
+    - acquisizione ogni 15 minuti in background;
+    - primo uso di EF Core: tabelle `bulletins`, con previsioni in JSONB, e `micro_regions`;
+    - micro-regioni trovate in memoria con NetTopologySuite, senza PostGIS;
+    - pendenza ed esposizione col metodo di Horn su una griglia di 10 m, nel Domain;
+    - classificazione in `RegionForecast.Assess`;
+    - nuovo bounded context Routes.
+  - **Frontend:** Leaflet 1.9 + react-leaflet 5, disegno anche da tastiera, mappa caricata in differita.
+  - **Attrezzatura (proposta):** airbag e casco per neve fresca, neve ventata e strati deboli persistenti; frontale per neve bagnata; un consiglio senza oggetti per le valanghe di slittamento.
+- **Decisione dell'utente:** il limite del bosco ("treeline"), che il bollettino usa senza un valore in metri, vale come fascia prudente 1800–2200 m. Registrata anche nella spec (Clarifications, Edge Cases).
+- **Perché:** traduce la spec in scelte tecniche verificate prima di scrivere i task. ImageSharp è stato scartato perché dalla versione 4 richiede una chiave di licenza in fase di build; MapLibre perché è più pesante per l'LCP; PostGIS perché è superfluo per circa 90 poligoni.
+- **File principali:** `specs/002-route-avalanche-risk/plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `spec.md`
 
 ### 2026-12-22 — Chiarimenti sulla spec della feature 002
 - **Tipo:** Feature (fase di chiarimento, `/speckit-clarify`)
