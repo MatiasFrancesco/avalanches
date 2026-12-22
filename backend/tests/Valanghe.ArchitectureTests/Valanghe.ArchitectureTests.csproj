@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Valanghe.ArchitectureTests</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Valanghe.Domain\Valanghe.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Valanghe.Application\Valanghe.Application.csproj" />
+    <ProjectReference Include="..\..\src\Valanghe.Infrastructure\Valanghe.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Valanghe.Api\Valanghe.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
+  </ItemGroup>
+
+</Project>

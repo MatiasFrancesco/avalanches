@@ -8,7 +8,10 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Setup completato, constitution v1.1.1 (nessun codice applicativo) |
+| Fase | Feature 001 (scheletro) implementata sul branch `001-project-skeleton`: backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Restano Lighthouse in modalità Mobile (SC-008) e il merge su `main`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
+| Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
+| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
@@ -39,6 +42,131 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-21 — Istruzioni aggiuntive per il validatore TDD di Probity
+- **Tipo:** Fix puntuale (configurazione, autorizzata dall'utente)
+- **Riferimenti:** branch `001-project-skeleton`
+- **Cosa:** `enforceTdd()` riceve un'appendice alle istruzioni di default (`TDD_PROJECT_ADDENDUM` in `probity.config.ts`). L'appendice ribadisce tre punti:
+  - un nuovo test non va visto fallire prima di essere scritto;
+  - dopo un errore di compilazione si può scrivere lo stub del simbolo mancante, purché non implementi il comportamento atteso;
+  - l'assenza di messaggi dell'utente nella sessione non è un indizio di niente.
+- **Perché:**
+  - Il validatore, un modello senza ragionamento che vede gli ultimi 10 eventi, bloccava passi consentiti dalle sue stesse regole: nuovi test e stub dopo un errore di compilazione.
+  - L'autorizzazione caso per caso in chat non funziona. Probity 1.10.1 legge dalla trascrizione solo i messaggi utente salvati come lista di blocchi, mentre questa app li salva come testo semplice, quindi il validatore non vede mai i messaggi dell'utente.
+  - Le altre regole non cambiano.
+- **File principali:** `probity.config.ts`
+
+### 2026-12-21 — Implementazione della feature 001
+- **Tipo:** Feature
+- **Riferimenti:** `specs/001-project-skeleton/tasks.md` · branch `001-project-skeleton`
+- **Cosa:**
+  - **Phase 1 completata (T001–T016):**
+    - `.gitignore`, `.editorconfig`;
+    - soluzione `backend/Valanghe.slnx` con 4 progetti di produzione e 3 di test, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `appsettings*`, `launchSettings`;
+    - `compose.yaml` e `.env.example`;
+    - configurazione del frontend: `package.json`, `tsconfig`, Vite/Vitest, ESLint, Playwright, `src/test/setup.ts`;
+    - script radice `dev`, `test`, `lint`;
+    - dipendenze installate.
+  - **Phase 2 avviata (T017–T020):** `Program.cs` con ProblemDetails, guidato dai test `GetUnknownRoute_Returns404AsProblemDetails` (Red visto fallire, poi Green) e `UnhandledException_Returns500AsProblemDetailsWithoutStackTrace` (passato subito: caratterizzazione). Suite backend verde, 2 test.
+  - **Phase 2 completata (T021–T023):**
+    - `Program.cs` registra `AddOpenApi()` e, solo in Development, `MapOpenApi()` e `MapScalarApiReference()`.
+    - `OpenApiDocument_IsServedInDevelopment` e `ScalarUi_IsServedInDevelopment` sono stati visti fallire con 404, poi sono passati.
+    - `OpenApiDocument_IsNotServedInProduction` è passato subito: caratterizzazione.
+    - Suite backend verde, 5 test. I progetti Infrastructure e Architecture non hanno ancora test e chiudono con il codice 8 di Microsoft Testing Platform ("nessun test eseguito").
+  - **Phase 3, backend (T024–T040):**
+    - `DatabaseHealthCheck` esegue `SELECT 1` dal `NpgsqlDataSource` e restituisce `Unhealthy` sulle `NpgsqlException`.
+    - `AddInfrastructure` registra il data source dalla connection string `Valanghe`, che è obbligatoria, e il check `database` con timeout di 3 s.
+    - `GET /api/health` restituisce il report (`status`, `checkedAt` dal `TimeProvider`, `components`) con 200, oppure 503 se lo stato è `unhealthy`. È documentato in OpenAPI con entrambe le risposte.
+    - Test su PostgreSQL reale con Testcontainers. Suite backend verde, 14 test.
+  - **T041, verifica di `npm run dev` (Phase 3 completata):**
+    - Su questa macchina un PostgreSQL 16 locale, installato come servizio Windows, occupava la porta 5432. Docker pubblica comunque il container sulla stessa porta senza errori, ma le connessioni a `localhost:5432` arrivavano al Postgres locale, e `/api/health` rispondeva 503 per password errata.
+    - Su indicazione dell'utente ("usa docker") resta il database del container, con la **porta di default 5433**. Ho aggiornato `compose.yaml`, `.env.example`, `appsettings.Development.json`, research R10–R11, il quickstart (scenario 8) e tasks.
+    - Dopo la correzione:
+      - `GET /api/health` → 200 `healthy`, anche tramite il proxy Vite;
+      - con il db fermo → 503 `unhealthy`;
+      - 404 in `problem+json`;
+      - OpenAPI e Scalar raggiungibili.
+  - **Phase 4, frontend (T042–T062):**
+    - `fetchSystemStatus` interroga `/api/health` con timeout di 5 s e traduce il report in `SystemStatusView` (`operational`, `impaired` con i componenti coinvolti, `unavailable`). Non propaga eccezioni: errori di rete, timeout, codici diversi da 200/503 e corpi non validi diventano `unavailable`.
+    - `describeSystemStatus` produce i testi del contratto UI per ogni stato, compreso `checking`.
+    - `SystemStatus` mostra i testi in una regione `role="status"` con `aria-live="polite"`. `Disclaimer` mostra il disclaimer.
+    - `App` compone intestazione, stato e disclaimer; `main.tsx` le passa `fetchSystemStatus`. `index.html` ha `lang="it"` e titolo "Valanghe".
+    - Test: 23 unitari (Vitest) e 4 end-to-end (Playwright con API simulata): pagina operativa, API irraggiungibile, nessuno scorrimento a 360 px, nessuna violazione axe serious o critical. Gli ultimi tre sono caratterizzazioni.
+    - Verifica manuale con lo stack reale (quickstart, scenario 4): "Servizio operativo"; con il database fermo "Servizio con problemi / Database non raggiungibile"; con l'API ferma "Servizio non disponibile al momento / Riprova più tardi.".
+    - **Scostamenti:**
+      - `app.css` non è stato creato: nessun test lo richiedeva, e la pagina usa gli stili predefiniti del browser;
+      - niente icona di stato, che il contratto dichiara facoltativa;
+      - `loadStatus` è una prop obbligatoria di `App`, senza default.
+  - **Phase 5, test di architettura e `npm test` (T063–T066):**
+    - `LayerDependencyTests` (ArchUnitNET) verifica due regole sugli assembly di produzione: Infrastructure non dipende dall'Api; i controller non dipendono da Infrastructure. Sono caratterizzazioni di vincoli già rispettati.
+    - `npm test` alla radice esegue 16 test backend, 23 unitari frontend e 4 end-to-end: exit code 0 in 35–71 s (SC-005: meno di 5 minuti). Facendo fallire di proposito gli end-to-end (Playwright puntato a una cartella di browser inesistente, senza toccare file) esce con codice 1.
+    - **Scostamento, deciso dall'utente:** il piano prevedeva tipi di prova che violano le regole (`Samples/`) e test di rilevamento per ogni regola. Erano test dei test e hanno causato blocchi ripetuti di Probity. Le regole di Domain e Application sono **rinviate** alla prima feature che aggiunge tipi a quei layer, oggi vuoti; per le altre restano solo i test di guardia, senza `LayerRules` né `Samples/`.
+  - **Phase 6, rifinitura (T067–T070, 2026-12-22):**
+    - `README.md` alla radice: descrizione, disclaimer, prerequisiti, preparazione, comandi, indirizzi, variabili d'ambiente, metodologia.
+    - Passata di Clean Code: tolti export non usati, estratta la costante `UNAVAILABLE` in `fetchSystemStatus`, classi di test tutte `sealed`. Lint senza avvisi, `npm test` verde.
+    - Validazione del quickstart (esiti in `tasks.md`, T069): scenari 1–5 e 8 superati. Lo scenario 6 è manuale, riservato a una persona. Per lo scenario 7, Lighthouse non è installato: con le API Performance del browser, senza throttling, LCP 88 ms, CLS 0,003 e TBT 0 ms. Il Lighthouse Mobile resta da eseguire.
+    - Quickstart aggiornato: scenario 6 senza test di rilevamento; scenario 8 con il lock di Vite 8, che ferma un secondo Vite dello stesso progetto prima del controllo della porta.
+  - **Deviazione dal piano:** test su Microsoft Testing Platform invece di VSTest, perché l'SDK .NET 10 lo richiede (research R8 aggiornato).
+- **Interruzione:**
+  - Primo stop a T021: Probity ha bloccato la creazione di un nuovo file di test (`OpenApiDocumentTests.cs`), sostenendo che il test non era stato visto fallire prima di essere scritto. Lo stesso era successo con `ProblemDetailsTests.cs`, passato al secondo tentativo con il consenso dell'utente.
+  - Alla ripresa la creazione del file è passata. Probity ha però bloccato tre volte l'aggiunta di `ScalarUi_IsServedInDevelopment`:
+    - la prima volta a ragione, perché il test usava una costante non ancora definita;
+    - le altre due chiedendo di vedere il test fallire prima ancora di scriverlo.
+  - L'utente ha scelto di fermarsi per rivedere Probity. Il validatore di Probity è un modello senza ragionamento, che vede solo gli ultimi 10 eventi e a volte contraddice le proprie regole (aggiungere un test non richiede di vederlo fallire prima). L'utente aveva scelto l'autorizzazione esplicita in chat per i singoli casi. Si è poi visto che Probity non legge i messaggi dell'utente, e l'utente ha autorizzato le istruzioni aggiuntive (voce sopra).
+- **Perché:** implementazione dello scheletro del progetto.
+- **File principali:** `backend/`, `frontend/` (in Phase 4: `src/features/system-status/`, `src/shared/ui/`, `src/app/`, `src/main.tsx`, `index.html`, `e2e/home.spec.ts`; in Phase 5: `backend/tests/Valanghe.ArchitectureTests/`), `README.md`, `compose.yaml`, `.env.example`, `package.json`, `.gitignore`, `.editorconfig`, `specs/001-project-skeleton/research.md`, `specs/001-project-skeleton/tasks.md`
+
+### 2026-12-21 — Correzioni dopo l'analisi della feature 001
+- **Tipo:** Feature (correzione degli artefatti dopo `/speckit-analyze`)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:**
+  - **D1 (CRITICAL):** riscritti i task T063–T065. Ogni regola dei layer ha un test di rilevamento su tipi di prova nel progetto di test (`Samples/`) e un test di guardia sugli assembly reali; niente più violazioni temporanee nel codice di produzione. Aggiornati research R7 e lo scenario 6 del quickstart.
+  - **D2:** aggiunto INP ≤ 200 ms a SC-008 (in laboratorio, TBT ≤ 200 ms come indicatore), al piano, a research R12, al quickstart e a T069.
+  - **C1:** timeout del frontend con `AbortController` + `setTimeout` invece di `AbortSignal.timeout`, per test deterministici con i timer simulati (T046, T047, research R9).
+  - **C2:** aggiunto lo scenario 8 "porta occupata" al quickstart e a T069.
+  - **D3 (decisione dell'utente):** i progetti di test di Domain e Application si creano con il primo codice di quei layer. "Un progetto di test per layer" vale quindi per i layer che hanno codice (research R1).
+- **Perché:**
+  - D1: la verifica precedente richiedeva codice di produzione senza test, vietato dal Principio I e bloccato da Probity.
+  - D2: la constitution chiede anche INP.
+  - C1: il timeout precedente era difficile da testare in modo affidabile.
+  - C2: un edge case della spec non aveva nessuna verifica.
+- **File principali:** `specs/001-project-skeleton/spec.md`, `plan.md`, `research.md`, `tasks.md`, `quickstart.md`
+
+### 2026-12-21 — Task della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase dei task)
+- **Riferimenti:** `specs/001-project-skeleton/tasks.md` · branch `001-project-skeleton`
+- **Cosa:** generati 70 task in 6 fasi:
+  - Setup: configurazione senza comportamento;
+  - Foundational: host, ProblemDetails, OpenAPI;
+  - US1: health check del database e `/api/health`;
+  - US2: pagina iniziale e test end-to-end;
+  - US3: test di architettura e `npm test`;
+  - Polish.
+  
+  Ogni comportamento è una coppia di task Red → Green + Refactor; i campi vincolati citano `data-model.md`.
+- **Perché:** rende eseguibile il piano rispettando il TDD imposto da constitution e Probity: i file di configurazione precedono i test, i file di codice nascono da un test che fallisce.
+- **File principali:** `specs/001-project-skeleton/tasks.md`
+
+### 2026-12-21 — Piano tecnico della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase di pianificazione)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:** scritti piano tecnico, ricerca delle decisioni, data model, contratti (OpenAPI di `GET /api/health` e contratto UI della pagina iniziale) e guida di verifica.
+  - **Backend:** quattro progetti, uno per layer; controllo di stato tramite controller e health check del database con timeout di 3 s (200/503); ProblemDetails; OpenAPI + Scalar; `TimeProvider` per il tempo; test xUnit v3, Testcontainers e ArchUnitNET.
+  - **Frontend:** React 19 + Vite 8 + TypeScript 6.0, con pagina iniziale accessibile; test Vitest e Playwright + axe.
+  - **Comandi:** `npm run dev` (database in Docker Compose, backend e frontend con `concurrently`) e `npm test` alla radice.
+- **Perché:** traduce la spec in scelte tecniche verificate prima di scrivere i task.
+  - **EF Core e migrazioni** sono rinviati alla prima entità (YAGNI).
+  - **TypeScript** resta alla 6.0 perché `typescript-eslint` non supporta ancora la 7.
+  - **.NET Aspire** è stato scartato perché fuori dallo stack della constitution.
+- **Decisione dell'utente:** `TimeProvider` (BCL) è l'astrazione del tempo per tutto il backend, al posto di una porta `IClock` personalizzata (research R6).
+- **File principali:** `specs/001-project-skeleton/plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`
+
+### 2026-12-21 — Spec della feature 001: scheletro del progetto
+- **Tipo:** Feature (fase di specifica)
+- **Riferimenti:** `specs/001-project-skeleton/` · branch `001-project-skeleton`
+- **Cosa:** scritta la specifica dello scheletro funzionante: database, backend e frontend avviabili con un solo comando; controllo di stato del backend con verifica del database; pagina iniziale con disclaimer e stato del servizio; un comando per tutti i test, compresi i test di architettura. Chiariti con l'utente tre punti: database incluso, avvio con un comando, CI rinviata a una feature separata.
+- **Perché:** è la base da cui partiranno tutte le feature sui bollettini. Non contiene ancora codice: il prossimo passo è `/speckit-plan`.
+- **File principali:** `specs/001-project-skeleton/spec.md`, `specs/001-project-skeleton/checklists/requirements.md`, `.specify/feature.json`
 
 ### 2026-12-21 — Niente firma di Claude nei commit
 - **Tipo:** Fix puntuale

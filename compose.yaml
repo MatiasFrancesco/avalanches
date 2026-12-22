@@ -1,0 +1,25 @@
+# Ambiente locale di sviluppo: solo il database.
+# Backend e frontend girano sulla macchina (npm run dev), per avere hot reload nativo.
+name: valanghe
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: valanghe
+      POSTGRES_USER: valanghe
+      POSTGRES_PASSWORD: ${VALANGHE_DB_PASSWORD:-valanghe_dev}
+    ports:
+      # Default 5433, non 5432: così non si scontra con un PostgreSQL installato
+      # sulla macchina, che su Windows intercetterebbe le connessioni a localhost.
+      - "${VALANGHE_DB_PORT:-5433}:5432"
+    volumes:
+      - valanghe-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valanghe -d valanghe"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  valanghe-db-data:

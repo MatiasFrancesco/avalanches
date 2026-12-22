@@ -1,0 +1,99 @@
+openapi: 3.1.0
+info:
+  title: Valanghe API
+  version: 0.1.0
+  description: >
+    API del progetto dimostrativo Valanghe. Questa versione espone solo il
+    controllo di stato. Il documento effettivo è generato dal backend
+    (Microsoft.AspNetCore.OpenApi) e MUST restare coerente con questo contratto.
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Stato del sistema
+      description: >
+        Verifica i componenti del sistema (oggi solo il database, con timeout
+        di 3 secondi) e restituisce lo stato complessivo. Il corpo è presente
+        anche quando il sistema non è operativo.
+      tags: [Health]
+      responses:
+        '200':
+          description: Sistema operativo (healthy) o degradato (degraded).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReport'
+              example:
+                status: healthy
+                checkedAt: '2026-12-21T09:30:00Z'
+                components:
+                  - name: database
+                    status: healthy
+        '503':
+          description: Almeno un componente non è operativo (unhealthy).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReport'
+              example:
+                status: unhealthy
+                checkedAt: '2026-12-21T09:30:00Z'
+                components:
+                  - name: database
+                    status: unhealthy
+        default:
+          description: Errore imprevisto.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    HealthStatus:
+      type: string
+      enum: [healthy, degraded, unhealthy]
+    HealthComponent:
+      type: object
+      additionalProperties: false
+      required: [name, status]
+      properties:
+        name:
+          type: string
+          description: Identificativo stabile del componente (kebab-case).
+          examples: [database]
+        status:
+          $ref: '#/components/schemas/HealthStatus'
+    HealthReport:
+      type: object
+      additionalProperties: false
+      required: [status, checkedAt, components]
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStatus'
+        checkedAt:
+          type: string
+          format: date-time
+          description: Istante della verifica, in UTC.
+        components:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/HealthComponent'
+    ProblemDetails:
+      description: >
+        Formato uniforme degli errori (RFC 9457). Usato anche per gli
+        indirizzi inesistenti (404).
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        traceId:
+          type: string

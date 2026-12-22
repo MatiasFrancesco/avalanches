@@ -6,7 +6,16 @@
   "engines": {
     "node": ">=22"
   },
+  "scripts": {
+    "dev": "docker compose up -d --wait db && concurrently --names api,web --prefix-colors blue,magenta --kill-others-on-fail \"dotnet watch --project backend/src/Valanghe.Api --launch-profile http\" \"npm --prefix frontend run dev\"",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "cd backend && dotnet test --solution Valanghe.slnx",
+    "test:frontend": "npm --prefix frontend test",
+    "test:e2e": "npm --prefix frontend run test:e2e",
+    "lint": "cd backend && dotnet build Valanghe.slnx && cd .. && npm --prefix frontend run lint"
+  },
   "devDependencies": {
-    "@nizos/probity": "^1.10.1"
+    "@nizos/probity": "^1.10.1",
+    "concurrently": "^10.1.0"
   }
 }

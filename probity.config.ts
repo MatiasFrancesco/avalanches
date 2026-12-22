@@ -20,6 +20,38 @@ const CODE_FILES = [
   '!**/coverage/**',
 ]
 
+/**
+ * Chiarimenti per il validatore TDD. Non allentano le regole di default:
+ * ribadiscono due casi che il validatore sbagliava (vedi PROJECT_DOCUMENTATION.md).
+ */
+const TDD_PROJECT_ADDENDUM = `## Project addendum
+
+These notes clarify the rules above. They do not relax them.
+
+### Adding a new test
+
+Adding a new test, in a new or an existing test file, never requires
+having observed that test fail before the write: a test cannot run
+before it exists. In C#, a new test is a method marked [Fact] or
+[Theory]. For such a write judge only whether it adds at most one new
+test, and whether the prior green left an unmistakable refactor unmade.
+
+### Stub after a compile error
+
+When the latest test run fails to compile because the symbol under test
+does not exist yet (for example C# errors CS0234, CS0246 or CS1061),
+writing a placeholder stub for that symbol is allowed even though no
+assertion failure has been observed yet: the stub is the step that makes
+the assertion failure reachable. The stub may include the constructor
+parameters and fields the test needs in order to compile, but it must
+not implement the asserted behavior (for example, a health check that
+always returns Unhealthy while the test expects Healthy).
+
+### Missing user messages
+
+The user's chat messages may be missing from "Recent session". Their
+absence is not evidence of anything.`
+
 const NO_SHELL_WRITES =
   'Vietato creare o modificare file dalla shell: aggira Probity. ' +
   'Usa gli strumenti Write/Edit (vedi CLAUDE.md).'
@@ -28,7 +60,11 @@ export default defineConfig({
   rules: [
     {
       files: CODE_FILES,
-      rules: [enforceTdd()],
+      rules: [
+        enforceTdd({
+          instructions: (defaults) => `${defaults}\n\n${TDD_PROJECT_ADDENDUM}`,
+        }),
+      ],
     },
 
     // Redirezioni verso file: `>`, `>>`, `cat <<EOF > file`.
