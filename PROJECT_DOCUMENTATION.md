@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) implementata sul branch `001-project-skeleton`: backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Restano Lighthouse in modalità Mobile (SC-008) e il merge su `main`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) specificata e chiarita sul branch `002-route-avalanche-risk`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
 | Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
@@ -42,6 +42,37 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-22 — Chiarimenti sulla spec della feature 002
+- **Tipo:** Feature (fase di chiarimento, `/speckit-clarify`)
+- **Riferimenti:** `specs/002-route-avalanche-risk/spec.md` · branch `002-route-avalanche-risk`
+- **Cosa:** l'utente ha deciso cinque regole di dominio, integrate nei requisiti:
+  - **Pendenza:** soglia unica di 30° per ogni grado. La soglia che scende al crescere del grado, sul modello del metodo di riduzione, è rinviata.
+  - **Gradi 4 e 5:** un tratto ripido almeno 30° è almeno "da valutare" anche senza problemi valanghivi corrispondenti (FR-012, FR-013, nuovo scenario 7 di US1).
+  - **Mattina e pomeriggio:** vale la situazione più severa, con la parte della giornata indicata nella spiegazione (FR-014).
+  - **Pendii sopra il percorso:** non valutati; ogni valutazione dichiara il limite (FR-022).
+  - **Data proposta:** domani se il suo bollettino è già pubblicato, altrimenti oggi (FR-005).
+- **Perché:** fissare le regole di classificazione prima del piano, perché ne derivano i test di accettazione e il modello del Domain.
+- **File principali:** `specs/002-route-avalanche-risk/spec.md`
+
+### 2026-12-22 — Spec della feature 002: rischio valanghe lungo un percorso pianificato
+- **Tipo:** Feature (fase di specifica)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** scritta la specifica del cuore del prodotto, in due storie:
+  - **US1 (P1):** l'utente sceglie la data dell'uscita (oggi o domani), disegna il percorso sulla mappa e vede ogni tratto classificato come "critico", "da valutare", "nessuna corrispondenza" o "dati non disponibili". La classificazione confronta quota, esposizione e pendenza del tratto con i problemi valanghivi del bollettino della sua micro-region. Ogni segnalazione ha una spiegazione; fonte, pubblicazione e validità sono sempre visibili.
+  - **US2 (P2):** lista dell'attrezzatura con il kit obbligatorio (ARTVA, pala, sonda) e suggerimenti motivati dai problemi valanghivi incrociati.
+- **Decisioni dell'utente prese prima della spec:**
+  - una sola fonte pilota EAWS (Euregio Tirolo–Alto Adige–Trentino);
+  - percorso solo disegnato sulla mappa;
+  - rischio valutato con quota + esposizione + pendenza;
+  - kit obbligatorio + suggerimenti.
+- **Default documentati nelle Assumptions:**
+  - soglia di pendenza a 30°;
+  - mattina/pomeriggio: si usa la situazione più severa;
+  - tratti di massimo 50 m e percorsi di massimo 30 km.
+  - Limite dichiarato: non si valutano i pendii sovrastanti il percorso.
+- **Perché:** dà vita all'app, trasformando il bollettino del giorno in indicazioni concrete sul percorso che l'utente intende fare.
+- **File principali:** `specs/002-route-avalanche-risk/spec.md`, `specs/002-route-avalanche-risk/checklists/requirements.md`, `.specify/feature.json`, `PROJECT_DOCUMENTATION.md`
 
 ### 2026-12-21 — Istruzioni aggiuntive per il validatore TDD di Probity
 - **Tipo:** Fix puntuale (configurazione, autorizzata dall'utente)
