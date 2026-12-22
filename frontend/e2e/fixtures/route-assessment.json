@@ -1,0 +1,72 @@
+{
+  "outingDate": "2026-12-22",
+  "bulletin": {
+    "sourceName": "Euregio Tirolo – Alto Adige – Trentino",
+    "sourceUrl": "https://avalanche.report/bulletin/2026-12-22",
+    "license": "CC BY 4.0",
+    "publishedAt": "2026-12-21T16:00:00+00:00",
+    "validFrom": "2026-12-21T16:00:00+00:00",
+    "validUntil": "2026-12-22T16:00:00+00:00",
+    "isExpired": false
+  },
+  "segments": [
+    {
+      "index": 0,
+      "start": { "latitude": 46.5, "longitude": 11.35 },
+      "end": { "latitude": 46.5004, "longitude": 11.35 },
+      "distanceFromStartMeters": 0,
+      "lengthMeters": 45,
+      "level": "critical",
+      "regionId": "IT-32-BZ-08",
+      "regionName": "Val Sarentino",
+      "terrain": { "elevationMeters": 2450, "slopeDegrees": 36, "aspect": "NE" },
+      "dangerLevel": { "value": 3, "label": "marcato" },
+      "dangerLevelPeriod": "allDay",
+      "matchedProblems": [
+        {
+          "type": "windSlab",
+          "aspects": ["N", "NE", "E"],
+          "elevation": { "lower": 2200, "upper": null },
+          "period": "allDay"
+        }
+      ],
+      "dangerVariesDuringDay": false,
+      "usesTreelineEstimate": false,
+      "isDiffuseHighDanger": false,
+      "unavailabilityReason": null
+    },
+    {
+      "index": 1,
+      "start": { "latitude": 46.5004, "longitude": 11.35 },
+      "end": { "latitude": 46.5008, "longitude": 11.35 },
+      "distanceFromStartMeters": 45,
+      "lengthMeters": 45,
+      "level": "toEvaluate",
+      "regionId": "IT-32-BZ-08",
+      "regionName": "Val Sarentino",
+      "terrain": { "elevationMeters": 2480, "slopeDegrees": 24, "aspect": "NE" },
+      "dangerLevel": { "value": 3, "label": "marcato" },
+      "dangerLevelPeriod": "allDay",
+      "matchedProblems": [
+        {
+          "type": "windSlab",
+          "aspects": ["N", "NE", "E"],
+          "elevation": { "lower": 2200, "upper": null },
+          "period": "allDay"
+        }
+      ],
+      "dangerVariesDuringDay": false,
+      "usesTreelineEstimate": false,
+      "isDiffuseHighDanger": false,
+      "unavailabilityReason": null
+    }
+  ],
+  "summary": {
+    "lengthMeters": 90,
+    "ascentMeters": 30,
+    "maxElevationMeters": 2480,
+    "highestDangerLevel": { "value": 3, "label": "marcato" },
+    "countsByLevel": { "critical": 1, "toEvaluate": 1, "noMatch": 0, "dataUnavailable": 0 }
+  },
+  "attributions": ["Euregio Tirolo – Alto Adige – Trentino (CC BY 4.0)", "Dati del terreno: © Mapterhorn e fonti indicate"]
+}

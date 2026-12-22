@@ -1,0 +1,59 @@
+.route-map {
+  height: 100%;
+  position: relative;
+}
+
+.route-map__map {
+  height: 100%;
+}
+
+/* WCAG 1.4.1: Leaflet distingue i link dell'attribuzione solo col colore, con contrasto insufficiente rispetto al testo. */
+.route-map .leaflet-control-attribution a {
+  text-decoration: underline;
+}
+
+.route-map__map:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+/* Mirino al centro: indica dove "Invio", "Aggiungi punto al centro" e "Sposta al centro" mettono il punto. */
+.route-map__crosshair {
+  height: 1.5rem;
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.5rem;
+  z-index: 1000;
+}
+
+.route-map__crosshair::before,
+.route-map__crosshair::after {
+  background: #111827;
+  box-shadow: 0 0 0 1px #ffffff;
+  content: '';
+  position: absolute;
+}
+
+.route-map__crosshair::before {
+  height: 2px;
+  left: 0;
+  top: calc(50% - 1px);
+  width: 100%;
+}
+
+.route-map__crosshair::after {
+  height: 100%;
+  left: calc(50% - 1px);
+  top: 0;
+  width: 2px;
+}
+
+.route-point {
+  background: #ffffff;
+  border: 3px solid #111827;
+  border-radius: 50%;
+  box-sizing: border-box;
+}

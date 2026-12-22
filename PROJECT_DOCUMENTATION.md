@@ -8,10 +8,10 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–2 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application) |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–3 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale). Restano US2 (attrezzatura) e la fase di rifinitura |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
-| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
+| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/features/route-planner/`, `src/shared/ui/`, `e2e/` (con `fixtures/`) |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
@@ -42,6 +42,37 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-22 — Feature 002, fase 3 (US1), parte frontend: pianificatore del percorso
+- **Tipo:** Feature (implementazione, fase 3 di 5, parte frontend)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T087–T123 e checkpoint) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Pagina principale:** è il pianificatore (`features/route-planner/RoutePlanner.tsx`). Restano intestazione, stato del servizio e disclaimer della feature 001.
+  - **Componenti:**
+    - scelta della data dell'uscita e informazioni sul bollettino (fonte, licenza, validità, "scaduto");
+    - mappa Leaflet/OpenTopoMap caricata in modo pigro. Si aggiunge un punto con un clic o con `Invio` al centro, indicato dal mirino; i marcatori si trascinano; i tratti hanno colore, spessore e tratteggio diversi per livello; il gruppo selezionato ha un alone ed è centrato;
+    - elenco dei punti con comandi da tastiera: aggiungi al centro, sposta al centro, rimuovi, annulla, cancella;
+    - valutazione: stato annunciato (`aria-live`), riepilogo, conteggi per livello, legenda, tratti segnalati con spiegazione completa e "Mostra sulla mappa", limite sui pendii sovrastanti, attribuzioni.
+  - **Logica:**
+    - `routeDraftReducer` per i punti e la data;
+    - `useRouteAssessment` rivaluta dopo 500 ms e annulla la richiesta precedente;
+    - client `fetchOutingDates` e `assessRoute`;
+    - formattatori in italiano.
+  - **Layout:** da 768 px in su la mappa sta a sinistra e i pannelli a destra; sotto i 768 px, colonna unica. Lo spazio della mappa è riservato (CLS).
+  - **End-to-end:**
+    - `layout.spec.ts` e `route-planner.spec.ts`: mouse, trascinamento, solo tastiera, percorso troppo lungo, axe WCAG 2.1 A/AA;
+    - `home.spec.ts` aggiornato;
+    - API e tile intercettate (`e2e/fixtures/`).
+- **Perché:** US1 (MVP). L'utente disegna un percorso e vede dove il bollettino del giorno rende rilevante il rischio, e perché.
+- **Scostamenti e difetti corretti** (dettagli nelle note "Esito" di tasks.md):
+  - i link dell'attribuzione di Leaflet sono ora sottolineati: axe li segnalava con le tile vere (WCAG 1.4.1);
+  - le prove con lo stack reale hanno mostrato quote, dislivello e pendenze con i decimali: ora si mostrano interi;
+  - le stesse prove hanno mostrato l'alone di "Mostra sulla mappa" sopra i tratti: ora va sotto;
+  - il trascinamento non si simula in jsdom: si verifica con l'end-to-end.
+- **Verifica:**
+  - Vitest 133/133, Playwright 13/13, backend 233/233; lint, tsc e build puliti;
+  - scenari 2, 3, 5 e 6 del quickstart provati con lo stack reale.
+- **File principali:** `frontend/src/features/route-planner/`, `frontend/src/app/App.tsx`, `frontend/src/main.tsx`, `frontend/e2e/`.
 
 ### 2026-12-22 — Feature 002, fase 3 (US1), parte backend: valutazione del percorso ed endpoint
 - **Tipo:** Feature (implementazione, fase 3 di 5, parte backend)

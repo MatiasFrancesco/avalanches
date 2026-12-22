@@ -362,11 +362,19 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 ### Frontend: client API e testi ([contracts/ui-route-planner.md](./contracts/ui-route-planner.md))
 
-- [ ] T087 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/fetchOutingDates.test.ts`: `returns dates and proposed date on 200`, poi `throws a typed error on network failure or invalid body`. Un test alla volta.
-- [ ] T088 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/types.ts` (tipi del contratto OpenAPI) e `fetchOutingDates.ts`. Suite verde.
-- [ ] T089 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/assessRoute.test.ts`, un test alla volta: `posts date and points and returns the assessment`, `returns the errorCode of a 400 problem`, `returns a generic failure on network error or 5xx`, `forwards an AbortSignal`.
-- [ ] T090 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/assessRoute.ts` (risultato tipizzato, senza eccezioni verso i componenti). Suite verde.
-- [ ] T091 [P] [US1] [Red] Creare `frontend/src/features/route-planner/formatting/formatting.test.ts`, un test alla volta (testi del contratto UI):
+- [X] T087 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/fetchOutingDates.test.ts`: `returns dates and proposed date on 200`, poi `throws a typed error on network failure or invalid body`. Un test alla volta.
+- [X] T088 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/types.ts` (tipi del contratto OpenAPI) e `fetchOutingDates.ts`. Suite verde.
+  - Esito:
+    - L'errore di rete e il corpo non valido sono due test separati (Probity ammette un test per scrittura).
+    - Entrambi lanciano `OutingDatesUnavailableError`.
+    - `types.ts` cresce con i test: contiene solo i tipi che i test usano già. Segmenti e riepilogo arrivano con i formattatori e i componenti.
+- [X] T089 [P] [US1] [Red] Creare `frontend/src/features/route-planner/api/assessRoute.test.ts`, un test alla volta: `posts date and points and returns the assessment`, `returns the errorCode of a 400 problem`, `returns a generic failure on network error or 5xx`, `forwards an AbortSignal`.
+- [X] T090 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/api/assessRoute.ts` (risultato tipizzato, senza eccezioni verso i componenti). Suite verde.
+  - Esito:
+    - Il risultato è `assessed`, `rejected` (con `errorCode`) oppure `failed`.
+    - L'errore di rete e il 5xx sono due test separati.
+    - Senza segnale `fetch` riceve `null`, perché `exactOptionalPropertyTypes` non accetta `undefined`.
+- [X] T091 [P] [US1] [Red] Creare `frontend/src/features/route-planner/formatting/formatting.test.ts`, un test alla volta (testi del contratto UI):
   - `formatDangerLevel` → "3 – marcato";
   - `formatAspects` → etichette italiane ("N, NE, SO");
   - `formatElevationBand` → "sopra i 2200 m", "sotto i 1800 m", "tra 1800 e 2400 m", "sopra il limite del bosco", "a tutte le quote";
@@ -374,36 +382,65 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `formatDistanceKm` → "km 1,2";
   - `formatUnavailability` → i testi della tabella "Dati non disponibili";
   - `formatLevel` → "Critico", "Da valutare", "Nessuna corrispondenza", "Dati non disponibili".
-- [ ] T092 [US1] [Green + Refactor] Implementare i moduli in `frontend/src/features/route-planner/formatting/` (un file per concetto). Suite verde.
-- [ ] T093 [P] [US1] [Red] Creare `frontend/src/features/route-planner/flaggedSegments.test.ts`, un test alla volta: `keeps only critical and toEvaluate segments in order`, `merges adjacent segments with same level and explanation`, `reports start and end distance of merged groups`.
-- [ ] T094 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/flaggedSegments.ts`. Suite verde.
+- [X] T092 [US1] [Green + Refactor] Implementare i moduli in `frontend/src/features/route-planner/formatting/` (un file per concetto). Suite verde.
+  - Esito:
+    - I moduli sono `dangerLevel`, `aspects` (con `formatAspect`), `elevationBand`, `problemType`, `distance`, `unavailability` e `level`.
+    - Ogni valore delle enumerazioni ha il suo test (Probity ammette un test per scrittura).
+    - Test aggiunto: una fascia tra il limite del bosco e una quota diventa "tra il limite del bosco e i 2600 m". Il formato CAAML la ammette e altrimenti uscirebbe "tra treeline e 2600 m".
+- [X] T093 [P] [US1] [Red] Creare `frontend/src/features/route-planner/flaggedSegments.test.ts`, un test alla volta: `keeps only critical and toEvaluate segments in order`, `merges adjacent segments with same level and explanation`, `reports start and end distance of merged groups`.
+- [X] T094 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/flaggedSegments.ts`. Suite verde.
+  - Esito:
+    - Due tratti hanno "la stessa spiegazione" se coincidono livello, micro-regione, grado e parte della giornata del grado, problemi e i tre indicatori (`dangerVariesDuringDay`, `usesTreelineEstimate`, `isDiffuseHighDanger`).
+    - Il terreno non conta, perché cambia a ogni tratto di 50 m.
+    - Si uniscono solo tratti consecutivi. Lo fissa un test di caratterizzazione aggiunto, passato subito.
 
 ### Frontend: stato del disegno e valutazione
 
-- [ ] T095 [P] [US1] [Red] Creare `frontend/src/features/route-planner/routeDraftReducer.test.ts`, un test alla volta: `addPoint appends`, `undoLastPoint removes the last`, `movePoint replaces a point`, `removePoint removes by index`, `clear empties the route`, `setDate changes the outing date`.
-- [ ] T096 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/routeDraftReducer.ts`. Suite verde.
-- [ ] T097 [US1] [Red] Creare `frontend/src/features/route-planner/useRouteAssessment.test.tsx` con timer simulati, un test alla volta:
+- [X] T095 [P] [US1] [Red] Creare `frontend/src/features/route-planner/routeDraftReducer.test.ts`, un test alla volta: `addPoint appends`, `undoLastPoint removes the last`, `movePoint replaces a point`, `removePoint removes by index`, `clear empties the route`, `setDate changes the outing date`.
+- [X] T096 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/routeDraftReducer.ts`. Suite verde.
+- [X] T097 [US1] [Red] Creare `frontend/src/features/route-planner/useRouteAssessment.test.tsx` con timer simulati, un test alla volta:
   - `does not request with fewer than two points`;
   - `requests 500 ms after the last change` (FR-015);
   - `aborts the previous request when the route changes`;
   - `exposes the 400 errorCode and the generic failure`.
-- [ ] T098 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/useRouteAssessment.ts` (costante con nome per i 500 ms). Suite verde.
+- [X] T098 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/useRouteAssessment.ts` (costante con nome per i 500 ms). Suite verde.
+  - Esito:
+    - Lo stato è `tooFewPoints`, `assessing` oppure il risultato dell'API (`assessed`, `rejected`, `failed`).
+    - Il risultato è legato al percorso da cui è nato: dopo una modifica lo stato torna `assessing`. L'esito di una richiesta annullata (che `assessRoute` riporta come `failed`) non arriva mai all'utente.
+    - Test aggiunti per lo stato `assessing` e per l'esito di una richiesta annullata.
+    - L'errore 400 e il fallimento generico sono due test, passati subito (caratterizzazioni): il hook inoltra il risultato così com'è.
+    - La costante dei 500 ms si chiama `ASSESSMENT_DEBOUNCE_MS`.
 
 ### Frontend: componenti
 
-- [ ] T099 [P] [US1] [Red] Creare `frontend/src/features/route-planner/components/OutingDatePicker.test.tsx`, un test alla volta: `renders a radiogroup named "Data dell'uscita" with today and tomorrow`, `selects the proposed date`, `shows "Bollettino non ancora disponibile" for a date without bulletin`, `calls onChange on selection`.
-- [ ] T100 [US1] [Green + Refactor] Implementare `OutingDatePicker.tsx`. Suite verde.
-- [ ] T101 [P] [US1] [Red] Creare `components/BulletinInfo.test.tsx`, un test alla volta: `shows source link, license, publication and validity`, `shows "Bollettino scaduto" only when expired`, `states that the assessment is not an official publication`.
-- [ ] T102 [US1] [Green + Refactor] Implementare `BulletinInfo.tsx`. Suite verde.
-- [ ] T103 [P] [US1] [Red] Creare `components/PointList.test.tsx`, un test alla volta: `lists points with coordinates`, `"Sposta al centro della mappa" calls onMoveToCenter with the index`, `"Rimuovi" calls onRemove`, `route commands call undo and clear`.
-- [ ] T104 [US1] [Green + Refactor] Implementare `PointList.tsx` (lista dei punti e comandi del percorso). Suite verde.
-- [ ] T105 [P] [US1] [Red] Creare `components/AssessmentStatus.test.tsx`: un test per ogni riga della tabella "Messaggi di stato" del contratto UI, in una regione `aria-live="polite"`. Un test alla volta.
-- [ ] T106 [US1] [Green + Refactor] Implementare `AssessmentStatus.tsx`. Suite verde.
-- [ ] T107 [P] [US1] [Red] Creare `components/Legend.test.tsx`: `shows a sample and label for each attention level` (la resa di linea del contratto si espone come attributi testabili, es. `data-line-style`). Vedere fallire.
-- [ ] T108 [US1] [Green + Refactor] Implementare `Legend.tsx` e `frontend/src/features/route-planner/levelStyles.ts` (colore, spessore e tratteggio per livello, condivisi con la mappa). Suite verde.
-- [ ] T109 [P] [US1] [Red] Creare `components/RouteSummary.test.tsx`: `shows length, ascent, max elevation and highest danger`, poi `shows counts per level`. Un test alla volta.
-- [ ] T110 [US1] [Green + Refactor] Implementare `RouteSummary.tsx`. Suite verde.
-- [ ] T111 [P] [US1] [Red] Creare `components/FlaggedSegments.test.tsx`, un test alla volta (contratto UI, "Tratti segnalati"):
+- [X] T099 [P] [US1] [Red] Creare `frontend/src/features/route-planner/components/OutingDatePicker.test.tsx`, un test alla volta: `renders a radiogroup named "Data dell'uscita" with today and tomorrow`, `selects the proposed date`, `shows "Bollettino non ancora disponibile" for a date without bulletin`, `calls onChange on selection`.
+- [X] T100 [US1] [Green + Refactor] Implementare `OutingDatePicker.tsx`. Suite verde.
+  - Esito: il gruppo è un `fieldset` con `role="radiogroup"` e la legenda come nome. Le etichette "Oggi" e "Domani" seguono l'ordine delle date, e il giorno si formatta in UTC perché la data non ha orario.
+- [X] T101 [P] [US1] [Red] Creare `components/BulletinInfo.test.tsx`, un test alla volta: `shows source link, license, publication and validity`, `shows "Bollettino scaduto" only when expired`, `states that the assessment is not an official publication`.
+- [X] T102 [US1] [Green + Refactor] Implementare `BulletinInfo.tsx`. Suite verde.
+  - Esito: date e ore sono nel fuso Europe/Rome ("21 dicembre alle ore 17:00"). La sezione è una `region` che prende il nome dal titolo "Bollettino".
+- [X] T103 [P] [US1] [Red] Creare `components/PointList.test.tsx`, un test alla volta: `lists points with coordinates`, `"Sposta al centro della mappa" calls onMoveToCenter with the index`, `"Rimuovi" calls onRemove`, `route commands call undo and clear`.
+- [X] T104 [US1] [Green + Refactor] Implementare `PointList.tsx` (lista dei punti e comandi del percorso). Suite verde.
+  - Esito:
+    - Le coordinate hanno 5 decimali con il punto ("46.50000, 11.30000"): la virgola decimale si confonderebbe con quella che separa latitudine e longitudine.
+    - Il test dei comandi copre anche "Aggiungi punto al centro", che il contratto UI mette nello stesso gruppo.
+- [X] T105 [P] [US1] [Red] Creare `components/AssessmentStatus.test.tsx`: un test per ogni riga della tabella "Messaggi di stato" del contratto UI, in una regione `aria-live="polite"`. Un test alla volta.
+- [X] T106 [US1] [Green + Refactor] Implementare `AssessmentStatus.tsx`. Suite verde.
+  - Esito:
+    - Test aggiunto: un rifiuto diverso da `route-too-long` (per esempio la data non più ammessa dopo la mezzanotte) mostra il messaggio di errore generico.
+    - Per la valutazione pronta, il riepilogo (`RouteSummary`) ora è tipizzato in `types.ts`.
+- [X] T107 [P] [US1] [Red] Creare `components/Legend.test.tsx`: `shows a sample and label for each attention level` (la resa di linea del contratto si espone come attributi testabili, es. `data-line-style`). Vedere fallire.
+- [X] T108 [US1] [Green + Refactor] Implementare `Legend.tsx` e `frontend/src/features/route-planner/levelStyles.ts` (colore, spessore e tratteggio per livello, condivisi con la mappa). Suite verde.
+  - Esito:
+    - I campioni sono linee SVG con `data-line-style` (`thick-solid`, `medium-long-dash`, `thin-solid`, `thin-dotted`).
+    - Colori: rosso scuro `#9b1c1c`, arancione `#c2410c`, blu `#1d4ed8`, grigio `#4b5563`, tutti con contrasto ≥ 3:1 su sfondo chiaro.
+    - Il contrasto sulla mappa vera si verifica con axe negli end-to-end.
+- [X] T109 [P] [US1] [Red] Creare `components/RouteSummary.test.tsx`: `shows length, ascent, max elevation and highest danger`, poi `shows counts per level`. Un test alla volta.
+- [X] T110 [US1] [Green + Refactor] Implementare `RouteSummary.tsx`. Suite verde.
+  - Esito:
+    - Con quota massima e grado sconosciuti (tutti i tratti senza dati) quelle parti del riepilogo non compaiono. Lo fissa un test di caratterizzazione.
+    - `formatKilometers` è estratto in `formatting/distance.ts` e riusato da `formatDistanceKm`.
+- [X] T111 [P] [US1] [Red] Creare `components/FlaggedSegments.test.tsx`, un test alla volta (contratto UI, "Tratti segnalati"):
   - `lists flagged groups with level, distance and region`;
   - `shows terrain, danger at elevation and each matched problem`;
   - `shows the day period of the danger level when it is not all day` ("3 – marcato (nel pomeriggio)");
@@ -411,13 +448,21 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `"Mostra sulla mappa" calls onShowOnMap with the group`;
   - `shows the no-flagged-segments message`;
   - `shows the out-of-coverage message when every segment is regionNotCovered`.
-- [ ] T112 [US1] [Green + Refactor] Implementare `FlaggedSegments.tsx` (usa `flaggedSegments.ts` e i formattatori). Suite verde.
-- [ ] T113 [P] [US1] [Red] Creare `components/AssessmentNotes.test.tsx`: `shows the limit about slopes above the route` e `shows attributions of regions, terrain and map`. Un test alla volta.
-- [ ] T114 [US1] [Green + Refactor] Implementare `AssessmentNotes.tsx`. Suite verde.
+- [X] T112 [US1] [Green + Refactor] Implementare `FlaggedSegments.tsx` (usa `flaggedSegments.ts` e i formattatori). Suite verde.
+  - Esito:
+    - Il test delle note è diviso in quattro, uno per nota: limite del bosco, pericolo diffuso, terreno poco ripido, parte della giornata di ogni problema.
+    - Nuovo formattatore `formatting/dayPeriod.ts`: "in mattinata" / "nel pomeriggio".
+    - Un gruppo mostra la spiegazione del suo primo tratto: i tratti uniti hanno la stessa spiegazione per costruzione.
+    - Il terreno mostrato è quello del primo tratto. Quota e pendenza possono variare dentro il gruppo, perché il terreno non entra nella chiave di unione.
+- [X] T113 [P] [US1] [Red] Creare `components/AssessmentNotes.test.tsx`: `shows the limit about slopes above the route` e `shows attributions of regions, terrain and map`. Un test alla volta.
+- [X] T114 [US1] [Green + Refactor] Implementare `AssessmentNotes.tsx`. Suite verde.
+  - Esito:
+    - Le attribuzioni della risposta (servizi valanghe, terreno) sono seguite da quella della mappa.
+    - L'attribuzione della mappa compare anche qui, non solo nel controllo di Leaflet: resta visibile mentre la mappa si sta ancora caricando.
 
 ### Frontend: mappa e composizione (research R13)
 
-- [ ] T115 [US1] [Red] Scrivere i test della mappa, uno alla volta. Clic e trascinamento sono difficili da simulare in jsdom con Leaflet: la loro logica sta in moduli puri, e la mappa li collega soltanto.
+- [X] T115 [US1] [Red] Scrivere i test della mappa, uno alla volta. Clic e trascinamento sono difficili da simulare in jsdom con Leaflet: la loro logica sta in moduli puri, e la mappa li collega soltanto.
   - `frontend/src/features/route-planner/map/mapEventHandlers.test.ts`:
     - `map click calls onAddPoint with the clicked coordinates`;
     - `marker dragend calls onMovePoint with index and new coordinates`.
@@ -428,35 +473,93 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
     - `renders one polyline per segment with the style of its level`;
     - `shows the OpenTopoMap attribution` (FR-008, FR-020);
     - `highlights the segments of the focused group` ("Mostra sulla mappa", FR-018).
-- [ ] T116 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/map/mapEventHandlers.ts`, `map/groupBounds.ts` e `map/RouteMap.tsx`: sfondo OpenTopoMap con attribuzione, gestori di clic e di trascinamento da `mapEventHandlers`, `Invio` → punto al centro, tratti con `levelStyles`, gruppo in evidenza centrato con `groupBounds`. Import CSS di Leaflet. Un ciclo per test di T115. Il clic e il trascinamento con un mouse vero si verificano in T121–T122. Suite verde.
-- [ ] T117 [US1] [Red] Creare `frontend/src/features/route-planner/RoutePlanner.test.tsx` con API iniettate finte, un test alla volta:
+- [X] T116 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/map/mapEventHandlers.ts`, `map/groupBounds.ts` e `map/RouteMap.tsx`: sfondo OpenTopoMap con attribuzione, gestori di clic e di trascinamento da `mapEventHandlers`, `Invio` → punto al centro, tratti con `levelStyles`, gruppo in evidenza centrato con `groupBounds`. Import CSS di Leaflet. Un ciclo per test di T115. Il clic e il trascinamento con un mouse vero si verificano in T121–T122. Suite verde.
+  - Esito:
+    - Test aggiunti:
+      - `clicking the map adds a point` (collega `mapClickHandler`);
+      - `renders a draggable marker for each point`;
+      - `centers the map on the focused group`, verificato tramite il centro su cui `Invio` aggiunge il punto.
+    - Il test del trascinamento in jsdom è stato tentato e tolto: Leaflet non emette `dragend` con eventi del mouse simulati, e la chiusura del test fallisce. Il collegamento a `markerDragEndHandler` è nel codice e si verifica con il mouse vero in T122.
+    - Il renderer SVG si crea in modo esplicito (`new SVG()`): jsdom non supera il rilevamento SVG di Leaflet, e la factory `svg()` restituirebbe `null`.
+    - `className` e `interactive` dei tratti vanno passati come prop di `Polyline`: react-leaflet usa `pathOptions` solo per lo stile.
+    - Il gruppo in evidenza ha un alone giallo sotto i tratti, che non cambia colore e tratteggio del livello.
+    - I marcatori stanno fuori dall'ordine di tabulazione (`keyboard: false`): da tastiera i punti si gestiscono nell'elenco dei punti.
+    - URL delle tile e attribuzione della mappa sono in `map/mapTiles.ts`, condiviso con `AssessmentNotes`.
+- [X] T117 [US1] [Red] Creare `frontend/src/features/route-planner/RoutePlanner.test.tsx` con API iniettate finte, un test alla volta:
   - `selects the proposed date and shows bulletin info`;
   - `assesses the route after two points and shows status, summary and flagged segments`;
   - `re-assesses when the date changes`;
   - `shows the route-too-long message`;
   - `"Mostra sulla mappa" focuses the group on the map`.
-- [ ] T118 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/RoutePlanner.tsx`: compone i componenti e carica `RouteMap` con `React.lazy` in uno spazio di dimensione fissa (CLS). Suite verde.
-- [ ] T119 [US1] [Red] Scrivere, uno alla volta:
+- [X] T118 [US1] [Green + Refactor] Implementare `frontend/src/features/route-planner/RoutePlanner.tsx`: compone i componenti e carica `RouteMap` con `React.lazy` in uno spazio di dimensione fissa (CLS). Suite verde.
+  - Esito:
+    - `re-assesses when the date changes` e `shows the route-too-long message` sono passati subito: sono caratterizzazioni, perché il cambio di data e il rifiuto passano già dall'hook `useRouteAssessment` e da `AssessmentStatus`.
+    - Test aggiunti per collegare i comandi dei punti, uno per ciclo:
+      - `Enter on the map adds a point to the route`;
+      - `"Annulla ultimo punto"`, `"Cancella percorso"`, `"Rimuovi"`;
+      - `adds the point at the current map center after the map moves`;
+      - `"Sposta al centro della mappa" moves the point under the crosshair`;
+      - `draws the route points and the assessed segments on the map`;
+      - `shows legend, slopes-above limit and attributions in the evaluation`.
+    - `RouteMap` riceve `onCenterChange` e comunica il centro a ogni `moveend`. "Aggiungi punto al centro" e "Sposta al centro" usano quel centro, cioè il mirino.
+    - Nei test la mappa si sposta con `fireEvent.keyDown` e `keyCode`: Leaflet legge solo `keyCode`, che user-event lascia a 0.
+    - Il trascinamento di un marcatore (`onMovePoint`) non è ancora collegato nel pianificatore: in jsdom non si può simulare, e il suo Red è l'end-to-end `dragging a marker moves the point and re-assesses the route` di T122.
+    - Refactor: sezione "Valutazione del percorso" estratta in `RouteEvaluation`; centro iniziale condiviso in `map/initialMapView.ts`, fuori dal modulo caricato in modo pigro; helper di test `renderPlanner`, `addPointsAtCenter`, `panMapNorth`.
+- [X] T119 [US1] [Red] Scrivere, uno alla volta:
   - in `frontend/src/app/App.test.tsx`: `renders the route planner with service status and disclaimer`. Vedere fallire;
   - le fixture `frontend/e2e/fixtures/`: risposte JSON di `outing-dates` e `route-assessments` scritte a mano, e tile della mappa sostituite da un'immagine vuota. Sono dati di test;
   - `frontend/e2e/layout.spec.ts` (API e tile intercettate con `page.route`):
     - `at 1024 px the panels are beside the map`: senza CSS fallisce, ed è il Red che giustifica il layout;
     - `at 375 px the panels are below the map` e `has no horizontal scroll at 360 px`: se passano subito, si registrano come caratterizzazioni.
-- [ ] T120 [US1] [Green + Refactor] Aggiornare `frontend/src/app/App.tsx` e `frontend/src/main.tsx` (passano `fetchOutingDates` e `assessRoute`), e scrivere il CSS minimo che mette i pannelli accanto alla mappa da 768 px in su (contratto UI, "Requisiti trasversali"). Suite verde, compresi gli end-to-end di T119.
+- [X] T120 [US1] [Green + Refactor] Aggiornare `frontend/src/app/App.tsx` e `frontend/src/main.tsx` (passano `fetchOutingDates` e `assessRoute`), e scrivere il CSS minimo che mette i pannelli accanto alla mappa da 768 px in su (contratto UI, "Requisiti trasversali"). Suite verde, compresi gli end-to-end di T119.
+  - Esito:
+    - `at 1024 px the panels are beside the map` è fallito senza CSS (mappa alta zero, quindi non visibile), ed è passato con la griglia di `RoutePlanner.css`.
+    - `at 375 px the panels are below the map` e `has no horizontal scroll at 360 px` sono passati subito: sono caratterizzazioni.
+    - Layout:
+      - da 768 px in su, mappa a sinistra e, a destra, data e bollettino sopra i pannelli (punti, valutazione);
+      - sotto i 768 px, una colonna nell'ordine del DOM: data e bollettino, mappa, pannelli. L'ordine di tabulazione resta data → mappa → punti → valutazione.
+    - La mappa ha un'altezza riservata prima del caricamento di Leaflet (CLS). `RouteMap.css` ha il mirino al centro, il focus visibile e lo stile dei punti.
+    - I tre test di `App.test.tsx` della feature 001 ricevono ora anche le API del pianificatore.
+    - L'intercettazione delle API e delle tile per gli end-to-end è in `e2e/fixtures/plannerApis.ts`, condivisa con T121–T123.
+    - Il test `draws the route points and the assessed segments on the map` è fallito una volta su più esecuzioni, per il debounce e il caricamento pigro sotto carico: ora attende i tratti con `waitFor`.
 
 ### End-to-end (Playwright, API e tile intercettate con `page.route`)
 
-- [ ] T121 [US1] [Red] Creare `frontend/e2e/route-planner.spec.ts`, con le fixture di T119, e `draws a route with the mouse and sees flagged segments, summary and bulletin info`. Vedere fallire, o registrarlo come caratterizzazione se passa subito.
-- [ ] T122 [US1] [Red/caratterizzazione] Aggiungere, uno alla volta:
+- [X] T121 [US1] [Red] Creare `frontend/e2e/route-planner.spec.ts`, con le fixture di T119, e `draws a route with the mouse and sees flagged segments, summary and bulletin info`. Vedere fallire, o registrarlo come caratterizzazione se passa subito.
+  - Esito: caratterizzazione. Il primo tentativo è fallito per un errore del test (contava anche le voci annidate dei problemi), corretto contando solo le voci dirette di "Tratti segnalati".
+- [X] T122 [US1] [Red/caratterizzazione] Aggiungere, uno alla volta:
   - `dragging a marker moves the point and re-assesses the route`;
   - `completes the flow with the keyboard only`;
   - `shows the route-too-long message`;
   - `has no WCAG 2.1 A or AA axe violations on the planner` (tag `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, qualunque gravità; SC-008).
   
   Correggere il codice di produzione se uno fallisce.
-- [ ] T123 [US1] Aggiornare `frontend/e2e/home.spec.ts` alla nuova pagina principale: i test della feature 001 (stato del servizio, disclaimer) restano verdi intercettando anche le API del pianificatore. Anche qui il controllo axe passa al criterio di T122 (tutte le violazioni WCAG 2.1 A e AA); se emergono violazioni nuove, si correggono.
+  - Esito:
+    - `dragging a marker moves the point and re-assesses the route` è fallito, perché il pianificatore non collegava ancora `onMovePoint`. Collegato a `movePoint`, passa: il trascinamento è verificato con un mouse vero.
+    - Gli altri tre sono caratterizzazioni. Il codice di errore `route-too-long` della fixture è quello del dominio (`PlannedRoute`).
+    - Refactor: helper `openPlanner`, `drawRoute`, `routePoints`, `dragBy`, `tabTo`.
+- [X] T123 [US1] Aggiornare `frontend/e2e/home.spec.ts` alla nuova pagina principale: i test della feature 001 (stato del servizio, disclaimer) restano verdi intercettando anche le API del pianificatore. Anche qui il controllo axe passa al criterio di T122 (tutte le violazioni WCAG 2.1 A e AA); se emergono violazioni nuove, si correggono.
+  - Esito:
+    - Tutti i test della home intercettano le API del pianificatore con `interceptPlannerApis`; quello del servizio non disponibile sovrascrive solo `/api/health`.
+    - Con le tile vere di OpenTopoMap, axe ha segnalato a intermittenza `link-in-text-block` (serious): Leaflet mostra i link dell'attribuzione senza sottolineatura e con contrasto 2,5:1 rispetto al testo (WCAG 1.4.1).
+    - Il test deterministico `underlines the links in the map attribution` è fallito. Con la sottolineatura in `RouteMap.css` passa.
 
 **Checkpoint**: `npm test` verde; quickstart, scenari 3–7, superati con lo stack reale. US1 è utilizzabile da sola (MVP). Voce della fase in `PROJECT_DOCUMENTATION.md`.
+
+- Esito del checkpoint (22 dicembre 2026, dopo le 17:00):
+  - Suite verdi: backend 233, Vitest 133, Playwright 13; lint, tsc e build puliti. La build mette la mappa in un chunk separato (caricamento pigro).
+  - Con lo stack reale:
+    - scenario 2: la data proposta è domani, con il bollettino appena acquisito;
+    - scenario 3: l'API restituisce tratti di al massimo 50 m, in ordine, con micro-regione, terreno e grado;
+    - scenari 5 e 6: percorso disegnato con mouse e tastiera vicino al Passo Fedaia, con 33 tratti critici e 12 da valutare, spiegazioni complete e linee colorate per livello;
+    - un percorso in Slovenia mostra il messaggio "fuori dalla zona coperta".
+  - Difetti trovati con i dati reali e corretti con un test di regressione:
+    - dislivello, quota massima, quota e pendenza arrivano con i decimali: ora si mostrano interi (`formatting/wholeNumber.ts`; test `rounds ascent and max elevation to whole meters` e `rounds elevation and slope of the terrain`);
+    - l'alone di "Mostra sulla mappa", aggiunto dopo i tratti, li copriva: ora va sotto con `bringToBack` (test `draws the highlight below the segments when the group is focused later`).
+  - Non verificati a mano:
+    - scenario 4, coperto dai test dell'API;
+    - scenario 7, che richiede di riavviare l'API con la fonte irraggiungibile ed è coperto dai test di Infrastructure;
+    - le parti di attrezzatura degli scenari 3 e 5, che appartengono a US2.
 
 ---
 
