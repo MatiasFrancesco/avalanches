@@ -1,0 +1,12 @@
+{
+  "bulletins": [
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Gruppo di Tessa", "regionID": "IT-32-BZ-01" } ],
+      "dangerRatings": [ { "mainValue": "extreme", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    }
+  ]
+}

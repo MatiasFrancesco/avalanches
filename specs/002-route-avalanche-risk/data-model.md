@@ -36,11 +36,9 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 
 - Confrontabile (`>`, `Max`). `IsHigh` vale per 4 e 5 (FR-012).
 
-### Aspect (enum)
-
-`N, NE, E, SE, S, SW, W, NW`. Etichette italiane: N, NE, E, SE, S, SO, O, NO.
-
 ### AspectSet (value object)
+
+Usa `Aspect` del nucleo Geography.
 
 | Campo | Tipo | Vincoli |
 |---|---|---|
@@ -154,6 +152,10 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 
 ## Geography (nucleo condiviso)
 
+### Aspect (enum)
+
+`N, NE, E, SE, S, SW, W, NW`. Etichette italiane: N, NE, E, SE, S, SO, O, NO. Sta in Geography perché è una proprietà del terreno (`TerrainSample.Aspect`) e il nucleo non può dipendere da Bulletins; Bulletins la usa per `AspectSet`.
+
 ### GeoPoint (value object)
 
 | Campo | Tipo | Vincoli |
@@ -161,7 +163,7 @@ Una regola sta nel tipo a cui appartiene (Principio VII). Un valore non valido n
 | `Latitude` | double | −90…90 |
 | `Longitude` | double | −180…180 |
 
-- `DistanceTo(GeoPoint)` in metri (emisenoverso, raggio medio 6 371 008,8 m).
+- `DistanceTo(GeoPoint)` in metri (emisenoverso, raggio medio 6 371 000 m, coerente con il valore atteso del test T011).
 - `Offset(northMeters, eastMeters)` → `GeoPoint` (approssimazione locale, per la griglia di R7).
 
 ### ElevationGrid (value object)

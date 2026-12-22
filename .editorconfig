@@ -26,6 +26,10 @@ dotnet_style_qualification_for_field = false:warning
 dotnet_style_qualification_for_property = false:warning
 dotnet_style_qualification_for_method = false:warning
 
+# CA1822 ("rendi static un membro che non usa l'istanza") resta un suggerimento:
+# come errore impedisce gli stub costanti del passo Green richiesti dal TDD (Probity).
+dotnet_diagnostic.CA1822.severity = suggestion
+
 # Campi privati: _camelCase
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_underscore.style = underscore_camel_case
@@ -46,3 +50,7 @@ dotnet_naming_style.pascal_case.capitalization = pascal_case
 # Nei test i nomi descrivono il comportamento (Metodo_Risultato_Condizione)
 [backend/tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# Le migrazioni EF Core sono generate da `dotnet ef` e non si modificano a mano (Principio IV)
+[backend/src/Valanghe.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true

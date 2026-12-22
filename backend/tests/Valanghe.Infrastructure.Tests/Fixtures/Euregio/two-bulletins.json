@@ -1,0 +1,39 @@
+{
+  "bulletins": [
+    {
+      "bulletinID": "f1b2c3d4-0010",
+      "lang": "it",
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": {
+        "startTime": "2026-12-22T16:00:00Z",
+        "endTime": "2026-12-23T16:00:00Z"
+      },
+      "unscheduled": false,
+      "regions": [
+        { "name": "Gruppo di Tessa", "regionID": "IT-32-BZ-01" },
+        { "name": "Venoste occidentali", "regionID": "IT-32-BZ-02" }
+      ],
+      "dangerRatings": [
+        { "mainValue": "moderate", "validTimePeriod": "all_day" }
+      ],
+      "avalancheProblems": []
+    },
+    {
+      "bulletinID": "f1b2c3d4-0011",
+      "lang": "it",
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": {
+        "startTime": "2026-12-22T16:00:00Z",
+        "endTime": "2026-12-23T16:00:00Z"
+      },
+      "unscheduled": false,
+      "regions": [
+        { "name": "Alpi della Lechtal occidentali", "regionID": "AT-07-01" }
+      ],
+      "dangerRatings": [
+        { "mainValue": "low", "validTimePeriod": "all_day" }
+      ],
+      "avalancheProblems": []
+    }
+  ]
+}

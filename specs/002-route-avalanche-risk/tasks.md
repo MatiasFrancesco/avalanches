@@ -46,19 +46,19 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 **Purpose**: dipendenze, progetti di test nuovi e impostazioni secondo [plan.md](./plan.md) e [research.md](./research.md). Nessun file di codice.
 
-- [ ] T001 Aggiornare `backend/Directory.Packages.props` con le versioni (research R5, R6, R12):
+- [X] T001 *(Esito: Npgsql EF 10.0.4, EF Design 10.0.16, NetTopologySuite 2.6.0, GeoJSON4STJ 4.0.0, SkiaSharp 3.119.4, Microsoft.Extensions.* 10.0.16. Le 11.x esistono ma sono per .NET 11.)* Aggiornare `backend/Directory.Packages.props` con le versioni (research R5, R6, R12):
   - produzione: `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.x, `Microsoft.EntityFrameworkCore.Design` 10.0.x, `NetTopologySuite` 2.6.x, `NetTopologySuite.IO.GeoJSON4STJ` 4.0.0, `SkiaSharp` 3.x, `SkiaSharp.NativeAssets.Linux.NoDependencies` 3.x, `Microsoft.Extensions.Http` 10.0.x, `Microsoft.Extensions.Caching.Memory` 10.0.x, `Microsoft.Extensions.Logging.Abstractions` 10.0.x, `Microsoft.Extensions.Hosting.Abstractions` 10.0.x;
   - le versioni esatte sono le ultime stabili compatibili con .NET 10 al momento del task, verificate con `dotnet package search` o la pagina NuGet.
-- [ ] T002 Aggiornare i progetti di produzione:
+- [X] T002 Aggiornare i progetti di produzione:
   - `backend/src/Valanghe.Application/Valanghe.Application.csproj`: `Microsoft.Extensions.Logging.Abstractions`;
   - `backend/src/Valanghe.Infrastructure/Valanghe.Infrastructure.csproj`: EF Core Npgsql, NetTopologySuite, GeoJSON4STJ, SkiaSharp (+ asset Linux), `Microsoft.Extensions.Http`, `Microsoft.Extensions.Caching.Memory`, `Microsoft.Extensions.Hosting.Abstractions`;
   - `backend/src/Valanghe.Api/Valanghe.Api.csproj`: `Microsoft.EntityFrameworkCore.Design` con `PrivateAssets=all` (progetto di avvio per `dotnet ef`).
-- [ ] T003 Creare i progetti di test nuovi (research R14; R1 della feature 001) e aggiungerli a `backend/Valanghe.slnx` sotto `tests`:
+- [X] T003 Creare i progetti di test nuovi (research R14; R1 della feature 001) e aggiungerli a `backend/Valanghe.slnx` sotto `tests`:
   - `backend/tests/Valanghe.Domain.Tests/Valanghe.Domain.Tests.csproj`: riferisce solo Domain; pacchetti xUnit v3 come gli altri progetti di test;
   - `backend/tests/Valanghe.Application.Tests/Valanghe.Application.Tests.csproj`: riferisce Application e Domain; xUnit v3, `Microsoft.Extensions.TimeProvider.Testing`.
-- [ ] T004 [P] Aggiornare `backend/tests/Valanghe.Infrastructure.Tests/Valanghe.Infrastructure.Tests.csproj` con `Microsoft.Extensions.TimeProvider.Testing` e `SkiaSharp` (per generare le tile di prova), e con le fixture `Fixtures/**/*.json` copiate nell'output.
-- [ ] T005 [P] Creare `.config/dotnet-tools.json` con `dotnet-ef` 10.0.x (research R12).
-- [ ] T006 [P] Aggiornare `backend/src/Valanghe.Api/appsettings.json` con le sezioni (research R1, R2, R5, R6):
+- [X] T004 [P] Aggiornare `backend/tests/Valanghe.Infrastructure.Tests/Valanghe.Infrastructure.Tests.csproj` con `Microsoft.Extensions.TimeProvider.Testing` e `SkiaSharp` (per generare le tile di prova), e con le fixture `Fixtures/**/*.json` copiate nell'output.
+- [X] T005 [P] Creare `.config/dotnet-tools.json` con `dotnet-ef` 10.0.x (research R12).
+- [X] T006 [P] *(Esito: tag fissato v9.6.0 del 2026-12-21, con la chiave aggiuntiva `DataVersion`.)* Aggiornare `backend/src/Valanghe.Api/appsettings.json` con le sezioni (research R1, R2, R5, R6):
   - `Sources:Euregio`: `BaseUrl` `https://static.avalanche.report/bulletins/`, `Language` `it`, `SourceUrl` `https://avalanche.report/bulletin/`;
   - `Sources:EawsRegions`: `BaseUrl` raw del repository `eaws/eaws-regions` a un **tag fissato** (l'ultimo tag al momento del task), `RegionPrefixes` `["AT-02","AT-07","IT-32-BZ","IT-32-TN"]`;
   - `Terrain`: `TileUrlTemplate` `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp`, `Zoom` 14, `CacheSizeTiles` 64;
@@ -66,8 +66,8 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `Http`: `UserAgent` `Valanghe-demo/1.0`, `TimeoutSeconds` 10.
   
   In `appsettings.Development.json`: `Database:MigrateOnStartup` `true`.
-- [ ] T007 [P] Aggiornare `frontend/package.json`: dipendenze `leaflet` 1.9.x e `react-leaflet` 5.x, devDependency `@types/leaflet` (research R13).
-- [ ] T008 Installare dalla shell (consentito): `dotnet restore backend/Valanghe.slnx`, `dotnet tool restore`, `npm --prefix frontend install`. Verificare che `dotnet build backend/Valanghe.slnx` riesca e che i due progetti di test nuovi, ancora vuoti, chiudano con il codice "nessun test eseguito".
+- [X] T007 [P] Aggiornare `frontend/package.json`: dipendenze `leaflet` 1.9.x e `react-leaflet` 5.x, devDependency `@types/leaflet` (research R13).
+- [X] T008 *(Esito: build con 0 avvisi; Domain.Tests e Application.Tests chiudono con codice 8, "nessun test eseguito"; i 16 test esistenti restano verdi.)* Installare dalla shell (consentito): `dotnet restore backend/Valanghe.slnx`, `dotnet tool restore`, `npm --prefix frontend install`. Verificare che `dotnet build backend/Valanghe.slnx` riesca e che i due progetti di test nuovi, ancora vuoti, chiudano con il codice "nessun test eseguito".
 
 **Checkpoint**: dipendenze installate, progetti di test pronti, build verde. Voce della fase in `PROJECT_DOCUMENTATION.md`.
 
@@ -81,18 +81,18 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 ### Domain: Regions e Geography
 
-- [ ] T009 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Regions/MicroRegionIdTests.cs`: `Create_AcceptsEawsIdentifiers` (`AT-07-14-01`, `IT-32-BZ-01`, `IT-32-TN-13`) e `Create_Throws_WhenFormatIsInvalid` (`""`, `"it-32"`, `"AT07"`). Vedere fallire.
-- [ ] T010 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Regions/MicroRegionId.cs` (record con uguaglianza per valore; formato di `data-model.md` → `MicroRegionId.Value`). Suite verde.
-- [ ] T011 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/GeoPointTests.cs`: `Constructor_Throws_WhenLatitudeIsOutOfRange`, `Constructor_Throws_WhenLongitudeIsOutOfRange`, `DistanceTo_ReturnsHaversineMeters` (da (46,0; 11,0) a (47,0; 11,0): 111 194,9 m ± 0,1 m, cioè 1° di latitudine con il raggio medio), `Offset_MovesPointByMeters` (10 m a nord e a est ± 0,01 m). Un test alla volta.
-- [ ] T012 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/GeoPoint.cs` (`data-model.md` → `GeoPoint.Latitude`, `GeoPoint.Longitude`; costante con nome per il raggio terrestre medio). Suite verde.
+- [X] T009 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Regions/MicroRegionIdTests.cs`: `Create_AcceptsEawsIdentifiers` (`AT-07-14-01`, `IT-32-BZ-01`, `IT-32-TN-13`) e `Create_Throws_WhenFormatIsInvalid` (`""`, `"it-32"`, `"AT07"`). Vedere fallire.
+- [X] T010 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Regions/MicroRegionId.cs` (record con uguaglianza per valore; formato di `data-model.md` → `MicroRegionId.Value`). Suite verde.
+- [X] T011 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/GeoPointTests.cs`: `Constructor_Throws_WhenLatitudeIsOutOfRange`, `Constructor_Throws_WhenLongitudeIsOutOfRange`, `DistanceTo_ReturnsHaversineMeters` (da (46,0; 11,0) a (47,0; 11,0): 111 194,9 m ± 0,1 m, cioè 1° di latitudine con il raggio medio di 6 371 000 m), `Offset_MovesNorthByMeters` e `Offset_MovesEastByMeters` (10 m ± 0,01 m). Un test alla volta.
+- [X] T012 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/GeoPoint.cs` (`data-model.md` → `GeoPoint.Latitude`, `GeoPoint.Longitude`; costante con nome per il raggio terrestre medio). Suite verde.
 
 ### Domain: Bulletins (research R3, R4, R9)
 
-- [ ] T013 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/DangerLevelTests.cs`: `Constructor_Throws_WhenOutsideOneToFive`, `Label_ReturnsItalianEawsLabel` (1 "debole" … 5 "molto forte"), `IsHigh_IsTrueOnlyForFourAndFive`, `Max_ReturnsHigherLevel`. Un test alla volta.
-- [ ] T014 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/DangerLevel.cs` (`data-model.md` → `DangerLevel.Value`, `DangerLevel.Label`). Suite verde.
-- [ ] T015 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AspectSetTests.cs`: `Constructor_Throws_WhenEmpty`, `All_ContainsEveryAspect`, `Contains_IsTrueOnlyForIncludedAspects`. Un test alla volta.
-- [ ] T016 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/Aspect.cs` (enum) e `backend/src/Valanghe.Domain/Bulletins/AspectSet.cs` (`data-model.md` → `AspectSet.Aspects`). Suite verde.
-- [ ] T017 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/ElevationBandTests.cs`, un test alla volta:
+- [X] T013 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/DangerLevelTests.cs`: `Constructor_Throws_WhenOutsideOneToFive`, `Label_ReturnsItalianEawsLabel` (1 "debole" … 5 "molto forte"), `IsHigh_IsTrueOnlyForFourAndFive`, `Max_ReturnsHigherLevel`. Un test alla volta.
+- [X] T014 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/DangerLevel.cs` (`data-model.md` → `DangerLevel.Value`, `DangerLevel.Label`). Suite verde.
+- [X] T015 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AspectSetTests.cs`: `Constructor_Throws_WhenEmpty`, `All_ContainsEveryAspect`, `Contains_IsTrueOnlyForIncludedAspects`. Un test alla volta.
+- [X] T016 [Green + Refactor] *(Esito: `Aspect` spostato poi in `Geography/Aspect.cs` durante T019, perché `TerrainSample` lo usa e il nucleo non può dipendere da Bulletins.)* Implementare `backend/src/Valanghe.Domain/Bulletins/Aspect.cs` (enum) e `backend/src/Valanghe.Domain/Bulletins/AspectSet.cs` (`data-model.md` → `AspectSet.Aspects`). Suite verde.
+- [X] T017 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/ElevationBandTests.cs`, un test alla volta:
   - `Meters_Throws_WhenOutsideZeroToNineThousand` (`data-model.md` → `ElevationBound` variante `Meters`);
   - `Constructor_Throws_WhenLowerIsNotBelowUpper`;
   - `Contains_IncludesNumericLowerBound` (2200: 2199 no, 2200 sì; `data-model.md` → `ElevationBand.Lower`);
@@ -101,8 +101,8 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `Contains_TreatsTreelineLowerBoundAs1800` (1800 sì, 1799 no);
   - `Contains_TreatsTreelineUpperBoundAs2200` (2200 sì, 2201 no);
   - `UsesTreeline_IsTrueWhenAnyBoundIsTreeline`.
-- [ ] T018 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/ElevationBound.cs` e `backend/src/Valanghe.Domain/Bulletins/ElevationBand.cs` (`data-model.md` → `ElevationBound` variante `Meters`, `ElevationBand.Lower`, `ElevationBand.Upper`; costanti con nome 1800 e 2200 per il limite del bosco, research R4). Suite verde.
-- [ ] T019 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/TerrainSampleTests.cs`, un test alla volta (research R7):
+- [X] T018 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/ElevationBound.cs` e `backend/src/Valanghe.Domain/Bulletins/ElevationBand.cs` (`data-model.md` → `ElevationBound` variante `Meters`, `ElevationBand.Lower`, `ElevationBand.Upper`; costanti con nome 1800 e 2200 per il limite del bosco, research R4). Suite verde.
+- [X] T019 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Geography/TerrainSampleTests.cs`, un test alla volta (research R7):
   - `FromElevationGrid_ReturnsZeroSlopeAndNoAspect_ForFlatGrid`;
   - `FromElevationGrid_ReturnsSlope_ForUniformIncline` (piano inclinato di 30° ± 0,5°);
   - `FromElevationGrid_ReturnsAspectOfSteepestDescent` (un pendio che scende verso nord-est → `NE`; uno verso sud → `S`);
@@ -111,18 +111,18 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `IsSteep_IsTrueFromThirtyDegrees`;
   - `ElevationGrid_Throws_WhenNotNineFiniteValues` e `ElevationGrid_Throws_WhenSpacingIsNotPositive`;
   - `SamplePointsAround_ReturnsNinePointsInGridOrder` (nord-ovest per primo, passo in metri ± 0,01 m).
-- [ ] T020 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/ElevationGrid.cs` e `backend/src/Valanghe.Domain/Geography/TerrainSample.cs` (`data-model.md` → `ElevationGrid.Elevations`, `ElevationGrid.Spacing`, `TerrainSample.Elevation`, `TerrainSample.SlopeDegrees`, `TerrainSample.Aspect`; costanti con nome 30° e 5°; metodo di Horn). Suite verde.
-- [ ] T021 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AvalancheProblemTests.cs`: `Affects_IsTrue_WhenElevationAndAspectMatch`, `Affects_IsFalse_WhenAspectDiffers`, `Affects_IsFalse_WhenElevationOutsideBand`, `Affects_IsFalse_ForFlatTerrain`. Un test alla volta.
-- [ ] T022 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AvalancheProblemType.cs`, `DayPeriod.cs`, `DangerRating.cs` e `AvalancheProblem.cs` (`data-model.md` → `DangerRating.Level`, `DangerRating.Elevation`, `DangerRating.Period`, `AvalancheProblem.Type`, `AvalancheProblem.Aspects`, `AvalancheProblem.Elevation`, `AvalancheProblem.Period`). Suite verde.
-- [ ] T023 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/RegionForecastTests.cs` con i test di costruzione e grado, uno alla volta:
+- [X] T020 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Geography/ElevationGrid.cs` e `backend/src/Valanghe.Domain/Geography/TerrainSample.cs` (`data-model.md` → `ElevationGrid.Elevations`, `ElevationGrid.Spacing`, `TerrainSample.Elevation`, `TerrainSample.SlopeDegrees`, `TerrainSample.Aspect`; costanti con nome 30° e 5°; metodo di Horn). Suite verde.
+- [X] T021 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/AvalancheProblemTests.cs`: `Affects_IsTrue_WhenElevationAndAspectMatch`, `Affects_IsFalse_WhenAspectDiffers`, `Affects_IsFalse_WhenElevationOutsideBand`, `Affects_IsFalse_ForFlatTerrain`. Un test alla volta.
+- [X] T022 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AvalancheProblemType.cs`, `DayPeriod.cs`, `DangerRating.cs` e `AvalancheProblem.cs` (`data-model.md` → `DangerRating.Level`, `DangerRating.Elevation`, `DangerRating.Period`, `AvalancheProblem.Type`, `AvalancheProblem.Aspects`, `AvalancheProblem.Elevation`, `AvalancheProblem.Period`). Suite verde.
+- [X] T023 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/RegionForecastTests.cs` con i test di costruzione e grado, uno alla volta:
   - `Constructor_Throws_WhenRegionNameIsEmptyOrTooLong` (`data-model.md` → `RegionForecast.RegionName`);
   - `IsRatedAt_IsFalse_WithoutDangerRatings` (`data-model.md` → `RegionForecast.DangerRatings`);
   - `IsRatedAt_IsFalse_WhenNoRatingCoversElevation` (solo "sopra i 2200 m", quota 1500 m);
   - `DangerLevelAt_ReturnsRatingWhoseBandContainsElevation` (moderato sotto 1800, marcato sopra);
   - `DangerLevelAt_ReturnsHighestAcrossDayPeriods` (FR-014);
   - `DangerLevelAt_ReturnsHighest_InTreelineOverlap` (1900 m con "sotto il limite del bosco: 2" e "sopra: 3" → 3).
-- [ ] T024 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/RegionForecast.cs` con costruttore, `IsRatedAt` e `DangerLevelAt` (`data-model.md` → `RegionForecast.RegionId`, `RegionForecast.RegionName`, `RegionForecast.DangerRatings`, `RegionForecast.Problems`). Suite verde.
-- [ ] T025 [Red] Aggiungere in `RegionForecastTests.cs` i test della classificazione FR-012 (research R9), uno alla volta:
+- [X] T024 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/RegionForecast.cs` con costruttore, `IsRatedAt` e `DangerLevelAt` (`data-model.md` → `RegionForecast.RegionId`, `RegionForecast.RegionName`, `RegionForecast.DangerRatings`, `RegionForecast.Problems`). Suite verde.
+- [X] T025 [Red] Aggiungere in `RegionForecastTests.cs` i test della classificazione FR-012 (research R9), uno alla volta:
   - `Assess_IsCritical_WhenProblemMatchesAndSlopeIsAtLeastThirty`;
   - `Assess_IsToEvaluate_WhenProblemMatchesButSlopeIsBelowThirty`;
   - `Assess_IsToEvaluate_WhenSteepWithoutProblemAndDangerIsHigh` (grado 4, `IsDiffuseHighDanger` vero);
@@ -134,31 +134,38 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `Assess_ReportsDangerLevelAtElevation`;
   - `Assess_ReportsPeriodOfHighestDangerLevel` (grado 2 al mattino e 3 al pomeriggio → `Later`; uguali → `AllDay`);
   - `Assess_Throws_WhenNotRatedAtElevation`.
-- [ ] T026 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AttentionLevel.cs`, `TerrainAssessment.cs` e `RegionForecast.Assess` (`data-model.md` → `TerrainAssessment.Level`, `TerrainAssessment.DangerLevel`, `TerrainAssessment.DangerLevelPeriod`, `TerrainAssessment.MatchedProblems`, `TerrainAssessment.DangerVariesDuringDay`, `TerrainAssessment.UsesTreelineEstimate`, `TerrainAssessment.IsDiffuseHighDanger`). Un ciclo per test di T025. Suite verde.
-- [ ] T027 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinSourceTests.cs`: `AttributionFor_ReturnsAvalancheServiceOfRegionPrefix` (AT-07 → Tirolo, IT-32-BZ → Bolzano, IT-32-TN → Trento, AT-02 → Carinzia; nomi in research R1). Vedere fallire.
-- [ ] T028 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/BulletinSource.cs` (`data-model.md` → `BulletinSource.Name`, `BulletinSource.Url`, `BulletinSource.License`) con `BulletinSource.Euregio` come istanza nota. Suite verde.
-- [ ] T029 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinTests.cs`, un test alla volta:
+
+  Esito: aggiunto `Assess_ReportsPeriodOfHighestDangerLevel_ForDiffuseHighDanger`, perché FR-013/FR-014 chiedono la parte della giornata anche quando la segnalazione dipende solo dal grado 4–5.
+- [X] T026 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/AttentionLevel.cs`, `TerrainAssessment.cs` e `RegionForecast.Assess` (`data-model.md` → `TerrainAssessment.Level`, `TerrainAssessment.DangerLevel`, `TerrainAssessment.DangerLevelPeriod`, `TerrainAssessment.MatchedProblems`, `TerrainAssessment.DangerVariesDuringDay`, `TerrainAssessment.UsesTreelineEstimate`, `TerrainAssessment.IsDiffuseHighDanger`). Un ciclo per test di T025. Suite verde.
+- [X] T027 [P] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinSourceTests.cs`: `AttributionFor_ReturnsAvalancheServiceOfRegionPrefix` (AT-07 → Tirolo, IT-32-BZ → Bolzano, IT-32-TN → Trento, AT-02 → Carinzia; nomi in research R1). Vedere fallire.
+- [X] T028 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/BulletinSource.cs` (`data-model.md` → `BulletinSource.Name`, `BulletinSource.Url`, `BulletinSource.License`) con `BulletinSource.Euregio` come istanza nota. Suite verde.
+- [X] T029 [Red] Creare `backend/tests/Valanghe.Domain.Tests/Bulletins/BulletinTests.cs`, un test alla volta:
   - `Constructor_Throws_WhenValidFromIsNotBeforeValidUntil` (`data-model.md` → `Bulletin.ValidFrom`, `Bulletin.ValidUntil`);
   - `Constructor_Throws_WhenPublishedAfterValidUntil` (`data-model.md` → `Bulletin.PublishedAt`);
   - `Constructor_Throws_WhenForecastsAreEmptyOrRegionsRepeat` (`data-model.md` → `Bulletin.Forecasts`);
   - `IsExpiredAt_IsTrueFromValidUntil` (prima di `ValidFrom` non è scaduto; da `ValidUntil` sì);
   - `ForecastFor_ReturnsForecastOfRegion`, `ForecastFor_ReturnsNothing_ForUnknownRegion` (senza `null`: `TryGetForecast`);
   - `Supersedes_IsTrue_ForSameSourceAndDateWithLaterPublication`.
-- [ ] T030 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/Bulletin.cs` (aggregate root, `data-model.md` → `Bulletin.Id`, `Bulletin.Source`, `Bulletin.ValidityDate`, `Bulletin.ValidFrom`, `Bulletin.ValidUntil`, `Bulletin.PublishedAt`, `Bulletin.IsUnscheduled`, `Bulletin.Forecasts`). Suite verde.
+
+  Esito: `ForecastFor` è `TryGetForecast` (con `TryGetForecast_IsFalse_ForUnknownRegion`); aggiunto `Supersedes_IsFalse_ForAnotherValidityDate`. Il confronto della fonte non ha un test, perché esiste una sola fonte (`BulletinSource.Euregio`, costruttore privato): arriverà con la seconda fonte. `Id`, `Source`, `ValidFrom` e `IsUnscheduled` si memorizzano quando un test dell'acquisizione o della persistenza li usa.
+- [X] T030 [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Bulletins/Bulletin.cs` (aggregate root, `data-model.md` → `Bulletin.Id`, `Bulletin.Source`, `Bulletin.ValidityDate`, `Bulletin.ValidFrom`, `Bulletin.ValidUntil`, `Bulletin.PublishedAt`, `Bulletin.IsUnscheduled`, `Bulletin.Forecasts`). Suite verde.
 
 ### Application: porte e acquisizione (research R2, R5)
 
-- [ ] T031 [Red] Creare `backend/tests/Valanghe.Application.Tests/Bulletins/BulletinIngestionServiceTests.cs` con porte finte scritte nel progetto di test (`FakeBulletinSource`, `InMemoryBulletinRepository`) e `FakeTimeProvider`. Primo test: `IngestAsync_SavesNewBulletinsForTodayAndTomorrow` (date nel fuso `Europe/Rome`). Stub delle porte e del servizio dopo aver letto l'errore di compilazione. Vedere fallire.
-- [ ] T032 [Green + Refactor] Creare `backend/src/Valanghe.Application/Bulletins/IBulletinSource.cs` (`FetchAsync(DateOnly)` → `BulletinFetchResult`: pubblicato con il bollettino, oppure non pubblicato; errori come `BulletinSourceUnavailableException`), `IBulletinRepository.cs` (`FindAsync(sourceName, date)`, `SaveAsync`) e `BulletinIngestionService.cs`. Fuso orario come costante con nome. Suite verde.
-- [ ] T033 [Red] Aggiungere, uno alla volta: `IngestAsync_ReplacesBulletin_WhenNewOneSupersedesIt`, `IngestAsync_KeepsBulletin_WhenFetchedOneIsNotNewer`, `IngestAsync_KeepsExistingBulletin_WhenSourceIsUnavailable` (nessun salvataggio, errore registrato), `IngestAsync_DoesNothing_WhenBulletinIsNotPublished`.
-- [ ] T034 [Green + Refactor] Completare `BulletinIngestionService` (usa `Bulletin.Supersedes`; log con `ILogger`). Un ciclo per test. Suite verde.
-- [ ] T035 [Red] Creare `backend/tests/Valanghe.Application.Tests/Regions/MicroRegionIngestionServiceTests.cs`: `EnsureLoadedAsync_FetchesAndSavesRegions_WhenRepositoryIsEmpty`, poi `EnsureLoadedAsync_DoesNothing_WhenRegionsAreStored`. Un test alla volta.
-- [ ] T036 [Green + Refactor] Creare `backend/src/Valanghe.Application/Regions/MicroRegionGeometry.cs` (id + GeoJSON + versione dei dati), `IMicroRegionSource.cs`, `IMicroRegionRepository.cs` e `MicroRegionIngestionService.cs`. Suite verde.
+- [X] T031 [Red] Creare `backend/tests/Valanghe.Application.Tests/Bulletins/BulletinIngestionServiceTests.cs` con porte finte scritte nel progetto di test (`FakeBulletinSource`, `InMemoryBulletinRepository`) e `FakeTimeProvider`. Primo test: `IngestAsync_SavesNewBulletinsForTodayAndTomorrow` (date nel fuso `Europe/Rome`). Stub delle porte e del servizio dopo aver letto l'errore di compilazione. Vedere fallire.
+- [X] T032 [Green + Refactor] Creare `backend/src/Valanghe.Application/Bulletins/IBulletinSource.cs` (`FetchAsync(DateOnly)` → `BulletinFetchResult`: pubblicato con il bollettino, oppure non pubblicato; errori come `BulletinSourceUnavailableException`), `IBulletinRepository.cs` (`FindAsync(sourceName, date)`, `SaveAsync`) e `BulletinIngestionService.cs`. Fuso orario come costante con nome. Suite verde.
+- [X] T033 [Red] Aggiungere, uno alla volta: `IngestAsync_ReplacesBulletin_WhenNewOneSupersedesIt`, `IngestAsync_KeepsBulletin_WhenFetchedOneIsNotNewer`, `IngestAsync_KeepsExistingBulletin_WhenSourceIsUnavailable` (nessun salvataggio, errore registrato), `IngestAsync_DoesNothing_WhenBulletinIsNotPublished`.
+- [X] T034 [Green + Refactor] Completare `BulletinIngestionService` (usa `Bulletin.Supersedes`; log con `ILogger`). Un ciclo per test. Suite verde.
+
+  Esito: con una sola fonte, `IBulletinRepository.FindAsync` cerca per data di validità; la chiave (fonte, data) arriverà con la seconda fonte. `BulletinFetchResult` è un record chiuso con i casi `Published` e `NotPublished`; il log usa `[LoggerMessage]`.
+- [X] T035 [Red] Creare `backend/tests/Valanghe.Application.Tests/Regions/MicroRegionIngestionServiceTests.cs`: `EnsureLoadedAsync_FetchesAndSavesRegions_WhenRepositoryIsEmpty`, poi `EnsureLoadedAsync_DoesNothing_WhenRegionsAreStored`. Un test alla volta.
+- [X] T036 [Green + Refactor] Creare `backend/src/Valanghe.Application/Regions/MicroRegionGeometry.cs` (id + GeoJSON + versione dei dati), `IMicroRegionSource.cs`, `IMicroRegionRepository.cs` e `MicroRegionIngestionService.cs`. Suite verde.
 
 ### Infrastructure: bollettini Euregio (research R1, R3)
 
-- [ ] T037 [P] Scrivere a mano le fixture JSON CAAML v6 in `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/Euregio/` (forma verificata sui dati reali, research R1): `single-region.json` (un bollettino, una micro-region, un grado, un problema), `elevation-split.json` (gradi sopra e sotto 1800 e un problema sopra `treeline`), `day-periods.json` (`earlier`/`later`), `defaults.json` (problema senza `elevation` né `aspects`, un tipo `favourable_situation`, una regione `no_rating`), `invalid-danger.json` (`mainValue` sconosciuto). Sono dati di test, non codice.
-- [ ] T038 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlTranslatorTests.cs`, un test alla volta:
+- [X] T037 [P] Scrivere a mano le fixture JSON CAAML v6 in `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/Euregio/` (forma verificata sui dati reali, research R1): `single-region.json` (un bollettino, una micro-region, un grado, un problema), `elevation-split.json` (gradi sopra e sotto 1800 e un problema sopra `treeline`), `day-periods.json` (`earlier`/`later`), `defaults.json` (problema senza `elevation` né `aspects`, un tipo `favourable_situation`, una regione `no_rating`), `invalid-danger.json` (`mainValue` sconosciuto). Sono dati di test, non codice.
+  Esito: una fixture per comportamento invece di `defaults.json`: `missing-aspects-and-elevation.json`, `non-main-problem-types.json`, `no-rating.json`; in più `two-bulletins.json`, `danger-levels.json`, `invalid-aspect.json` e `invalid-period.json`.
+- [X] T038 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlTranslatorTests.cs`, un test alla volta:
   - `Translate_MapsValidityAndPublication`;
   - `Translate_CreatesAForecastForEachRegionOfEachBulletin`;
   - `Translate_MapsDangerValuesToEawsLevels`;
@@ -168,44 +175,66 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `Translate_IgnoresNonMainProblemTypes`;
   - `Translate_LeavesRegionUnrated_ForNoRating`;
   - `Translate_Throws_ForUnknownValues` (il bollettino è scartato per intero).
-- [ ] T039 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlDocument.cs` (DTO interni del JSON) e `CaamlTranslator.cs` (anti-corruption layer verso `Bulletin`; nessun tipo CAAML esce dalla cartella). Un ciclo per test. Suite verde.
-- [ ] T040 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlBulletinSourceTests.cs` con un `HttpMessageHandler` finto, un test alla volta:
+
+  Esito: `Translate_MapsNumericAndTreelineElevationBounds` è diviso in `Translate_MapsNumericElevationBoundsOfDangerRatings` e `Translate_MapsAvalancheProblemWithTreelineBound`. `Translate_Throws_ForUnknownValues` copre grado, esposizione e parte della giornata sconosciuti (`JsonException`).
+- [X] T039 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlDocument.cs` (DTO interni del JSON) e `CaamlTranslator.cs` (anti-corruption layer verso `Bulletin`; nessun tipo CAAML esce dalla cartella). Un ciclo per test. Suite verde.
+  Esito: per avere `ValidFrom` e `IsUnscheduled`, `Bulletin` ora conserva i due valori.
+- [X] T040 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/Euregio/CaamlBulletinSourceTests.cs` con un `HttpMessageHandler` finto, un test alla volta:
   - `FetchAsync_RequestsDateUrlInConfiguredLanguage` (`{BaseUrl}{data}/{data}_EUREGIO_it_CAAMLv6.json`);
   - `FetchAsync_SendsConfiguredUserAgent`;
   - `FetchAsync_ReturnsNotPublished_On404`;
   - `FetchAsync_Throws_OnServerErrorOrInvalidJson` (`BulletinSourceUnavailableException`).
-- [ ] T041 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlBulletinSource.cs` e `EuregioOptions.cs`. Suite verde.
+
+  Esito: lo User-Agent è configurato sui client tipizzati in `AddInfrastructure` (`Http:UserAgent`) ed è verificato da T055, non dalla sorgente. Aggiunti `FetchAsync_ReturnsTranslatedBulletin_WhenPublished`, `FetchAsync_Throws_WhenHostIsUnreachable` e `FetchAsync_Throws_WhenRequestTimesOut`: anche rete assente e timeout rendono la fonte non disponibile. Il caso errore del server o JSON non valido è diviso in due test.
+- [X] T041 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/Euregio/CaamlBulletinSource.cs` e `EuregioOptions.cs`. Suite verde.
 
 ### Infrastructure: micro-regioni EAWS (research R5)
 
-- [ ] T042 [P] Scrivere a mano `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/EawsRegions/micro-regions.geojson.json`: tre poligoni quadrati semplici, uno dei quali con `valid_until` nel passato.
-- [ ] T043 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/EawsMicroRegionSourceTests.cs`, un test alla volta: `FetchAsync_RequestsOneFilePerConfiguredPrefix`, `FetchAsync_SkipsHistoricalPolygons`, `FetchAsync_Throws_OnServerError`.
-- [ ] T044 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/EawsMicroRegionSource.cs` e `EawsRegionsOptions.cs` (GeoJSON4STJ). Suite verde.
-- [ ] T045 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/MicroRegionLocatorTests.cs`, un test alla volta: `TryLocate_ReturnsRegionContainingPoint`, `TryLocate_ReturnsFalse_OutsideAllRegions`, `TryLocate_LoadsRegionsFromRepositoryOnce`.
-- [ ] T046 [Green + Refactor] Creare la porta `backend/src/Valanghe.Application/Regions/IMicroRegionLocator.cs` (`TryLocate(GeoPoint, out MicroRegionId)`) e implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/MicroRegionLocator.cs` (`STRtree` di NetTopologySuite, caricato in modo pigro dal repository). Suite verde.
+- [X] T042 [P] Scrivere a mano `backend/tests/Valanghe.Infrastructure.Tests/Fixtures/EawsRegions/micro-regions.geojson.json`: tre poligoni quadrati semplici, uno dei quali con `end_date` nel passato (proprietà `id`, `start_date`, `end_date`, come nel tag v9.6.0 di eaws-regions).
+  Esito: quattro poligoni, perché il filtro si prova in entrambi i versi: uno scaduto (`end_date` passata) e uno non ancora in vigore (`start_date` futura).
+- [X] T043 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/EawsMicroRegionSourceTests.cs`, un test alla volta: `FetchAsync_RequestsOneFilePerConfiguredPrefix`, `FetchAsync_SkipsPolygonsNotInForce` (`end_date` passata o `start_date` futura), `FetchAsync_Throws_OnServerError`.
+  Esito: aggiunto `FetchAsync_ReturnsRegionsWithDataVersion`. L'errore del server si propaga come `HttpRequestException`; lo intercetta il worker (T053).
+- [X] T044 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/EawsMicroRegionSource.cs` e `EawsRegionsOptions.cs` (GeoJSON4STJ). Suite verde.
+  Esito: la sorgente non usa GeoJSON4STJ. Legge il file con DTO `System.Text.Json` e conserva la geometria come testo GeoJSON grezzo (`JsonElement.GetRawText()`). Le geometrie NTS servono solo al locator. La data "oggi" del filtro viene da `TimeProvider`.
+- [X] T045 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Sources/EawsRegions/MicroRegionLocatorTests.cs`, un test alla volta: `TryLocate_ReturnsRegionContainingPoint`, `TryLocate_ReturnsFalse_OutsideAllRegions`, `TryLocate_LoadsRegionsFromRepositoryOnce`.
+  Esito: i test si chiamano `LocateAsync_*` (vedi T046). Aggiunto `LocateAsync_LoadsAgain_WhenRegionsWereNotStoredYet`: un indice vuoto non resta in memoria, perché la prima richiesta può arrivare prima che le micro-regioni siano salvate.
+- [X] T046 [Green + Refactor] Creare la porta `backend/src/Valanghe.Application/Regions/IMicroRegionLocator.cs` (`TryLocate(GeoPoint, out MicroRegionId)`) e implementare `backend/src/Valanghe.Infrastructure/Sources/EawsRegions/MicroRegionLocator.cs` (`STRtree` di NetTopologySuite, caricato in modo pigro dal repository). Suite verde.
+  Esito: la porta è asincrona, `Task<MicroRegionLookup> LocateAsync(GeoPoint, CancellationToken)`, con il risultato chiuso `MicroRegionLookup.Found` / `OutsideCoverage`. Il caricamento pigro passa dal repository, che è asincrono: un `TryLocate` sincrono con `out` avrebbe obbligato a bloccare su codice async. `IMicroRegionRepository` ha ora `GetAllAsync`.
 
 ### Infrastructure: persistenza (research R12)
 
-- [ ] T047 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/BulletinRepositoryTests.cs` (PostgreSQL con Testcontainers, fixture esistente): `SaveAsync_ThenFindAsync_RoundTripsTheWholeAggregate` (previsioni, gradi, problemi, fasce con `treeline`, periodi). Stub dopo l'errore di compilazione. Vedere fallire.
-- [ ] T048 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/ValangheDbContext.cs`, `Persistence/Configurations/BulletinConfiguration.cs` (tabella `bulletins`, `forecasts` come complex type `ToJson()`; colonne e vincoli di `data-model.md` → persistenza `bulletins`) e `backend/src/Valanghe.Infrastructure/Repositories/BulletinRepository.cs`. Nel test lo schema si crea con `Database.MigrateAsync()` dopo T057; fino ad allora con `EnsureCreatedAsync()`. Suite verde.
-- [ ] T049 [Red] Aggiungere `SaveAsync_ReplacesBulletinWithSameSourceAndDate` (vincolo unico `source_name` + `validity_date`). Vedere fallire.
-- [ ] T050 [Green + Refactor] Gestire la sostituzione in `BulletinRepository.SaveAsync`. Suite verde.
-- [ ] T051 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/MicroRegionRepositoryTests.cs`, un test alla volta: `SaveAllAsync_ThenGetAllAsync_RoundTripsGeometries`, `HasAnyAsync_IsFalse_ForEmptyTable`.
-- [ ] T052 [Green + Refactor] Implementare `Persistence/Configurations/MicroRegionConfiguration.cs` (tabella `micro_regions`, `data-model.md` → persistenza `micro_regions`) e `backend/src/Valanghe.Infrastructure/Repositories/MicroRegionRepository.cs`. Suite verde.
+- [X] T047 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/BulletinRepositoryTests.cs` (PostgreSQL con Testcontainers, fixture esistente): `SaveAsync_ThenFindAsync_RoundTripsTheWholeAggregate` (previsioni, gradi, problemi, fasce con `treeline`, periodi). Stub dopo l'errore di compilazione. Vedere fallire.
+  Esito: per il round trip, `Bulletin` conserva ora `Source` e `RegionForecast` conserva `RegionName`. Ogni test usa un database nuovo nello stesso container (`IsolatedDatabase`).
+- [X] T048 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/ValangheDbContext.cs`, `Persistence/Configurations/BulletinConfiguration.cs` (tabella `bulletins`, `forecasts` come complex type `ToJson()`; colonne e vincoli di `data-model.md` → persistenza `bulletins`) e `backend/src/Valanghe.Infrastructure/Repositories/BulletinRepository.cs`. Nel test lo schema si crea con `Database.MigrateAsync()` dopo T057; fino ad allora con `EnsureCreatedAsync()`. Suite verde.
+  Esito: EF non mappa le classi del Domain ma record di persistenza in Infrastructure (`BulletinRecord`, `MicroRegionRecord`). `forecasts` è una colonna `jsonb` scritta da DTO espliciti (`ForecastData`), non un complex type `ToJson()`: così il Domain non subisce vincoli EF. Colonne e vincolo unico sono quelli di data-model.md. I repository ricevono `IDbContextFactory<ValangheDbContext>`, quindi possono essere singleton come il locator.
+- [X] T049 [Red] Aggiungere `SaveAsync_ReplacesBulletinWithSameSourceAndDate` (vincolo unico `source_name` + `validity_date`). Vedere fallire.
+- [X] T050 [Green + Refactor] Gestire la sostituzione in `BulletinRepository.SaveAsync`. Suite verde.
+  Esito: la sostituzione cancella la riga con la stessa fonte e data e inserisce la nuova, in una transazione.
+- [X] T051 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/MicroRegionRepositoryTests.cs`, un test alla volta: `SaveAllAsync_ThenGetAllAsync_RoundTripsGeometries`, `HasAnyAsync_IsFalse_ForEmptyTable`.
+  Esito: il metodo si chiama `AnyAsync`, come nella porta di T036.
+- [X] T052 [Green + Refactor] Implementare `Persistence/Configurations/MicroRegionConfiguration.cs` (tabella `micro_regions`, `data-model.md` → persistenza `micro_regions`) e `backend/src/Valanghe.Infrastructure/Repositories/MicroRegionRepository.cs`. Suite verde.
+  Esito: la colonna `acquired_at` non c'è, perché nessun comportamento la legge (YAGNI). Si aggiunge quando servirà.
 
 ### Infrastructure: servizio in background e registrazioni (research R2)
 
-- [ ] T053 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Ingestion/BulletinIngestionWorkerTests.cs` con `FakeTimeProvider` e servizi applicativi finti, un test alla volta: `ExecuteAsync_LoadsRegionsAndIngestsAtStart`, `ExecuteAsync_IngestsAgainAfterInterval`, `ExecuteAsync_KeepsRunning_WhenAnIngestionFails`.
-- [ ] T054 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Ingestion/BulletinIngestionWorker.cs` (`BackgroundService`, scope per giro, intervallo da `IngestionOptions`) e `IngestionOptions.cs`. Suite verde.
-- [ ] T055 [Red] Aggiungere in `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs`, uno alla volta: `AddInfrastructure_RegistersBulletinAndRegionPorts`, `AddInfrastructure_RegistersIngestionWorker`, `AddInfrastructure_ConfiguresHttpClientsWithUserAgentAndTimeout`.
-- [ ] T056 [Green + Refactor] Aggiornare `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`: `AddDbContext` (Npgsql), repository, sorgenti con `AddHttpClient` tipizzati, locator singleton, servizi applicativi, worker, opzioni. Estrarre metodi privati per area. Suite verde (compresi i test della feature 001).
-- [ ] T057 Generare la prima migrazione dalla shell (eccezione del Principio IV): `dotnet ef migrations add InitialBulletinsAndRegions --project backend/src/Valanghe.Infrastructure --startup-project backend/src/Valanghe.Api --output-dir Persistence/Migrations`. Non modificarla a mano. Passare i test di T047–T052 a `MigrateAsync()` ed eseguirli: devono restare verdi.
-- [ ] T058 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseMigratorTests.cs`: `StartAsync_AppliesMigrations_WhenMigrateOnStartupIsEnabled` (le tabelle `bulletins` e `micro_regions` esistono). Vedere fallire.
-- [ ] T059 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/DatabaseMigrator.cs` (`IHostedService`, attivo solo con `Database:MigrateOnStartup`) e registrarlo in `AddInfrastructure`. Suite verde.
+- [X] T053 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Ingestion/BulletinIngestionWorkerTests.cs` con `FakeTimeProvider` e servizi applicativi finti, un test alla volta: `ExecuteAsync_LoadsRegionsAndIngestsAtStart`, `ExecuteAsync_IngestsAgainAfterInterval`, `ExecuteAsync_KeepsRunning_WhenAnIngestionFails`.
+  Esito: i servizi applicativi sono quelli reali su porte finte (`Ingestion/IngestionFakes.cs`), così il test verifica anche l'orchestrazione regioni → bollettini.
+- [X] T054 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Ingestion/BulletinIngestionWorker.cs` (`BackgroundService`, scope per giro, intervallo da `IngestionOptions`) e `IngestionOptions.cs`. Suite verde.
+  Esito: niente scope per giro. Repository e locator usano `IDbContextFactory` e sono singleton, quindi il worker riceve direttamente i servizi applicativi. Intervallo con `PeriodicTimer` sul `TimeProvider`; un giro fallito viene loggato e si riprova al successivo.
+- [X] T055 [Red] Aggiungere in `backend/tests/Valanghe.Infrastructure.Tests/DependencyInjectionTests.cs`, uno alla volta: `AddInfrastructure_RegistersBulletinAndRegionPorts`, `AddInfrastructure_RegistersIngestionWorker`, `AddInfrastructure_ConfiguresHttpClientsWithUserAgentAndTimeout`.
+  Esito: aggiunto `AddInfrastructure_BindsIngestionInterval`: senza il binding l'intervallo vale zero e il timer non parte.
+- [X] T056 [Green + Refactor] Aggiornare `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`: `AddDbContext` (Npgsql), repository, sorgenti con `AddHttpClient` tipizzati, locator singleton, servizi applicativi, worker, opzioni. Estrarre metodi privati per area. Suite verde (compresi i test della feature 001).
+  Esito: `AddDbContextFactory` al posto di `AddDbContext`; User-Agent e timeout su tutti i client con `ConfigureHttpClientDefaults`. Nei test dell'API l'host toglie il worker (`TestHostTests`), così nessun test interroga le fonti reali o un database locale.
+- [X] T057 Generare la prima migrazione dalla shell (eccezione del Principio IV): `dotnet ef migrations add InitialBulletinsAndRegions --project backend/src/Valanghe.Infrastructure --startup-project backend/src/Valanghe.Api --output-dir Persistence/Migrations`. Non modificarla a mano. Passare i test di T047–T052 a `MigrateAsync()` ed eseguirli: devono restare verdi.
+  Esito: in `.editorconfig` la cartella `Migrations` è `generated_code = true`, perché gli analizzatori (CA1861, IDE0161) bloccavano la build di codice che non si modifica a mano.
+- [X] T058 [Red] Creare `backend/tests/Valanghe.Infrastructure.Tests/Persistence/DatabaseMigratorTests.cs`: `StartAsync_AppliesMigrations_WhenMigrateOnStartupIsEnabled` (le tabelle `bulletins` e `micro_regions` esistono). Vedere fallire.
+  Esito: il test si chiama `StartAsync_AppliesMigrations`; l'attivazione da configurazione è verificata in `DependencyInjectionTests` (`…RegistersDatabaseMigrator_WhenMigrateOnStartupIsEnabled`, `…DoesNotRegisterDatabaseMigrator_ByDefault`).
+- [X] T059 [Green + Refactor] Implementare `backend/src/Valanghe.Infrastructure/Persistence/DatabaseMigrator.cs` (`IHostedService`, attivo solo con `Database:MigrateOnStartup`) e registrarlo in `AddInfrastructure`. Suite verde.
+  Esito: registrato prima del worker, così lo schema esiste al primo giro. Le factory dei test dell'API impostano `Database:MigrateOnStartup` a `false`.
 
 ### Architettura (regole rinviate dalla feature 001, research R14)
 
-- [ ] T060 [Red/caratterizzazione] Aggiornare `backend/tests/Valanghe.ArchitectureTests/ArchitectureFixture.cs` per caricare anche gli assembly di Domain e Application, e aggiungere in `LayerDependencyTests.cs`, uno alla volta:
+- [X] T060 [Red/caratterizzazione] Aggiornare `backend/tests/Valanghe.ArchitectureTests/ArchitectureFixture.cs` per caricare anche gli assembly di Domain e Application, e aggiungere in `LayerDependencyTests.cs`, uno alla volta:
   - `Domain_DoesNotDependOnOtherLayers` (Application, Infrastructure, Api);
   - `Domain_DoesNotDependOnFrameworks` (EF Core, Npgsql, NetTopologySuite, SkiaSharp, ASP.NET Core);
   - `Application_DoesNotDependOnInfrastructureOrApi`;

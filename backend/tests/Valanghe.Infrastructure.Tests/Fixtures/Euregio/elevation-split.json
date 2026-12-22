@@ -1,0 +1,22 @@
+{
+  "bulletins": [
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Gruppo di Tessa", "regionID": "IT-32-BZ-01" } ],
+      "dangerRatings": [
+        { "mainValue": "moderate", "elevation": { "upperBound": "1800" }, "validTimePeriod": "all_day" },
+        { "mainValue": "considerable", "elevation": { "lowerBound": "1800" }, "validTimePeriod": "all_day" }
+      ],
+      "avalancheProblems": [
+        {
+          "problemType": "persistent_weak_layers",
+          "elevation": { "lowerBound": "treeline" },
+          "aspects": ["N", "NE", "E", "NW"],
+          "validTimePeriod": "all_day"
+        }
+      ]
+    }
+  ]
+}

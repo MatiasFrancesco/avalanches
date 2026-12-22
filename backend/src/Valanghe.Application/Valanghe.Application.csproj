@@ -8,4 +8,8 @@
     <ProjectReference Include="..\Valanghe.Domain\Valanghe.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
 </Project>

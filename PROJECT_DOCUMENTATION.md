@@ -8,10 +8,10 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) specificata, chiarita e pianificata sul branch `002-route-avalanche-risk`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–2 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application) |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
-| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
+| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
 | Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
@@ -42,6 +42,48 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-22 — Feature 002, fase 2: fondamenta (bollettini, micro-regioni, acquisizione)
+- **Tipo:** Feature (implementazione, fase 2 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T009–T060) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain:** contesti Bulletins (bollettino, previsione per micro-regione con la regola R9 in `RegionForecast.Assess`, gradi di pericolo, problemi valanghivi, fasce di quota, mattina/pomeriggio) e Regions (micro-regioni). Il kernel condiviso Geography contiene `GeoPoint` e `Aspect`; `Aspect` è stato spostato qui perché serve sia ai bollettini sia al terreno;
+  - **Application:** porte (`IBulletinSource`, `IBulletinRepository`, `IMicroRegionSource`, `IMicroRegionRepository`, `IMicroRegionLocator`) e servizi di acquisizione di bollettini (oggi e domani) e micro-regioni;
+  - **Infrastructure:**
+    - traduttore CAAML v6 dell'Euregio e sorgente HTTP;
+    - sorgente delle micro-regioni EAWS (solo i poligoni in vigore);
+    - locator con indice spaziale STRtree;
+    - persistenza PostgreSQL (`bulletins` con previsioni in `jsonb`, `micro_regions`) e prima migrazione `InitialBulletinsAndRegions`;
+    - worker in background ogni 15 minuti;
+    - `DatabaseMigrator` attivo con `Database:MigrateOnStartup`;
+  - registrazioni DI per area, con User-Agent `Valanghe-demo/1.0` e timeout di 10 s su tutti i client HTTP;
+  - test di architettura su Domain e Application: 5 regole, caratterizzazioni già rispettate;
+  - nei test dell'API l'host non avvia worker e migrazioni, così nessun test chiama le fonti reali o un database locale;
+  - `.editorconfig`: CA1822 abbassato a `suggestion` (decisione dell'utente) e cartella `Migrations` marcata come codice generato, perché non si modifica a mano.
+- **Scostamenti dal piano** (dettagli nelle note "Esito" di tasks.md):
+  - il locator è asincrono;
+  - la persistenza usa record dedicati e un DTO `jsonb` invece del complex type `ToJson()`;
+  - i repository usano `IDbContextFactory` e sono singleton, quindi il worker non apre uno scope per giro;
+  - `acquired_at` è omesso (YAGNI).
+- **Verifica:**
+  - `dotnet test --solution Valanghe.slnx`: 177/177 verdi.
+  - Con l'API avviata sul database di sviluppo, al primo avvio compaiono 118 micro-regioni (v9.6.0) e il bollettino Euregio di oggi con 92 previsioni.
+- **Nota operativa:** il container `valanghe-db-1` aveva perso l'inoltro della porta 5433; ricrearlo (`docker compose up -d --force-recreate db`) lo ripristina senza perdere i dati del volume.
+- **Perché:** sono le fondamenta che servono a tutte le storie utente: bollettino del giorno sempre disponibile e localizzazione di un punto nella sua micro-regione.
+- **File principali:** `backend/src/Valanghe.Domain/{Bulletins,Regions,Geography}/`, `backend/src/Valanghe.Application/{Bulletins,Regions}/`, `backend/src/Valanghe.Infrastructure/{Sources,Persistence,Repositories,Ingestion}/`, `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`, `backend/tests/*`, `.editorconfig`
+
+### 2026-12-22 — Feature 002, fase 1: setup
+- **Tipo:** Feature (implementazione, fase 1 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T001–T008) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - pacchetti nuovi in `Directory.Packages.props`: EF Core con Npgsql 10.0.4, NetTopologySuite 2.6.0 e GeoJSON4STJ 4.0.0, SkiaSharp 3.119.4, `Microsoft.Extensions.*` 10.0.16 (Http, Caching.Memory, Logging.Abstractions, Hosting.Abstractions). Le versioni 11.x esistono ma sono per .NET 11;
+  - progetti di test nuovi `Valanghe.Domain.Tests` e `Valanghe.Application.Tests`, aggiunti alla soluzione;
+  - `dotnet-ef` 10.0.16 come tool locale (`.config/dotnet-tools.json`);
+  - impostazioni delle fonti in `appsettings.json` (Euregio, micro-regioni EAWS al tag fissato v9.6.0, terreno Mapterhorn, intervallo di acquisizione, User-Agent `Valanghe-demo/1.0`); migrazioni all'avvio in Development;
+  - frontend: `leaflet` 1.9.4, `react-leaflet` 5.0.0, `@types/leaflet`.
+- **Scoperta:** nel repository eaws-regions le date di validità dei poligoni si chiamano `start_date` ed `end_date`; corretti research R5 e i task T042–T043.
+- **Perché:** preparare dipendenze e progetti per il TDD della feature, senza ancora codice.
+- **File principali:** `backend/Directory.Packages.props`, `backend/Valanghe.slnx`, i `.csproj`, `backend/src/Valanghe.Api/appsettings*.json`, `.config/dotnet-tools.json`, `frontend/package.json`
 
 ### 2026-12-22 — Analisi di coerenza della feature 002 e correzioni
 - **Tipo:** Feature (fase di analisi)

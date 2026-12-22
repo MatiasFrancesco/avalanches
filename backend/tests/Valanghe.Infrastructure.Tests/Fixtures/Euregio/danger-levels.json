@@ -1,0 +1,44 @@
+{
+  "bulletins": [
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Regione debole", "regionID": "IT-32-BZ-01" } ],
+      "dangerRatings": [ { "mainValue": "low", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    },
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Regione moderata", "regionID": "IT-32-BZ-02" } ],
+      "dangerRatings": [ { "mainValue": "moderate", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    },
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Regione marcata", "regionID": "IT-32-BZ-03" } ],
+      "dangerRatings": [ { "mainValue": "considerable", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    },
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Regione forte", "regionID": "IT-32-BZ-04" } ],
+      "dangerRatings": [ { "mainValue": "high", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    },
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Regione molto forte", "regionID": "IT-32-BZ-05" } ],
+      "dangerRatings": [ { "mainValue": "very_high", "validTimePeriod": "all_day" } ],
+      "avalancheProblems": []
+    }
+  ]
+}

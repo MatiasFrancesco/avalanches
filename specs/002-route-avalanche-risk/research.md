@@ -55,7 +55,7 @@ Fonti esterne verificate il 2026-12-22 leggendo le pagine ufficiali e i dati rea
 ## R5. Confini delle micro-regioni
 
 - **Decisione:** GeoJSON del repository EAWS `gitlab.com/eaws/eaws-regions` (licenza **CC0 1.0**, indicato anche da avalanche.report), cartella `public/micro-regions/`, file `AT-02_micro-regions.geojson.json`, `AT-07_…`, `IT-32-BZ_…`, `IT-32-TN_…`, letti da un **tag fissato** del repository (non da `master`).
-  - Si tengono solo i poligoni senza `valid_until` o con `valid_until` futuro: il repository contiene anche i confini storici.
+  - Si tengono solo i poligoni in vigore: `start_date` assente o non futura, ed `end_date` assente o futura. Il repository contiene anche i confini storici. (Nomi delle proprietà verificati sul tag v9.6.0 durante l'implementazione: `start_date` ed `end_date`, non `valid_from` e `valid_until`.)
   - I poligoni si salvano nel database come GeoJSON; all'avvio si caricano in un indice spaziale in memoria (`STRtree` di **NetTopologySuite** 2.6.x, lettura con `NetTopologySuite.IO.GeoJSON4STJ` 4.0.0).
   - La ricerca "in quale micro-region cade il punto" è una porta dell'Application (`IMicroRegionLocator`); il Domain non vede geometrie.
 - **Motivazione:** circa 90 poligoni stanno comodamente in memoria. PostGIS non serve: il database conserva i poligoni ma non li interroga (stack della constitution: "PostGIS solo se servono geometrie lato server").
