@@ -68,5 +68,14 @@
     "highestDangerLevel": { "value": 3, "label": "marcato" },
     "countsByLevel": { "critical": 1, "toEvaluate": 1, "noMatch": 0, "dataUnavailable": 0 }
   },
+  "equipment": {
+    "mandatory": ["avalancheTransceiver", "shovel", "probe"],
+    "suggestions": [
+      { "item": "airbagPack", "motivatedBy": ["windSlab"] },
+      { "item": "helmet", "motivatedBy": ["windSlab"] }
+    ],
+    "advice": [],
+    "ignoresUnavailableSegments": false
+  },
   "attributions": ["Euregio Tirolo – Alto Adige – Trentino (CC BY 4.0)", "Dati del terreno: © Mapterhorn e fonti indicate"]
 }

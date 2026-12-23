@@ -37,6 +37,7 @@ describe('AssessmentStatus', () => {
         highestDangerLevel: { value: 3, label: 'marcato' },
         countsByLevel: { critical: 2, toEvaluate: 3, noMatch: 95, dataUnavailable: 4 },
       },
+      equipment: { mandatory: [], suggestions: [], advice: [], ignoresUnavailableSegments: false },
       attributions: [],
     }
 

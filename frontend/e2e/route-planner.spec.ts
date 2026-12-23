@@ -20,6 +20,23 @@ test('draws a route with the mouse and sees flagged segments, summary and bullet
   await expect(page.getByRole('region', { name: 'Bollettino' })).toContainText('Licenza CC BY 4.0')
 })
 
+test('shows mandatory kit and motivated suggestions', async ({ page }) => {
+  const map = await openPlanner(page)
+
+  await drawRoute(map)
+
+  const equipment = page.getByRole('region', { name: 'Attrezzatura' })
+  await expect(equipment.getByRole('list', { name: 'Obbligatoria' }).getByRole('listitem')).toHaveText([
+    'ARTVA',
+    'Pala',
+    'Sonda',
+  ])
+  await expect(equipment.getByRole('list', { name: 'Consigliata' }).getByRole('listitem')).toHaveText([
+    'Zaino airbag — per: neve ventata',
+    'Casco — per: neve ventata',
+  ])
+})
+
 test('dragging a marker moves the point and re-assesses the route', async ({ page }) => {
   const map = await openPlanner(page)
   await drawRoute(map)

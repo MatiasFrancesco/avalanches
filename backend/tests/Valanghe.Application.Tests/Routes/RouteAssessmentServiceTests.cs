@@ -170,5 +170,32 @@ public class RouteAssessmentServiceTests
         Assert.Equal([bulletin.Source.AttributionFor(RouteBulletins.Tessa), _terrain.Attribution], assessment.Attributions);
     }
 
+    [Fact]
+    public async Task AssessAsync_BuildsEquipmentFromProblemsOfFlaggedSegments()
+    {
+        await _bulletins.SaveAsync(RouteBulletins.WindSlabOnNorthernAspectsAbove2200(Today), TestContext.Current.CancellationToken);
+        _terrain.Surface = RouteTerrains.SteepNorthSlopeThenFlatValley;
+
+        var assessment = await CreateService().AssessAsync(Today, RouteTerrains.NorthwardRoute, TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            [EquipmentItem.AirbagPack, EquipmentItem.Helmet],
+            assessment.Equipment.Suggestions.Select(suggestion => suggestion.Item));
+        Assert.All(
+            assessment.Equipment.Suggestions,
+            suggestion => Assert.Equal([AvalancheProblemType.WindSlab], suggestion.MotivatedBy));
+    }
+
+    [Fact]
+    public async Task AssessAsync_FlagsEquipmentWhenSomeSegmentsAreUnavailable()
+    {
+        await _bulletins.SaveAsync(RouteBulletins.WindSlabOnNorthernAspectsAbove2200(Today), TestContext.Current.CancellationToken);
+        _terrain.Surface = RouteTerrains.SteepNorthSlopeThenNoData;
+
+        var assessment = await CreateService().AssessAsync(Today, RouteTerrains.NorthwardRoute, TestContext.Current.CancellationToken);
+
+        Assert.True(assessment.Equipment.IgnoresUnavailableSegments);
+    }
+
     private RouteAssessmentService CreateService() => new(_bulletins, _locator, _terrain, _timeProvider);
 }

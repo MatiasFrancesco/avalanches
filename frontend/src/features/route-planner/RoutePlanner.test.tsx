@@ -57,6 +57,12 @@ const ASSESSMENT: RouteAssessment = {
     highestDangerLevel: { value: 3, label: 'marcato' },
     countsByLevel: { critical: 1, toEvaluate: 0, noMatch: 0, dataUnavailable: 0 },
   },
+  equipment: {
+    mandatory: ['avalancheTransceiver', 'shovel', 'probe'],
+    suggestions: [{ item: 'airbagPack', motivatedBy: ['windSlab'] }],
+    advice: [],
+    ignoresUnavailableSegments: false,
+  },
   attributions: [],
 }
 
@@ -194,6 +200,15 @@ describe('RoutePlanner', () => {
     expect(within(evaluation).getByRole('list', { name: 'Legenda' })).toBeInTheDocument()
     expect(within(evaluation).getByText(/non i pendii sovrastanti/)).toBeInTheDocument()
     expect(within(evaluation).getByRole('list', { name: 'Attribuzioni' })).toBeInTheDocument()
+  })
+
+  it('shows the equipment after the assessment', async () => {
+    renderPlanner()
+    await screen.findByRole('region', { name: 'Mappa del percorso' })
+    await addPointsAtCenter(2)
+
+    const equipment = await screen.findByRole('region', { name: 'Attrezzatura' })
+    expect(within(equipment).getByText('Zaino airbag — per: neve ventata')).toBeInTheDocument()
   })
 
   it('"Mostra sulla mappa" focuses the group on the map', async () => {

@@ -92,10 +92,20 @@ export type RouteSummary = {
   countsByLevel: Record<AttentionLevel, number>
 }
 
+export type EquipmentItem = 'avalancheTransceiver' | 'shovel' | 'probe' | 'airbagPack' | 'helmet' | 'headlamp'
+
+export type Equipment = {
+  mandatory: EquipmentItem[]
+  suggestions: { item: EquipmentItem; motivatedBy: AvalancheProblemType[] }[]
+  advice: { text: string; motivatedBy: AvalancheProblemType }[]
+  ignoresUnavailableSegments: boolean
+}
+
 export type RouteAssessment = {
   outingDate: string
   bulletin: BulletinInfo | null
   segments: SegmentAssessment[]
   summary: RouteSummary
+  equipment: Equipment
   attributions: string[]
 }

@@ -63,6 +63,20 @@ public sealed class OpenApiDocumentTests(ApiFactory factory) : IClassFixture<Api
     }
 
     [Fact]
+    public async Task OpenApiDocument_DescribesEnumsAsCamelCaseStrings()
+    {
+        using var client = factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonElement>(OpenApiDocumentPath, TestContext.Current.CancellationToken);
+
+        var equipmentItem = document.GetProperty("components").GetProperty("schemas").GetProperty("EquipmentItem");
+        Assert.Equal("string", equipmentItem.GetProperty("type").GetString());
+        Assert.Equal(
+            ["avalancheTransceiver", "shovel", "probe", "airbagPack", "helmet", "headlamp"],
+            equipmentItem.GetProperty("enum").EnumerateArray().Select(value => value.GetString()));
+    }
+
+    [Fact]
     public async Task OpenApiDocument_IsNotServedInProduction()
     {
         using var productionFactory = factory.WithWebHostBuilder(builder => builder.UseEnvironment(Environments.Production));

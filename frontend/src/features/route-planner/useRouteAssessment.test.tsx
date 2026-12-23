@@ -65,7 +65,8 @@ describe('useRouteAssessment', () => {
       highestDangerLevel: null,
       countsByLevel: { critical: 0, toEvaluate: 0, noMatch: 0, dataUnavailable: 2 },
     }
-    const assessment = { outingDate: TODAY, bulletin: null, segments: [], summary, attributions: [] }
+    const equipment = { mandatory: [], suggestions: [], advice: [], ignoresUnavailableSegments: false }
+    const assessment = { outingDate: TODAY, bulletin: null, segments: [], summary, equipment, attributions: [] }
     const assess = vi.fn<AssessRoute>().mockResolvedValue({ kind: 'assessed', assessment })
 
     const { result } = renderTwoPointRoute(assess)

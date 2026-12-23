@@ -1,9 +1,10 @@
 import './RoutePlanner.css'
 import { lazy, Suspense, useEffect, useId, useReducer, useState } from 'react'
-import type { GeoPoint, OutingDates, RouteAssessment } from './api/types'
+import type { Equipment, GeoPoint, OutingDates, RouteAssessment } from './api/types'
 import { AssessmentNotes } from './components/AssessmentNotes'
 import { AssessmentStatus } from './components/AssessmentStatus'
 import { BulletinInfo } from './components/BulletinInfo'
+import { EquipmentPanel } from './components/EquipmentPanel'
 import { FlaggedSegments } from './components/FlaggedSegments'
 import { Legend } from './components/Legend'
 import { OutingDatePicker } from './components/OutingDatePicker'
@@ -89,6 +90,7 @@ export function RoutePlanner({ loadOutingDates, assessRoute }: RoutePlannerProps
           }}
         />
         <RouteEvaluation assessment={assessment} onShowOnMap={setFocusedGroup} />
+        {assessed !== null && <EquipmentSection equipment={assessed.equipment} />}
       </div>
     </div>
   )
@@ -114,6 +116,16 @@ function RouteEvaluation({ assessment, onShowOnMap }: RouteEvaluationProps) {
       )}
       <Legend />
       <AssessmentNotes attributions={assessed?.attributions ?? []} />
+    </section>
+  )
+}
+
+function EquipmentSection({ equipment }: { equipment: Equipment }) {
+  const headingId = useId()
+  return (
+    <section aria-labelledby={headingId}>
+      <h2 id={headingId}>Attrezzatura</h2>
+      <EquipmentPanel equipment={equipment} />
     </section>
   )
 }

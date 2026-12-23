@@ -4,9 +4,18 @@ import { formatDangerLevel } from './dangerLevel'
 import { formatDayPeriod } from './dayPeriod'
 import { formatDistanceKm } from './distance'
 import { formatElevationBand } from './elevationBand'
+import { formatEquipmentItem } from './equipmentItem'
 import { formatLevel } from './level'
 import { formatProblemType } from './problemType'
 import { formatUnavailability } from './unavailability'
+
+describe('formatEquipmentItem', () => {
+  it('names every item in Italian', () => {
+    expect(
+      (['avalancheTransceiver', 'shovel', 'probe', 'airbagPack', 'helmet', 'headlamp'] as const).map(formatEquipmentItem),
+    ).toEqual(['ARTVA', 'Pala', 'Sonda', 'Zaino airbag', 'Casco', 'Lampada frontale'])
+  })
+})
 
 describe('formatDangerLevel', () => {
   it('shows number and label separated by a dash', () => {

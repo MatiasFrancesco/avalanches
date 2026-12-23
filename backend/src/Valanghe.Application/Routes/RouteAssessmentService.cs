@@ -33,6 +33,7 @@ public sealed class RouteAssessmentService(
             bulletin,
             segmentAssessments,
             RouteSummary.From(route.Length, segmentAssessments),
+            EquipmentList.For(segmentAssessments),
             AttributionsFor(bulletin, segmentAssessments));
     }
 

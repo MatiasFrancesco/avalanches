@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–3 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale). Restano US2 (attrezzatura) e la fase di rifinitura |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–4 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare). Resta la fase di rifinitura (README, Clean Code, quickstart completo, SC-002) |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
 | Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/features/route-planner/`, `src/shared/ui/`, `e2e/` (con `fixtures/`) |
@@ -42,6 +42,27 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-22 — Feature 002, fase 4 (US2): attrezzatura da portare
+- **Tipo:** Feature (implementazione, fase 4 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T124–T134 e checkpoint) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain:** `EquipmentList.For(tratti)` dà sempre il kit obbligatorio (ARTVA, pala, sonda). In base ai problemi incrociati aggiunge:
+    - zaino airbag e casco per neve fresca, neve ventata e strati deboli persistenti;
+    - lampada frontale per la neve bagnata;
+    - un consiglio senza oggetto per le valanghe di slittamento.
+    
+    Ogni suggerimento compare una volta con tutti i problemi che lo motivano; un flag segnala se il percorso ha tratti senza dati. La tabella è un dato del Domain (research R10).
+  - **Application e Api:** `RouteAssessment.Equipment` e `EquipmentDto` nella risposta di `POST /api/route-assessments`.
+  - **Frontend:** regione "Attrezzatura" con le liste "Obbligatoria", "Consigliata" ("Zaino airbag — per: neve ventata") e "Consigli". Se il percorso non incrocia problemi, compare un messaggio; se alcuni tratti non hanno dati, una nota. Test end-to-end con la fixture aggiornata.
+- **Perché:** US2. L'utente sa cosa portare e perché, sempre con il kit obbligatorio.
+- **Difetto corretto:** nel documento OpenAPI tutti gli enum risultavano `integer`, mentre l'API li invia come stringhe camelCase.
+  - Causa: il generatore legge le opzioni JSON HTTP, non quelle dei controller.
+  - Correzione: le due configurazioni condividono lo stesso convertitore, e `EnumAsStringSchemaTransformer` aggiunge `type: string`.
+- **Verifica:**
+  - backend 246, Vitest 142, Playwright 14; lint senza avvisi;
+  - attrezzatura controllata con lo stack reale.
+- **File principali:** `backend/src/Valanghe.Domain/Routes/Equipment*.cs`, `backend/src/Valanghe.Api/Dtos/EquipmentDto.cs`, `backend/src/Valanghe.Api/OpenApi/`, `backend/src/Valanghe.Api/Program.cs`, `frontend/src/features/route-planner/components/EquipmentPanel.tsx`, `frontend/src/features/route-planner/formatting/equipmentItem.ts`.
 
 ### 2026-12-22 — Feature 002, fase 3 (US1), parte frontend: pianificatore del percorso
 - **Tipo:** Feature (implementazione, fase 3 di 5, parte frontend)

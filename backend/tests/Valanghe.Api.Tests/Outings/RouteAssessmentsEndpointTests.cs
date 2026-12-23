@@ -45,6 +45,31 @@ public sealed class RouteAssessmentsEndpointTests(ApiFactory factory) : IClassFi
     }
 
     [Fact]
+    public async Task PostRouteAssessment_IncludesEquipment()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await _bulletins.SaveAsync(ApiBulletins.WindSlabAbove2200(Today), cancellationToken);
+        using var client = CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            RouteAssessmentsPath, RequestFor(Today, ApiTerrains.Start, ApiTerrains.End), cancellationToken);
+
+        var equipment = (await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken)).GetProperty("equipment");
+        Assert.Equal(
+            ["avalancheTransceiver", "shovel", "probe"],
+            equipment.GetProperty("mandatory").EnumerateArray().Select(item => item.GetString()));
+        var suggestions = equipment.GetProperty("suggestions").EnumerateArray().ToList();
+        Assert.Equal(["airbagPack", "helmet"], suggestions.Select(suggestion => suggestion.GetProperty("item").GetString()));
+        Assert.All(
+            suggestions,
+            suggestion => Assert.Equal(
+                ["windSlab"],
+                suggestion.GetProperty("motivatedBy").EnumerateArray().Select(problem => problem.GetString())));
+        Assert.Empty(equipment.GetProperty("advice").EnumerateArray());
+        Assert.False(equipment.GetProperty("ignoresUnavailableSegments").GetBoolean());
+    }
+
+    [Fact]
     public async Task PostRouteAssessment_Returns400RouteTooShort_WithASinglePoint()
     {
         using var client = CreateClient();

@@ -8,4 +8,5 @@ public sealed record RouteAssessment(
     Bulletin? Bulletin,
     IReadOnlyList<SegmentAssessment> Segments,
     RouteSummary Summary,
+    EquipmentList Equipment,
     IReadOnlyList<string> Attributions);

@@ -7,6 +7,7 @@ public sealed record RouteAssessmentDto(
     BulletinInfoDto? Bulletin,
     IReadOnlyList<SegmentAssessmentDto> Segments,
     RouteSummaryDto Summary,
+    EquipmentDto Equipment,
     IReadOnlyList<string> Attributions)
 {
     // La valutazione usa solo un bollettino valido: se è presente, non è scaduto.
@@ -16,5 +17,6 @@ public sealed record RouteAssessmentDto(
             assessment.Bulletin is null ? null : BulletinInfoDto.From(assessment.Bulletin, isExpired: false),
             [.. assessment.Segments.Select(SegmentAssessmentDto.From)],
             RouteSummaryDto.From(assessment.Summary),
+            EquipmentDto.From(assessment.Equipment),
             assessment.Attributions);
 }

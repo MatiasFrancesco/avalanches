@@ -569,7 +569,7 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 **Independent Test**: quickstart, scenario 5 (sezione "Attrezzatura"). Un percorso che incrocia "neve ventata" mostra il kit obbligatorio e zaino airbag e casco "per: neve ventata"; un percorso senza problemi mostra solo il kit e l'avviso.
 
-- [ ] T124 [P] [US2] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/EquipmentListTests.cs`, un test alla volta (tabella di research R10):
+- [X] T124 [P] [US2] [Red] Creare `backend/tests/Valanghe.Domain.Tests/Routes/EquipmentListTests.cs`, un test alla volta (tabella di research R10):
   - `For_AlwaysIncludesTransceiverShovelAndProbe` (`data-model.md` → `EquipmentList.Mandatory`);
   - `For_SuggestsAirbagAndHelmet_ForDryProblems`;
   - `For_SuggestsHeadlamp_ForWetSnow`;
@@ -577,18 +577,34 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
   - `For_ListsEachSuggestionOnceWithAllMotivatingProblems` (`data-model.md` → `EquipmentList.Suggestions`);
   - `For_HasOnlyMandatoryKit_WithoutProblems`;
   - `For_FlagsIgnoredUnavailableSegments` (`data-model.md` → `EquipmentList.IgnoresUnavailableSegments`).
-- [ ] T125 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/EquipmentItem.cs` e `EquipmentList.cs` (`data-model.md` → `EquipmentList.Mandatory`, `EquipmentList.Suggestions`, `EquipmentList.Advice`, `EquipmentList.IgnoresUnavailableSegments`; tabella come dato del Domain, non come `if` sparsi). Un ciclo per test. Suite verde.
-- [ ] T126 [US2] [Red] Aggiungere in `RouteAssessmentServiceTests.cs`: `AssessAsync_BuildsEquipmentFromProblemsOfFlaggedSegments` (i problemi dei tratti "nessuna corrispondenza" non contano), poi `AssessAsync_FlagsEquipmentWhenSomeSegmentsAreUnavailable`. Un test alla volta.
-- [ ] T127 [US2] [Green + Refactor] Aggiungere `RouteAssessment.Equipment` (`data-model.md` → `RouteAssessment.Equipment`) e calcolarla in `RouteAssessmentService`. Suite verde.
-- [ ] T128 [US2] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`: `PostRouteAssessment_IncludesEquipment` (forma del contratto `Equipment`). Vedere fallire.
-- [ ] T129 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/EquipmentDto.cs` e il mapping. Suite verde.
-- [ ] T130 [P] [US2] [Red] Creare `frontend/src/features/route-planner/components/EquipmentPanel.test.tsx`, un test alla volta (contratto UI, "Attrezzatura"): `lists the mandatory kit`, `lists suggestions with their motivating problems`, `lists advice`, `shows the no-problems message`, `shows the ignored-segments note`.
-- [ ] T131 [US2] [Green + Refactor] Aggiornare `frontend/src/features/route-planner/api/types.ts` con `Equipment`, aggiungere `formatEquipmentItem` ai formattatori (con il suo test Red prima) e implementare `EquipmentPanel.tsx`. Suite verde.
-- [ ] T132 [US2] [Red] Aggiungere in `RoutePlanner.test.tsx`: `shows the equipment after the assessment`. Vedere fallire.
-- [ ] T133 [US2] [Green + Refactor] Inserire `EquipmentPanel` in `RoutePlanner.tsx`. Suite verde.
-- [ ] T134 [US2] [Red/caratterizzazione] Aggiungere in `frontend/e2e/route-planner.spec.ts`: `shows mandatory kit and motivated suggestions`, con le fixture aggiornate. Correggere se fallisce.
+  - Esito:
+    - `EquipmentList.For` riceve i tratti valutati: la regola su quali tratti contano sta nel Domain;
+    - `For_SuggestsAirbagAndHelmet_ForDryProblems` è una `Theory` sui tre problemi asciutti;
+    - `For_HasOnlyMandatoryKit_WithoutProblems` è passato subito, perché descrive un comportamento già garantito: un tratto "nessuna corrispondenza" non ha mai problemi incrociati (`RegionForecast.Assess`), quindi non serve un filtro per livello.
+- [X] T125 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Domain/Routes/EquipmentItem.cs` e `EquipmentList.cs` (`data-model.md` → `EquipmentList.Mandatory`, `EquipmentList.Suggestions`, `EquipmentList.Advice`, `EquipmentList.IgnoresUnavailableSegments`; tabella come dato del Domain, non come `if` sparsi). Un ciclo per test. Suite verde.
+  - Esito: tabelle `SuggestedItemsByProblem` e `AdviceByProblem` come dati del Domain; `EquipmentSuggestion` ed `EquipmentAdvice` sono record a parte. Il testo del consiglio sulle valanghe di slittamento è in italiano nel Domain, come vuole il contratto (`advice.text`).
+- [X] T126 [US2] [Red] Aggiungere in `RouteAssessmentServiceTests.cs`: `AssessAsync_BuildsEquipmentFromProblemsOfFlaggedSegments` (i problemi dei tratti "nessuna corrispondenza" non contano), poi `AssessAsync_FlagsEquipmentWhenSomeSegmentsAreUnavailable`. Un test alla volta.
+  - Esito: il secondo test è passato subito, perché il flag è già calcolato dal Domain: conferma il collegamento.
+- [X] T127 [US2] [Green + Refactor] Aggiungere `RouteAssessment.Equipment` (`data-model.md` → `RouteAssessment.Equipment`) e calcolarla in `RouteAssessmentService`. Suite verde.
+- [X] T128 [US2] [Red] Aggiungere in `RouteAssessmentsEndpointTests.cs`: `PostRouteAssessment_IncludesEquipment` (forma del contratto `Equipment`). Vedere fallire.
+- [X] T129 [US2] [Green + Refactor] Implementare `backend/src/Valanghe.Api/Dtos/EquipmentDto.cs` e il mapping. Suite verde.
+  - Esito: `EquipmentSuggestionDto` ed `EquipmentAdviceDto` hanno ciascuno il proprio `From`, come gli altri DTO.
+- [X] T130 [P] [US2] [Red] Creare `frontend/src/features/route-planner/components/EquipmentPanel.test.tsx`, un test alla volta (contratto UI, "Attrezzatura"): `lists the mandatory kit`, `lists suggestions with their motivating problems`, `lists advice`, `shows the no-problems message`, `shows the ignored-segments note`.
+  - Esito: aggiunti `titles each list with a visible heading` (i nomi "Obbligatoria", "Consigliata", "Consigli" erano solo per i lettori di schermo) e `omits the advice list when there is no advice` (compariva un titolo "Consigli" vuoto).
+- [X] T131 [US2] [Green + Refactor] Aggiornare `frontend/src/features/route-planner/api/types.ts` con `Equipment`, aggiungere `formatEquipmentItem` ai formattatori (con il suo test Red prima) e implementare `EquipmentPanel.tsx`. Suite verde.
+  - Esito: `formatting/equipmentItem.ts`; nel pannello un componente `TitledList` (titolo h3 e lista collegata) che non mostra nulla se la lista è vuota.
+- [X] T132 [US2] [Red] Aggiungere in `RoutePlanner.test.tsx`: `shows the equipment after the assessment`. Vedere fallire.
+- [X] T133 [US2] [Green + Refactor] Inserire `EquipmentPanel` in `RoutePlanner.tsx`. Suite verde.
+  - Esito: regione `EquipmentSection` con titolo h2 "Attrezzatura", sotto la valutazione, solo a valutazione pronta. Aggiunto `equipment` alle fixture di `AssessmentStatus.test.tsx` e `useRouteAssessment.test.tsx`.
+- [X] T134 [US2] [Red/caratterizzazione] Aggiungere in `frontend/e2e/route-planner.spec.ts`: `shows mandatory kit and motivated suggestions`, con le fixture aggiornate. Correggere se fallisce.
+  - Esito: fallito finché `e2e/fixtures/route-assessment.json` non ha avuto `equipment`; poi verde.
 
 **Checkpoint**: `npm test` verde; US1 e US2 funzionano insieme; il documento OpenAPI descrive `equipment` come nel contratto. Voce della fase in `PROJECT_DOCUMENTATION.md`.
+
+- Esito del checkpoint:
+  - `npm test` verde: backend 246, Vitest 142, Playwright 14; `npm run lint` senza avvisi.
+  - Con lo stack reale, `POST /api/route-assessments` dal Passo Fedaia restituisce il kit obbligatorio, zaino airbag e casco "per: neve ventata" e `ignoresUnavailableSegments: true`, perché il percorso entra in Veneto, fuori dalla zona coperta.
+  - Difetto trovato e corretto, presente anche nella fase 3: nel documento OpenAPI **tutti** gli enum risultavano `integer`, mentre l'API li serializza come stringhe camelCase. Il generatore legge le opzioni JSON HTTP e non quelle dei controller. Ora le due opzioni condividono lo stesso convertitore, e `EnumAsStringSchemaTransformer` aggiunge `type: string` (test `OpenApiDocument_DescribesEnumsAsCamelCaseStrings`).
 
 ---
 
