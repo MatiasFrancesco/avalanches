@@ -25,9 +25,13 @@ export function RouteSummary({ summary }: RouteSummaryProps) {
 }
 
 function summaryParts(summary: Summary): string[] {
-  const parts = [`${formatKilometers(summary.lengthMeters)} km`, `dislivello +${formatWholeNumber(summary.ascentMeters)} m`]
+  const parts = [`${formatKilometers(summary.lengthMeters)} km`]
+  // Senza quote note anche il dislivello è ignoto: l'API lo dà a zero.
   if (summary.maxElevationMeters !== null) {
-    parts.push(`quota massima ${formatWholeNumber(summary.maxElevationMeters)} m`)
+    parts.push(
+      `dislivello +${formatWholeNumber(summary.ascentMeters)} m`,
+      `quota massima ${formatWholeNumber(summary.maxElevationMeters)} m`,
+    )
   }
   if (summary.highestDangerLevel !== null) {
     parts.push(`grado più alto ${formatDangerLevel(summary.highestDangerLevel)}`)

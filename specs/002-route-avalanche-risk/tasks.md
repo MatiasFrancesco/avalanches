@@ -610,12 +610,45 @@ Web app: `backend/src/`, `backend/tests/`, `frontend/src/`, `frontend/e2e/`. Nel
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T135 [P] Aggiornare `README.md`: nuove sezioni di configurazione (`Sources__*`, `Terrain__*`, `Ingestion__*`), accesso a Internet richiesto all'avvio, fonti dei dati e attribuzioni, `dotnet tool restore`.
-- [ ] T136 Passata di Clean Code su backend e frontend: nomi, funzioni piccole, costanti con nome (30°, 5°, 50 m, 30 km, 10 m, 1800/2200 m, 15 min, 500 ms), nessun export o codice morto. Suite verde prima e dopo.
-- [ ] T137 `npm run lint` e `npm --prefix frontend run build` senza avvisi né errori.
-- [ ] T138 Eseguire [quickstart.md](./quickstart.md), scenari 1–8, con lo stack reale, e annotare qui l'esito di ciascuno. Per lo scenario 8, Lighthouse Mobile: se non si può eseguire, annotarlo e misurare con le API Performance del browser come nella feature 001.
-- [ ] T139 Verificare SC-002 con un percorso reale di circa 30 km (tempo della prima valutazione e di quella successiva, con tile in cache) e annotare i tempi.
-- [ ] T140 Aggiornare [PROJECT_DOCUMENTATION.md](../../PROJECT_DOCUMENTATION.md): voce di implementazione, sezione "Stato del progetto" (stack, struttura, avvio con le nuove dipendenze di rete).
+- [X] T135 [P] Aggiornare `README.md`: nuove sezioni di configurazione (`Sources__*`, `Terrain__*`, `Ingestion__*`), accesso a Internet richiesto all'avvio, fonti dei dati e attribuzioni, `dotnet tool restore`.
+- [X] T136 Passata di Clean Code su backend e frontend: nomi, funzioni piccole, costanti con nome (30°, 5°, 50 m, 30 km, 10 m, 1800/2200 m, 15 min, 500 ms), nessun export o codice morto. Suite verde prima e dopo.
+  - Esito:
+    - Backend: `PlannedRoute.OutingDate` è esposta (prima il parametro era scartato); `RegionForecast` è diviso in funzioni più piccole; `ElevationGrid.PointCount` sostituisce una costante duplicata.
+    - Frontend: `TitledList` è estratto da `EquipmentPanel`; tolti `formatDistanceKm` e gli export usati solo nel proprio file.
+    - Tolta da `appsettings.json` l'impostazione inutilizzata `Sources:Euregio:SourceUrl` (T006, T080).
+- [X] T137 `npm run lint` e `npm --prefix frontend run build` senza avvisi né errori.
+- [X] T138 Eseguire [quickstart.md](./quickstart.md), scenari 1–8, con lo stack reale, e annotare qui l'esito di ciascuno. Per lo scenario 8, Lighthouse Mobile: se non si può eseguire, annotarlo e misurare con le API Performance del browser come nella feature 001.
+  - Esito (2026-12-23, tra le 9:50 e le 10:10):
+    - *Scenario 1: superato.* `npm test` con codice 0: backend 247, Vitest 150, Playwright 15.
+    - *Scenario 2: superato, con una riserva.* Gradi e problemi di IT-32-BZ-03 coincidono con il CAAML originale. Nel log non ho trovato un messaggio di acquisizione riuscita: risultano solo gli errori.
+    - *Scenario 3: superato.* 75 tratti di al massimo 49,92 m; i 19 critici sono tutti coerenti con quota, esposizione e pendenza del problema.
+    - *Scenario 4: superato.* I quattro errori danno 400 con il codice atteso; Milano dà 200 con tutti i tratti `regionNotCovered`.
+    - *Scenario 5: superato dopo le correzioni sotto.*
+    - *Scenario 6: superato dopo la correzione del focus.* Non provato con un lettore di schermo.
+    - *Scenario 7: superato.* Con la fonte irraggiungibile la valutazione usa il bollettino salvato, il log riporta gli errori e i due bollettini restano nel database. La parte "dopo le 17:00" non è stata eseguita, per l'orario: la scadenza è coperta dai test `BulletinTests`, `OutingDatesServiceTests` e `RouteAssessmentServiceTests`.
+    - *Scenario 8: **LCP non soddisfatto con la 4G lenta**.* Lighthouse non è stato eseguito (non è installato). Misura sostitutiva con le API Performance: 412×823, CPU rallentata 4×, build di produzione, mediana di 5 caricamenti.
+
+      | Rete | LCP | CLS | TBT | INP (due tocchi) |
+      |---|---|---|---|---|
+      | 1,6 Mbps, 150 ms | **3160 ms** | 0 | 57 ms | 48 ms |
+      | 9 Mbps, 170 ms | 1532 ms | 0 | 72 ms | 48 ms |
+
+      L'elemento LCP è un tile della mappa. I 6 tile iniziali pesano circa 310 KB e partono dopo il codice: a 1,6 Mbps il solo trasferimento supera 1,5 s. SC-009 resta quindi aperto per le reti lente.
+  - Difetti trovati e corretti, ciascuno con il suo test:
+    - "Mostra sulla mappa" arrivava allo zoom 18, senza tile: ora il massimo è 17.
+    - I motivi dei dati mancanti non erano mostrati: aggiunto `UnavailableSegments`.
+    - Senza dati, la pagina diceva "Nessun tratto…", "Il percorso non incrocia problemi…" e "dislivello +0 m": testi corretti (contratto UI aggiornato).
+    - Rimuovendo l'ultimo punto da tastiera il focus si perdeva.
+    - All'arrivo delle date la mappa si spostava (CLS 0,292 a 9 Mbps): lo spazio ora è riservato.
+- [X] T139 Verificare SC-002 con un percorso reale di circa 30 km (tempo della prima valutazione e di quella successiva, con tile in cache) e annotare i tempi.
+  - Esito: SC-002 soddisfatto. Tempi dell'API, a cui il frontend aggiunge 500 ms di attesa:
+
+    | Percorso | Prima valutazione | Successive |
+    |---|---|---|
+    | 28,5 km, 571 tratti | 3903 ms | 39–210 ms (una volta 355 ms) |
+    | 29,6 km, 595 tratti | 1921 ms | come sopra |
+    | 25,8 km, 518 tratti | 1716 ms | come sopra |
+- [X] T140 Aggiornare [PROJECT_DOCUMENTATION.md](../../PROJECT_DOCUMENTATION.md): voce di implementazione, sezione "Stato del progetto" (stack, struttura, avvio con le nuove dipendenze di rete).
 
 ---
 

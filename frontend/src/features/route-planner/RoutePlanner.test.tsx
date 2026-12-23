@@ -202,6 +202,16 @@ describe('RoutePlanner', () => {
     expect(within(evaluation).getByRole('list', { name: 'Attribuzioni' })).toBeInTheDocument()
   })
 
+  it('explains why some segments have no data', async () => {
+    const withoutData = { ...CRITICAL_SEGMENT, index: 1, level: 'dataUnavailable', unavailabilityReason: 'terrainMissing' } as const
+    const assessment = { ...ASSESSMENT, segments: [CRITICAL_SEGMENT, withoutData] }
+    renderPlanner(vi.fn<AssessRoute>().mockResolvedValue({ kind: 'assessed', assessment }))
+    await screen.findByRole('region', { name: 'Mappa del percorso' })
+    await addPointsAtCenter(2)
+
+    expect(await screen.findByText('Dati del terreno non disponibili.')).toBeInTheDocument()
+  })
+
   it('shows the equipment after the assessment', async () => {
     renderPlanner()
     await screen.findByRole('region', { name: 'Mappa del percorso' })

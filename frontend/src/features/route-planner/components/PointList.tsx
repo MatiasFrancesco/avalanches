@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { GeoPoint } from '../api/types'
 
 type PointListProps = {
@@ -12,10 +13,20 @@ type PointListProps = {
 const COORDINATE_DECIMALS = 5
 
 export function PointList({ points, onMoveToCenter, onRemove, onAddAtCenter, onUndo, onClear }: PointListProps) {
+  const addButton = useRef<HTMLButtonElement>(null)
+
+  function removePoint(index: number) {
+    onRemove(index)
+    // Il pulsante dell'ultimo punto sparisce con lui: senza questo chi usa la tastiera perderebbe il focus.
+    if (index === points.length - 1) {
+      addButton.current?.focus()
+    }
+  }
+
   return (
     <>
       <div role="group" aria-label="Comandi del percorso">
-        <button type="button" onClick={onAddAtCenter}>
+        <button ref={addButton} type="button" onClick={onAddAtCenter}>
           Aggiungi punto al centro
         </button>
         <button type="button" onClick={onUndo}>
@@ -40,7 +51,7 @@ export function PointList({ points, onMoveToCenter, onRemove, onAddAtCenter, onU
             <button
               type="button"
               onClick={() => {
-                onRemove(index)
+                removePoint(index)
               }}
             >
               Rimuovi

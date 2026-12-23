@@ -131,6 +131,14 @@ describe('FlaggedSegments', () => {
     ).toBeInTheDocument()
     expect(screen.queryByText(/Nessun tratto del percorso/)).not.toBeInTheDocument()
   })
+
+  it('does not claim that no segment is flagged when no segment has data', () => {
+    const withoutBulletin = { level: 'dataUnavailable' as const, unavailabilityReason: 'noValidBulletin' as const }
+
+    render(<FlaggedSegments segments={[segment(0, withoutBulletin), segment(1, withoutBulletin)]} onShowOnMap={() => {}} />)
+
+    expect(screen.queryByText(/Nessun tratto del percorso/)).not.toBeInTheDocument()
+  })
 })
 
 function segment(index: number, overrides: Partial<SegmentAssessment>): SegmentAssessment {

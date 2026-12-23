@@ -79,6 +79,16 @@ describe('EquipmentPanel', () => {
     expect(screen.queryByRole('list', { name: 'Consigli' })).not.toBeInTheDocument()
   })
 
+  it('limits the no-problems message to the segments with data', () => {
+    render(<EquipmentPanel equipment={{ ...MANDATORY_ONLY, ignoresUnavailableSegments: true }} />)
+
+    expect(
+      screen.getByText(
+        "Nei tratti con dati il percorso non incrocia problemi valanghivi del bollettino: porta comunque il kit obbligatorio. L'assenza di segnalazioni non significa assenza di pericolo.",
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('shows the ignored-segments note', () => {
     render(<EquipmentPanel equipment={{ ...MANDATORY_ONLY, ignoresUnavailableSegments: true }} />)
 

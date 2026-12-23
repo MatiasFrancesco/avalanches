@@ -2,7 +2,7 @@ import type { AttentionLevel } from './api/types'
 
 // Ogni livello si distingue anche per spessore e tratteggio, non solo per colore (FR-021).
 // I colori hanno contrasto ≥ 3:1 con lo sfondo chiaro della mappa topografica.
-export type LevelStyle = {
+type LevelStyle = {
   lineStyle: 'thick-solid' | 'medium-long-dash' | 'thin-solid' | 'thin-dotted'
   color: string
   weight: number

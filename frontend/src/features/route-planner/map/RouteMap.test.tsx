@@ -97,6 +97,17 @@ describe('RouteMap', () => {
     expect(center.longitude).toBeCloseTo(11.35, 5)
   })
 
+  it('does not zoom past the last level of the background map', () => {
+    const segments = [segment(0, 'critical')]
+
+    const { container } = renderRouteMap({ segments, focusedGroup: { segments, startMeters: 0, endMeters: 50 } })
+
+    const tileLevels = [...container.querySelectorAll('img.leaflet-tile')].map((tile) =>
+      Number(new URL(tile.getAttribute('src') ?? '').pathname.split('/')[1]),
+    )
+    expect(Math.max(...tileLevels)).toBe(17)
+  })
+
   it('shows the OpenTopoMap attribution', () => {
     renderRouteMap()
 

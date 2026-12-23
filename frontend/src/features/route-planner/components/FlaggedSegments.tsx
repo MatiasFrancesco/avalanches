@@ -24,8 +24,15 @@ const GENTLE_SLOPE_NOTE = 'Il terreno è poco ripido (meno di 30°).'
 
 export function FlaggedSegments({ segments, onShowOnMap }: FlaggedSegmentsProps) {
   const groups = flaggedSegments(segments)
+  if (segments.every(isOutOfCoverage)) {
+    return <p>{OUT_OF_COVERAGE_MESSAGE}</p>
+  }
+  // Senza dati non si può dire che il percorso non incrocia problemi: il motivo è tra i "Dati non disponibili".
+  if (segments.every(isWithoutData)) {
+    return null
+  }
   if (groups.length === 0) {
-    return <p>{segments.every(isOutOfCoverage) ? OUT_OF_COVERAGE_MESSAGE : NO_FLAGGED_SEGMENTS_MESSAGE}</p>
+    return <p>{NO_FLAGGED_SEGMENTS_MESSAGE}</p>
   }
   return (
     <ul aria-label="Tratti segnalati">
@@ -107,6 +114,10 @@ function isGentleSlopeToEvaluate(segment: SegmentAssessment): boolean {
   return (
     segment.level === 'toEvaluate' && segment.terrain !== null && segment.terrain.slopeDegrees < STEEP_SLOPE_DEGREES
   )
+}
+
+function isWithoutData(segment: SegmentAssessment): boolean {
+  return segment.level === 'dataUnavailable'
 }
 
 function isOutOfCoverage(segment: SegmentAssessment): boolean {

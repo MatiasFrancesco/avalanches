@@ -5,7 +5,7 @@ export type RouteDraft = {
   points: GeoPoint[]
 }
 
-export type RouteDraftAction =
+type RouteDraftAction =
   | { type: 'addPoint'; point: GeoPoint }
   | { type: 'undoLastPoint' }
   | { type: 'movePoint'; index: number; point: GeoPoint }

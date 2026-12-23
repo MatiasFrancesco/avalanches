@@ -8,7 +8,3 @@ const KILOMETERS_FORMAT = new Intl.NumberFormat('it-IT', {
 export function formatKilometers(meters: number): string {
   return KILOMETERS_FORMAT.format(meters / METERS_PER_KILOMETER)
 }
-
-export function formatDistanceKm(meters: number): string {
-  return `km ${formatKilometers(meters)}`
-}

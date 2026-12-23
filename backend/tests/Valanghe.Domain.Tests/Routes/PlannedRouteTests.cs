@@ -28,6 +28,16 @@ public class PlannedRouteTests
     }
 
     [Fact]
+    public void OutingDate_IsThePlannedDate()
+    {
+        var start = new GeoPoint(46.5, 11.3);
+
+        var route = new PlannedRoute(OutingDate, [start, start.Offset(northMeters: 300, eastMeters: 0)]);
+
+        Assert.Equal(OutingDate, route.OutingDate);
+    }
+
+    [Fact]
     public void Length_SumsDistancesBetweenPoints()
     {
         var start = new GeoPoint(46.5, 11.3);

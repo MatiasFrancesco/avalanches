@@ -25,10 +25,10 @@ describe('RouteSummary', () => {
     expect(screen.getByText(/^5,2 km · dislivello \+164 m · quota massima 425 m/)).toBeInTheDocument()
   })
 
-  it('leaves out max elevation and highest danger when they are unknown', () => {
-    render(<RouteSummary summary={{ ...SUMMARY, maxElevationMeters: null, highestDangerLevel: null }} />)
+  it('leaves out ascent, max elevation and highest danger when no segment has data', () => {
+    render(<RouteSummary summary={{ ...SUMMARY, ascentMeters: 0, maxElevationMeters: null, highestDangerLevel: null }} />)
 
-    expect(screen.getByText('5,2 km · dislivello +912 m')).toBeInTheDocument()
+    expect(screen.getByText('5,2 km')).toBeInTheDocument()
   })
 
   it('shows counts per level', () => {

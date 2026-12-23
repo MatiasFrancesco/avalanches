@@ -29,7 +29,8 @@ La pagina iniziale della feature 001 diventa il pianificatore. Restano intestazi
 ## Disegno del percorso (FR-006, FR-007, FR-009)
 
 - **Puntatore e tocco:** un clic o un tocco sulla mappa aggiunge un punto in coda. I marcatori dei punti si trascinano.
-- **Tastiera:** la mappa riceve il focus con `Tab`; le frecce la spostano, `+` e `-` cambiano lo zoom, `Invio` aggiunge un punto sotto il mirino. "Sposta al centro della mappa" porta un punto sotto il mirino.
+- **Tastiera:** la mappa riceve il focus con `Tab`; le frecce la spostano, `+` e `-` cambiano lo zoom, `Invio` aggiunge un punto sotto il mirino. "Sposta al centro della mappa" porta un punto sotto il mirino. Quando si rimuove l'ultimo punto dell'elenco, il focus passa ad "Aggiungi punto al centro", perché il pulsante premuto non esiste più.
+- **Zoom:** la mappa non supera il livello 17, l'ultimo con tile OpenTopoMap.
 - **Valutazione automatica:** parte quando il percorso ha almeno 2 punti, e si ripete 500 ms dopo l'ultima modifica (raggruppa le modifiche ravvicinate).
 - **Messaggi di stato** (regione `aria-live`):
 
@@ -56,7 +57,7 @@ La pagina iniziale della feature 001 diventa il pianificatore. Restano intestazi
 
 ## Riepilogo (FR-019)
 
-"{lunghezza} km · dislivello +{d} m · quota massima {q} m · grado più alto {n} – {etichetta}", seguito dal conteggio dei tratti per livello.
+"{lunghezza} km · dislivello +{d} m · quota massima {q} m · grado più alto {n} – {etichetta}", seguito dal conteggio dei tratti per livello. Se nessun tratto ha dati, si mostrano solo la lunghezza e il conteggio: un dislivello di 0 m sarebbe falso.
 
 ## Tratti segnalati (FR-013, FR-018)
 
@@ -71,9 +72,11 @@ La pagina iniziale della feature 001 diventa il pianificatore. Restano intestazi
   - se `isDiffuseHighDanger`: "Con grado {n} il pericolo è diffuso anche dove il bollettino non indica problemi specifici.";
   - se la pendenza è < 30° in un tratto "da valutare": "Il terreno è poco ripido (meno di 30°).";
   - pulsante "Mostra sulla mappa", che centra la mappa sul tratto e lo evidenzia.
-- Nessun tratto segnalato: "Nessun tratto del percorso rientra nei problemi valanghivi del bollettino. Questo non significa assenza di pericolo."
+- Nessun tratto segnalato: "Nessun tratto del percorso rientra nei problemi valanghivi del bollettino. Questo non significa assenza di pericolo." Il messaggio non compare se nessun tratto ha dati.
 
 ## Dati non disponibili (FR-012, Principio V)
+
+Se almeno un tratto è `dataUnavailable`, la lista "Dati non disponibili" mostra una volta sola ogni motivo presente:
 
 | `unavailabilityReason` | Testo |
 |---|---|
@@ -98,6 +101,7 @@ Se nessun tratto è nell'area coperta: "Il percorso è fuori dalla zona coperta 
 - "Consigliata": ogni oggetto con "per: {problemi}" (es. "Zaino airbag — per: neve ventata, strati deboli persistenti").
 - "Consigli": i consigli senza oggetto (es. valanghe di slittamento).
 - Nessun problema: "Il percorso non incrocia problemi valanghivi del bollettino: porta comunque il kit obbligatorio. L'assenza di segnalazioni non significa assenza di pericolo."
+- Nessun problema e `ignoresUnavailableSegments`: lo stesso testo inizia con "Nei tratti con dati il percorso non incrocia problemi valanghivi del bollettino: …".
 - Se `ignoresUnavailableSegments`: "I suggerimenti non tengono conto dei tratti senza dati."
 
 ## Disclaimer e limiti (FR-022)

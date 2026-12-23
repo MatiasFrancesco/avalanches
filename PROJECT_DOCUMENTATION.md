@@ -8,11 +8,12 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) in implementazione sul branch `002-route-avalanche-risk`: fasi 1–4 completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare). Resta la fase di rifinitura (README, Clean Code, quickstart completo, SC-002) |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) implementata sul branch `002-route-avalanche-risk`, da unire a `main`: tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
+| Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
 | Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/features/route-planner/`, `src/shared/ui/`, `e2e/` (con `fixtures/`) |
-| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
+| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript · Leaflet per la mappa |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
 | Estensioni Spec Kit | `git` (branching per feature), `bug` (triage dei bug) |
@@ -42,6 +43,24 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-23 — Feature 002, fase 5: rifinitura e validazione
+- **Tipo:** Feature (implementazione, fase 5 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T135–T140, con gli esiti di ogni scenario) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Dati mancanti:** la pagina mostra il motivo dei tratti senza dati (`UnavailableSegments`). Se nessun tratto ha dati, non afferma più che il percorso è senza segnalazioni né mostra un dislivello di 0 m.
+  - **Mappa:** lo zoom massimo è 17, l'ultimo livello con tile OpenTopoMap.
+  - **Tastiera:** rimosso l'ultimo punto, il focus passa ad "Aggiungi punto al centro".
+  - **Stabilità della pagina:** su mobile lo spazio di date e bollettino è riservato, quindi la mappa non si sposta quando arrivano.
+  - **Clean Code:** funzioni più piccole in `RegionForecast`, `PlannedRoute.OutingDate` esposta, `TitledList` condivisa, tolti codice, export e impostazioni inutilizzati.
+  - **README:** configurazione, rete richiesta, fonti dei dati e attribuzioni.
+- **Perché:** la prova con i dati reali ha mostrato difetti che i test non coprivano. I testi senza dati erano i più gravi: potevano far credere sicuro un percorso non valutato.
+- **Verifica:**
+  - backend 247, Vitest 150, Playwright 15; lint e build senza avvisi;
+  - quickstart 1–7 superati (non eseguita la parte dello scenario 7 dopo le 17:00, coperta dai test);
+  - SC-002 soddisfatto: al massimo 3,9 s per la prima valutazione di circa 30 km.
+- **Resta aperto:** SC-009 con la 4G lenta. LCP 3,2 s contro la soglia di 2,5 s, per il peso dei tile della mappa; a 9 Mbps è 1,5 s. CLS e INP sono nelle soglie. Lighthouse non è stato eseguito.
+- **File principali:** `frontend/src/features/route-planner/`, `frontend/e2e/layout.spec.ts`, `backend/src/Valanghe.Domain/`, `backend/src/Valanghe.Application/Routes/RouteAssessmentService.cs`, `backend/src/Valanghe.Api/appsettings.json`, `README.md`, `specs/002-route-avalanche-risk/contracts/ui-route-planner.md`.
 
 ### 2026-12-22 — Feature 002, fase 4 (US2): attrezzatura da portare
 - **Tipo:** Feature (implementazione, fase 4 di 5)

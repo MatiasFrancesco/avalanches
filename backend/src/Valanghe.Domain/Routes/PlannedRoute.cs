@@ -23,9 +23,11 @@ public sealed class PlannedRoute
             throw new RouteValidationException(RouteTooLongCode, "Il percorso non può superare i 30 km.");
         }
 
-        _ = outingDate;
+        OutingDate = outingDate;
         Points = points;
     }
+
+    public DateOnly OutingDate { get; }
 
     public IReadOnlyList<GeoPoint> Points { get; }
 

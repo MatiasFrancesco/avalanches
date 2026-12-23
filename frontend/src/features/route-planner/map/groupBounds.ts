@@ -1,6 +1,6 @@
 import type { FlaggedGroup } from '../flaggedSegments'
 
-export type Bounds = [[number, number], [number, number]]
+type Bounds = [[number, number], [number, number]]
 
 export function groupBounds(group: FlaggedGroup): Bounds {
   const points = group.segments.flatMap((segment) => [segment.start, segment.end])

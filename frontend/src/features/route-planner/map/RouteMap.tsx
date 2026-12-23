@@ -9,7 +9,7 @@ import { LEVEL_STYLES } from '../levelStyles'
 import { groupBounds } from './groupBounds'
 import { INITIAL_MAP_CENTER } from './initialMapView'
 import { mapClickHandler, markerDragEndHandler } from './mapEventHandlers'
-import { MAP_ATTRIBUTION, TILE_URL } from './mapTiles'
+import { MAP_ATTRIBUTION, MAX_TILE_ZOOM, TILE_URL } from './mapTiles'
 
 type RouteMapProps = {
   onAddPoint: (point: GeoPoint) => void
@@ -43,7 +43,7 @@ export function RouteMap({
   return (
     <div className="route-map">
       <MapContainer center={toLatLng(INITIAL_MAP_CENTER)} zoom={INITIAL_ZOOM} renderer={renderer} className="route-map__map">
-        <TileLayer url={TILE_URL} attribution={MAP_ATTRIBUTION} />
+        <TileLayer url={TILE_URL} attribution={MAP_ATTRIBUTION} maxZoom={MAX_TILE_ZOOM} />
         <AccessibleMapContainer />
         <AddPointOnClickOrEnter onAddPoint={onAddPoint} />
         <ReportCenter onCenterChange={onCenterChange} />

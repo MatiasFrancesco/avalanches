@@ -9,8 +9,10 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Date e bollettino arrivano dopo la mappa: senza la loro altezza riservata la spingerebbero in basso (CLS). */
 .route-planner__setup {
   grid-area: setup;
+  min-height: 19rem;
   min-width: 0;
 }
 

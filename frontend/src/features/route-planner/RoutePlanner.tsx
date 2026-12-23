@@ -10,6 +10,7 @@ import { Legend } from './components/Legend'
 import { OutingDatePicker } from './components/OutingDatePicker'
 import { PointList } from './components/PointList'
 import { RouteSummary } from './components/RouteSummary'
+import { UnavailableSegments } from './components/UnavailableSegments'
 import type { FlaggedGroup } from './flaggedSegments'
 import { INITIAL_MAP_CENTER } from './map/initialMapView'
 import { routeDraftReducer } from './routeDraftReducer'
@@ -112,6 +113,7 @@ function RouteEvaluation({ assessment, onShowOnMap }: RouteEvaluationProps) {
         <>
           <RouteSummary summary={assessed.summary} />
           <FlaggedSegments segments={assessed.segments} onShowOnMap={onShowOnMap} />
+          <UnavailableSegments segments={assessed.segments} />
         </>
       )}
       <Legend />

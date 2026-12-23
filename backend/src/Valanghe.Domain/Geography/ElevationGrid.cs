@@ -2,7 +2,7 @@ namespace Valanghe.Domain.Geography;
 
 public sealed class ElevationGrid
 {
-    private const int PointCount = 9;
+    public const int PointCount = 9;
 
     public ElevationGrid(IReadOnlyList<double> elevations, double spacing)
     {

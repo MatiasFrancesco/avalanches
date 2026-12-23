@@ -1,15 +1,16 @@
-import { useId } from 'react'
 import type { AvalancheProblemType, Equipment } from '../api/types'
 import { formatEquipmentItem } from '../formatting/equipmentItem'
 import { formatProblemType } from '../formatting/problemType'
+import { TitledList } from './TitledList'
 
 type EquipmentPanelProps = {
   equipment: Equipment
 }
 
-const NO_PROBLEMS =
-  "Il percorso non incrocia problemi valanghivi del bollettino: porta comunque il kit obbligatorio. L'assenza di segnalazioni non significa assenza di pericolo."
-
+const CARRY_MANDATORY_KIT =
+  "porta comunque il kit obbligatorio. L'assenza di segnalazioni non significa assenza di pericolo."
+const NO_PROBLEMS = `Il percorso non incrocia problemi valanghivi del bollettino: ${CARRY_MANDATORY_KIT}`
+const NO_PROBLEMS_WHERE_ASSESSED = `Nei tratti con dati il percorso non incrocia problemi valanghivi del bollettino: ${CARRY_MANDATORY_KIT}`
 const IGNORED_SEGMENTS = 'I suggerimenti non tengono conto dei tratti senza dati.'
 
 export function EquipmentPanel({ equipment }: EquipmentPanelProps) {
@@ -28,27 +29,8 @@ export function EquipmentPanel({ equipment }: EquipmentPanelProps) {
         title="Consigli"
         items={equipment.advice.map(({ text, motivatedBy }) => `${formatProblemType(motivatedBy)}: ${text}`)}
       />
-      {!hasProblems && <p>{NO_PROBLEMS}</p>}
+      {!hasProblems && <p>{equipment.ignoresUnavailableSegments ? NO_PROBLEMS_WHERE_ASSESSED : NO_PROBLEMS}</p>}
       {equipment.ignoresUnavailableSegments && <p>{IGNORED_SEGMENTS}</p>}
-    </>
-  )
-}
-
-function TitledList({ title, items }: { title: string; items: readonly string[] }) {
-  const headingId = useId()
-
-  if (items.length === 0) {
-    return null
-  }
-
-  return (
-    <>
-      <h3 id={headingId}>{title}</h3>
-      <ul aria-labelledby={headingId}>
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
     </>
   )
 }

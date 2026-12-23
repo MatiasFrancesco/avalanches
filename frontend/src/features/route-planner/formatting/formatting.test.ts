@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatAspects } from './aspects'
 import { formatDangerLevel } from './dangerLevel'
 import { formatDayPeriod } from './dayPeriod'
-import { formatDistanceKm } from './distance'
+import { formatKilometers } from './distance'
 import { formatElevationBand } from './elevationBand'
 import { formatEquipmentItem } from './equipmentItem'
 import { formatLevel } from './level'
@@ -77,9 +77,9 @@ describe('formatProblemType', () => {
   })
 })
 
-describe('formatDistanceKm', () => {
+describe('formatKilometers', () => {
   it('shows meters as kilometers with one decimal and a comma', () => {
-    expect(formatDistanceKm(1234)).toBe('km 1,2')
+    expect(formatKilometers(1234)).toBe('1,2')
   })
 })
 

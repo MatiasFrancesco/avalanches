@@ -14,7 +14,6 @@ public sealed class RouteAssessmentService(
     TimeProvider timeProvider)
 {
     private const double GridSpacingMeters = 10;
-    private const int GridPointCount = 9;
 
     public async Task<RouteAssessment> AssessAsync(
         DateOnly outingDate,
@@ -29,7 +28,7 @@ public sealed class RouteAssessmentService(
             : await AssessSegmentsAsync(route.Segments(), bulletin, cancellationToken);
 
         return new RouteAssessment(
-            outingDate,
+            route.OutingDate,
             bulletin,
             segmentAssessments,
             RouteSummary.From(route.Length, segmentAssessments),
@@ -85,7 +84,7 @@ public sealed class RouteAssessmentService(
             .ToList();
         var elevations = await terrain.GetElevationsAsync(gridPoints, cancellationToken);
 
-        return [.. elevations.Chunk(GridPointCount).Select(ToTerrainSample)];
+        return [.. elevations.Chunk(ElevationGrid.PointCount).Select(ToTerrainSample)];
     }
 
     private static TerrainSample? ToTerrainSample(double?[] gridElevations) =>

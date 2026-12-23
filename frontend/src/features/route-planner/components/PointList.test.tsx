@@ -37,6 +37,14 @@ describe('PointList', () => {
     expect(onRemove).toHaveBeenCalledWith(1)
   })
 
+  it('moves the focus to the route commands when the last point is removed', async () => {
+    renderPointList()
+
+    await userEvent.click(within(secondItem()).getByRole('button', { name: 'Rimuovi' }))
+
+    expect(screen.getByRole('button', { name: 'Aggiungi punto al centro' })).toHaveFocus()
+  })
+
   it('route commands call add at center, undo and clear', async () => {
     const commands = { onAddAtCenter: vi.fn(), onUndo: vi.fn(), onClear: vi.fn() }
     renderPointList(commands)
