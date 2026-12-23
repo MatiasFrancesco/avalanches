@@ -31,6 +31,14 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 - `.claude/settings.json`: hook di Claude Code che attivano Probity
 - `.claude/hooks/probity-powershell.mjs`: ponte che sottopone a Probity anche i comandi PowerShell
 
+## Da fare
+
+- [ ] **Velocizzare la comparsa della mappa con la 4G lenta** (SC-009 della feature 002).
+  - Oggi: LCP 3,2 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,5 s. Misure e metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
+  - Causa: l'elemento LCP è un tile della mappa. I 6 tile iniziali pesano circa 310 KB e partono solo dopo il codice della pagina e poi quello della mappa.
+  - Idee da valutare: precaricare il codice della mappa e aprire prima la connessione ai tile (stima: aiuta, ma da solo non basta); caricare meno tile o tile più leggeri all'apertura.
+  - Fatto quando: LCP ≤ 2,5 s nella stessa misura o in Lighthouse Mobile, senza peggiorare CLS e INP.
+
 ## Registro modifiche
 
 Le voci più recenti vanno in cima. Formato:
@@ -43,6 +51,13 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-23 — Sezione "Da fare" nella documentazione
+- **Tipo:** Fix puntuale (documentazione)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T138, scenario 8) · branch `002-route-avalanche-risk`
+- **Cosa:** nuova sezione "Da fare" in questo file, con la prima voce: la comparsa della mappa con la 4G lenta (SC-009).
+- **Perché:** il lavoro è rimandato e non deve andare perso.
+- **File principali:** `PROJECT_DOCUMENTATION.md`.
 
 ### 2026-12-23 — Feature 002, fase 5: rifinitura e validazione
 - **Tipo:** Feature (implementazione, fase 5 di 5)
