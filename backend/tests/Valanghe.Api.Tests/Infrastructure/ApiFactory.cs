@@ -8,9 +8,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 {
     private const string UnusedConnectionString = "Host=localhost;Database=valanghe;Username=valanghe;Password=unused";
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Development");
-        builder.UseSetting(PostgresApiFactory.ConnectionStringKey, UnusedConnectionString);
-    }
+    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+        PostgresApiFactory.ConfigureTestHost(builder, UnusedConnectionString);
 }

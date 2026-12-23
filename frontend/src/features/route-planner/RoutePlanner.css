@@ -1,0 +1,46 @@
+/* Contratto UI, "Requisiti trasversali": pannelli sotto la mappa sotto i 768 px, accanto da 768 px in su. */
+.route-planner {
+  display: grid;
+  gap: 1rem;
+  grid-template-areas:
+    'setup'
+    'map'
+    'panels';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Date e bollettino arrivano dopo la mappa: senza la loro altezza riservata la spingerebbero in basso (CLS). */
+.route-planner__setup {
+  grid-area: setup;
+  min-height: 19rem;
+  min-width: 0;
+}
+
+/* Lo spazio della mappa è riservato prima che Leaflet si carichi (CLS). */
+.route-planner__map {
+  grid-area: map;
+  height: 60vh;
+  min-height: 20rem;
+}
+
+.route-planner__panels {
+  grid-area: panels;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .route-planner {
+    align-items: start;
+    grid-template-areas:
+      'map setup'
+      'map panels';
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .route-planner__map {
+    height: 80vh;
+    position: sticky;
+    top: 1rem;
+  }
+}

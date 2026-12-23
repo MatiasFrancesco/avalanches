@@ -8,11 +8,12 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) implementata sul branch `001-project-skeleton`: backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Restano Lighthouse in modalità Mobile (SC-008) e il merge su `main`. Le regole di architettura di Domain e Application sono rinviate alla prima feature che li popola |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) implementata sul branch `002-route-avalanche-risk`, da unire a `main`: tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
+| Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
-| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Api.Tests, Infrastructure.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/shared/ui/`, `e2e/` |
-| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript |
+| Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/features/route-planner/`, `src/shared/ui/`, `e2e/` (con `fixtures/`) |
+| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript · Leaflet per la mappa |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
 | Estensioni Spec Kit | `git` (branching per feature), `bug` (triage dei bug) |
@@ -30,6 +31,14 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 - `.claude/settings.json`: hook di Claude Code che attivano Probity
 - `.claude/hooks/probity-powershell.mjs`: ponte che sottopone a Probity anche i comandi PowerShell
 
+## Da fare
+
+- [ ] **Velocizzare la comparsa della mappa con la 4G lenta** (SC-009 della feature 002).
+  - Oggi: LCP 3,2 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,5 s. Misure e metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
+  - Causa: l'elemento LCP è un tile della mappa. I 6 tile iniziali pesano circa 310 KB e partono solo dopo il codice della pagina e poi quello della mappa.
+  - Idee da valutare: precaricare il codice della mappa e aprire prima la connessione ai tile (stima: aiuta, ma da solo non basta); caricare meno tile o tile più leggeri all'apertura.
+  - Fatto quando: LCP ≤ 2,5 s nella stessa misura o in Lighthouse Mobile, senza peggiorare CLS e INP.
+
 ## Registro modifiche
 
 Le voci più recenti vanno in cima. Formato:
@@ -42,6 +51,241 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-23 — Sezione "Da fare" nella documentazione
+- **Tipo:** Fix puntuale (documentazione)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T138, scenario 8) · branch `002-route-avalanche-risk`
+- **Cosa:** nuova sezione "Da fare" in questo file, con la prima voce: la comparsa della mappa con la 4G lenta (SC-009).
+- **Perché:** il lavoro è rimandato e non deve andare perso.
+- **File principali:** `PROJECT_DOCUMENTATION.md`.
+
+### 2026-12-23 — Feature 002, fase 5: rifinitura e validazione
+- **Tipo:** Feature (implementazione, fase 5 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T135–T140, con gli esiti di ogni scenario) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Dati mancanti:** la pagina mostra il motivo dei tratti senza dati (`UnavailableSegments`). Se nessun tratto ha dati, non afferma più che il percorso è senza segnalazioni né mostra un dislivello di 0 m.
+  - **Mappa:** lo zoom massimo è 17, l'ultimo livello con tile OpenTopoMap.
+  - **Tastiera:** rimosso l'ultimo punto, il focus passa ad "Aggiungi punto al centro".
+  - **Stabilità della pagina:** su mobile lo spazio di date e bollettino è riservato, quindi la mappa non si sposta quando arrivano.
+  - **Clean Code:** funzioni più piccole in `RegionForecast`, `PlannedRoute.OutingDate` esposta, `TitledList` condivisa, tolti codice, export e impostazioni inutilizzati.
+  - **README:** configurazione, rete richiesta, fonti dei dati e attribuzioni.
+- **Perché:** la prova con i dati reali ha mostrato difetti che i test non coprivano. I testi senza dati erano i più gravi: potevano far credere sicuro un percorso non valutato.
+- **Verifica:**
+  - backend 247, Vitest 150, Playwright 15; lint e build senza avvisi;
+  - quickstart 1–7 superati (non eseguita la parte dello scenario 7 dopo le 17:00, coperta dai test);
+  - SC-002 soddisfatto: al massimo 3,9 s per la prima valutazione di circa 30 km.
+- **Resta aperto:** SC-009 con la 4G lenta. LCP 3,2 s contro la soglia di 2,5 s, per il peso dei tile della mappa; a 9 Mbps è 1,5 s. CLS e INP sono nelle soglie. Lighthouse non è stato eseguito.
+- **File principali:** `frontend/src/features/route-planner/`, `frontend/e2e/layout.spec.ts`, `backend/src/Valanghe.Domain/`, `backend/src/Valanghe.Application/Routes/RouteAssessmentService.cs`, `backend/src/Valanghe.Api/appsettings.json`, `README.md`, `specs/002-route-avalanche-risk/contracts/ui-route-planner.md`.
+
+### 2026-12-22 — Feature 002, fase 4 (US2): attrezzatura da portare
+- **Tipo:** Feature (implementazione, fase 4 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T124–T134 e checkpoint) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain:** `EquipmentList.For(tratti)` dà sempre il kit obbligatorio (ARTVA, pala, sonda). In base ai problemi incrociati aggiunge:
+    - zaino airbag e casco per neve fresca, neve ventata e strati deboli persistenti;
+    - lampada frontale per la neve bagnata;
+    - un consiglio senza oggetto per le valanghe di slittamento.
+    
+    Ogni suggerimento compare una volta con tutti i problemi che lo motivano; un flag segnala se il percorso ha tratti senza dati. La tabella è un dato del Domain (research R10).
+  - **Application e Api:** `RouteAssessment.Equipment` e `EquipmentDto` nella risposta di `POST /api/route-assessments`.
+  - **Frontend:** regione "Attrezzatura" con le liste "Obbligatoria", "Consigliata" ("Zaino airbag — per: neve ventata") e "Consigli". Se il percorso non incrocia problemi, compare un messaggio; se alcuni tratti non hanno dati, una nota. Test end-to-end con la fixture aggiornata.
+- **Perché:** US2. L'utente sa cosa portare e perché, sempre con il kit obbligatorio.
+- **Difetto corretto:** nel documento OpenAPI tutti gli enum risultavano `integer`, mentre l'API li invia come stringhe camelCase.
+  - Causa: il generatore legge le opzioni JSON HTTP, non quelle dei controller.
+  - Correzione: le due configurazioni condividono lo stesso convertitore, e `EnumAsStringSchemaTransformer` aggiunge `type: string`.
+- **Verifica:**
+  - backend 246, Vitest 142, Playwright 14; lint senza avvisi;
+  - attrezzatura controllata con lo stack reale.
+- **File principali:** `backend/src/Valanghe.Domain/Routes/Equipment*.cs`, `backend/src/Valanghe.Api/Dtos/EquipmentDto.cs`, `backend/src/Valanghe.Api/OpenApi/`, `backend/src/Valanghe.Api/Program.cs`, `frontend/src/features/route-planner/components/EquipmentPanel.tsx`, `frontend/src/features/route-planner/formatting/equipmentItem.ts`.
+
+### 2026-12-22 — Feature 002, fase 3 (US1), parte frontend: pianificatore del percorso
+- **Tipo:** Feature (implementazione, fase 3 di 5, parte frontend)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T087–T123 e checkpoint) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Pagina principale:** è il pianificatore (`features/route-planner/RoutePlanner.tsx`). Restano intestazione, stato del servizio e disclaimer della feature 001.
+  - **Componenti:**
+    - scelta della data dell'uscita e informazioni sul bollettino (fonte, licenza, validità, "scaduto");
+    - mappa Leaflet/OpenTopoMap caricata in modo pigro. Si aggiunge un punto con un clic o con `Invio` al centro, indicato dal mirino; i marcatori si trascinano; i tratti hanno colore, spessore e tratteggio diversi per livello; il gruppo selezionato ha un alone ed è centrato;
+    - elenco dei punti con comandi da tastiera: aggiungi al centro, sposta al centro, rimuovi, annulla, cancella;
+    - valutazione: stato annunciato (`aria-live`), riepilogo, conteggi per livello, legenda, tratti segnalati con spiegazione completa e "Mostra sulla mappa", limite sui pendii sovrastanti, attribuzioni.
+  - **Logica:**
+    - `routeDraftReducer` per i punti e la data;
+    - `useRouteAssessment` rivaluta dopo 500 ms e annulla la richiesta precedente;
+    - client `fetchOutingDates` e `assessRoute`;
+    - formattatori in italiano.
+  - **Layout:** da 768 px in su la mappa sta a sinistra e i pannelli a destra; sotto i 768 px, colonna unica. Lo spazio della mappa è riservato (CLS).
+  - **End-to-end:**
+    - `layout.spec.ts` e `route-planner.spec.ts`: mouse, trascinamento, solo tastiera, percorso troppo lungo, axe WCAG 2.1 A/AA;
+    - `home.spec.ts` aggiornato;
+    - API e tile intercettate (`e2e/fixtures/`).
+- **Perché:** US1 (MVP). L'utente disegna un percorso e vede dove il bollettino del giorno rende rilevante il rischio, e perché.
+- **Scostamenti e difetti corretti** (dettagli nelle note "Esito" di tasks.md):
+  - i link dell'attribuzione di Leaflet sono ora sottolineati: axe li segnalava con le tile vere (WCAG 1.4.1);
+  - le prove con lo stack reale hanno mostrato quote, dislivello e pendenze con i decimali: ora si mostrano interi;
+  - le stesse prove hanno mostrato l'alone di "Mostra sulla mappa" sopra i tratti: ora va sotto;
+  - il trascinamento non si simula in jsdom: si verifica con l'end-to-end.
+- **Verifica:**
+  - Vitest 133/133, Playwright 13/13, backend 233/233; lint, tsc e build puliti;
+  - scenari 2, 3, 5 e 6 del quickstart provati con lo stack reale.
+- **File principali:** `frontend/src/features/route-planner/`, `frontend/src/app/App.tsx`, `frontend/src/main.tsx`, `frontend/e2e/`.
+
+### 2026-12-22 — Feature 002, fase 3 (US1), parte backend: valutazione del percorso ed endpoint
+- **Tipo:** Feature (implementazione, fase 3 di 5, parte backend)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T061–T086) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain (Routes):**
+    - `PlannedRoute` divide il percorso in tratti di al massimo 50 m e rifiuta percorsi con meno di 2 punti o più lunghi di 30 km;
+    - `OutingDatePolicy` ammette oggi e domani e propone domani se il suo bollettino è pubblicato;
+    - `SegmentAssessment` è "valutato" oppure "dati non disponibili" con un motivo, e mai entrambi;
+    - `RouteSummary` riporta lunghezza, dislivello positivo, quota massima, grado più alto e conteggi per livello;
+    - `BulletinSource.BulletinPageFor` dà il link al bollettino originale.
+  - **Application:**
+    - `RouteAssessmentService` cerca il bollettino valido, localizza ogni tratto, campiona il terreno con una sola richiesta e classifica ogni tratto. Raccoglie anche le attribuzioni dei servizi valanghe attraversati e del terreno;
+    - `OutingDatesService` restituisce le date dell'uscita;
+    - `BulletinCalendar` calcola la data di oggi nel fuso Europe/Rome, condivisa con l'acquisizione.
+  - **Infrastructure:** modello del terreno Mapterhorn:
+    - decodifica le tile Terrarium WebP con SkiaSharp e interpola in modo bilineare;
+    - scarica in parallelo le tile distinte;
+    - tiene una cache dedicata limitata a `Terrain:CacheSizeTiles`;
+    - una tile assente (404) diventa "dato mancante".
+  - **Api:**
+    - `GET /api/outing-dates` e `POST /api/route-assessments` con i DTO del contratto;
+    - errori 400 `application/problem+json` con `errorCode` (`route-too-short`, `route-too-long`, `outing-date-not-allowed`, `invalid-coordinates`) tramite `RouteValidationExceptionHandler`.
+- **Scostamenti** (dettagli nelle note "Esito" di tasks.md):
+  - `equipment` manca ancora nella risposta (deviazione prevista, la chiude US2);
+  - l'attribuzione della mappa resta al frontend;
+  - lo User-Agent del terreno è coperto dal test dei default HTTP;
+  - sono stati aggiunti test per il download parallelo, il limite della cache e l'attribuzione del terreno.
+- **Verifica:** `dotnet test --solution Valanghe.slnx`: 233/233 verdi.
+- **Perché:** è il motore della storia US1: dato un percorso e una data, ogni tratto riceve il livello di attenzione con il suo perché.
+- **File principali:** `backend/src/Valanghe.Domain/Routes/`, `backend/src/Valanghe.Application/{Routes,Bulletins/BulletinCalendar.cs}`, `backend/src/Valanghe.Infrastructure/Sources/Mapterhorn/`, `backend/src/Valanghe.Api/{Controllers,Dtos,ErrorHandling}/`, `backend/tests/*`
+
+### 2026-12-22 — Feature 002, fase 2: fondamenta (bollettini, micro-regioni, acquisizione)
+- **Tipo:** Feature (implementazione, fase 2 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T009–T060) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - **Domain:** contesti Bulletins (bollettino, previsione per micro-regione con la regola R9 in `RegionForecast.Assess`, gradi di pericolo, problemi valanghivi, fasce di quota, mattina/pomeriggio) e Regions (micro-regioni). Il kernel condiviso Geography contiene `GeoPoint` e `Aspect`; `Aspect` è stato spostato qui perché serve sia ai bollettini sia al terreno;
+  - **Application:** porte (`IBulletinSource`, `IBulletinRepository`, `IMicroRegionSource`, `IMicroRegionRepository`, `IMicroRegionLocator`) e servizi di acquisizione di bollettini (oggi e domani) e micro-regioni;
+  - **Infrastructure:**
+    - traduttore CAAML v6 dell'Euregio e sorgente HTTP;
+    - sorgente delle micro-regioni EAWS (solo i poligoni in vigore);
+    - locator con indice spaziale STRtree;
+    - persistenza PostgreSQL (`bulletins` con previsioni in `jsonb`, `micro_regions`) e prima migrazione `InitialBulletinsAndRegions`;
+    - worker in background ogni 15 minuti;
+    - `DatabaseMigrator` attivo con `Database:MigrateOnStartup`;
+  - registrazioni DI per area, con User-Agent `Valanghe-demo/1.0` e timeout di 10 s su tutti i client HTTP;
+  - test di architettura su Domain e Application: 5 regole, caratterizzazioni già rispettate;
+  - nei test dell'API l'host non avvia worker e migrazioni, così nessun test chiama le fonti reali o un database locale;
+  - `.editorconfig`: CA1822 abbassato a `suggestion` (decisione dell'utente) e cartella `Migrations` marcata come codice generato, perché non si modifica a mano.
+- **Scostamenti dal piano** (dettagli nelle note "Esito" di tasks.md):
+  - il locator è asincrono;
+  - la persistenza usa record dedicati e un DTO `jsonb` invece del complex type `ToJson()`;
+  - i repository usano `IDbContextFactory` e sono singleton, quindi il worker non apre uno scope per giro;
+  - `acquired_at` è omesso (YAGNI).
+- **Verifica:**
+  - `dotnet test --solution Valanghe.slnx`: 177/177 verdi.
+  - Con l'API avviata sul database di sviluppo, al primo avvio compaiono 118 micro-regioni (v9.6.0) e il bollettino Euregio di oggi con 92 previsioni.
+- **Nota operativa:** il container `valanghe-db-1` aveva perso l'inoltro della porta 5433; ricrearlo (`docker compose up -d --force-recreate db`) lo ripristina senza perdere i dati del volume.
+- **Perché:** sono le fondamenta che servono a tutte le storie utente: bollettino del giorno sempre disponibile e localizzazione di un punto nella sua micro-regione.
+- **File principali:** `backend/src/Valanghe.Domain/{Bulletins,Regions,Geography}/`, `backend/src/Valanghe.Application/{Bulletins,Regions}/`, `backend/src/Valanghe.Infrastructure/{Sources,Persistence,Repositories,Ingestion}/`, `backend/src/Valanghe.Infrastructure/DependencyInjection.cs`, `backend/tests/*`, `.editorconfig`
+
+### 2026-12-22 — Feature 002, fase 1: setup
+- **Tipo:** Feature (implementazione, fase 1 di 5)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` (T001–T008) · branch `002-route-avalanche-risk`
+- **Cosa:**
+  - pacchetti nuovi in `Directory.Packages.props`: EF Core con Npgsql 10.0.4, NetTopologySuite 2.6.0 e GeoJSON4STJ 4.0.0, SkiaSharp 3.119.4, `Microsoft.Extensions.*` 10.0.16 (Http, Caching.Memory, Logging.Abstractions, Hosting.Abstractions). Le versioni 11.x esistono ma sono per .NET 11;
+  - progetti di test nuovi `Valanghe.Domain.Tests` e `Valanghe.Application.Tests`, aggiunti alla soluzione;
+  - `dotnet-ef` 10.0.16 come tool locale (`.config/dotnet-tools.json`);
+  - impostazioni delle fonti in `appsettings.json` (Euregio, micro-regioni EAWS al tag fissato v9.6.0, terreno Mapterhorn, intervallo di acquisizione, User-Agent `Valanghe-demo/1.0`); migrazioni all'avvio in Development;
+  - frontend: `leaflet` 1.9.4, `react-leaflet` 5.0.0, `@types/leaflet`.
+- **Scoperta:** nel repository eaws-regions le date di validità dei poligoni si chiamano `start_date` ed `end_date`; corretti research R5 e i task T042–T043.
+- **Perché:** preparare dipendenze e progetti per il TDD della feature, senza ancora codice.
+- **File principali:** `backend/Directory.Packages.props`, `backend/Valanghe.slnx`, i `.csproj`, `backend/src/Valanghe.Api/appsettings*.json`, `.config/dotnet-tools.json`, `frontend/package.json`
+
+### 2026-12-22 — Analisi di coerenza della feature 002 e correzioni
+- **Tipo:** Feature (fase di analisi)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** `/speckit-analyze` ha trovato 1 problema critico, 3 alti e 7 medi; l'utente ha approvato le correzioni.
+  - **TDD (critico):** clic, trascinamento e centratura della mappa passano in moduli puri con i loro test (T115–T116); il CSS del layout nasce da un test end-to-end che fallisce (`at 1024 px the panels are beside the map`, T119–T120).
+  - **Test:** corretto il valore atteso della distanza in T011 (1° di latitudine = 111 194,9 m); aggiunte ai task Green le citazioni dei campi vincolati del data model.
+  - **Validità del bollettino:** `IsValidAt` diventa `IsExpiredAt`; un bollettino pubblicato prima dell'inizio della validità non è scaduto. Nel contratto `isCurrentlyValid` diventa `isExpired`.
+  - **Fasce di quota:** limiti numerici inclusi; se nessun grado copre la quota del tratto, il motivo è `noRating` (`RegionForecast.IsRatedAt`).
+  - **Mattina e pomeriggio:** nuovo `TerrainAssessment.DangerLevelPeriod` e `dangerLevelPeriod` nel contratto, per dire in quale parte della giornata vale il grado (FR-014).
+  - **Accessibilità:** i test axe bloccano tutte le violazioni WCAG 2.1 A e AA, come chiede SC-008, anche in `home.spec.ts`.
+  - **Altro:** deviazione temporanea dichiarata per `equipment` in US1 (chiusa da T128); voce del registro a ogni checkpoint di fase; test di architettura per Geography.
+- **Decisione dell'utente:** confermato il nucleo condiviso **Geography** (`GeoPoint`, `ElevationGrid`, `TerrainSample`), registrato nel Constitution Check del piano.
+- **Rinviato:** emendamento PATCH della constitution (`IClock` → `TimeProvider`, elenco dei bounded context), da fare con `/speckit-constitution`; i 7 punti di gravità LOW dell'analisi non sono stati applicati.
+- **Perché:** eliminare le incoerenze prima di `/speckit-implement`, in particolare i passi che Probity avrebbe bloccato.
+- **File principali:** `tasks.md`, `data-model.md`, `plan.md`, `contracts/openapi.yaml`, `contracts/ui-route-planner.md`, `quickstart.md`
+
+### 2026-12-22 — Task della feature 002: rischio valanghe lungo un percorso
+- **Tipo:** Feature (fase dei task)
+- **Riferimenti:** `specs/002-route-avalanche-risk/tasks.md` · branch `002-route-avalanche-risk`
+- **Cosa:** generati 140 task in 5 fasi:
+  - Setup (8): pacchetti, progetti di test di Domain e Application, `dotnet-ef` locale, impostazioni delle fonti;
+  - Foundational (52): modello del bollettino nel Domain, porte, acquisizione Euregio ed EAWS, EF Core con la prima migrazione, servizio in background, regole di architettura di Domain e Application;
+  - US1 (63): percorso, valutazione, terreno Mapterhorn, endpoint, pianificatore nel frontend, end-to-end;
+  - US2 (11): attrezzatura dal Domain all'interfaccia;
+  - Polish (6).
+  
+  Ogni comportamento è una coppia Red → Green + Refactor; i campi vincolati citano `data-model.md`. Le note su Probity raccolgono le lezioni della feature 001.
+- **Piano approvato dall'utente:** bounded context Routes e tabella dell'attrezzatura (research R10).
+- **Correzione del design:** `GeoPoint`, `ElevationGrid` e `TerrainSample` passano in un nucleo condiviso `Geography`, e `AttentionLevel` e `TerrainAssessment` in Bulletins. Così Bulletins non dipende da Routes. Una previsione può non avere un grado (`no_rating`) e allora produce "dati non disponibili". Aggiornati `data-model.md` e `plan.md`.
+- **Perché:** rende eseguibile il piano rispettando il TDD imposto da constitution e Probity.
+- **File principali:** `specs/002-route-avalanche-risk/tasks.md`, `data-model.md`, `plan.md`
+
+### 2026-12-22 — Piano tecnico della feature 002: rischio valanghe lungo un percorso
+- **Tipo:** Feature (fase di pianificazione)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** scritti piano, ricerca, data model, contratti (OpenAPI di `GET /api/outing-dates` e `POST /api/route-assessments`, contratto UI del pianificatore) e quickstart.
+  - **Fonti, verificate sui dati reali:**
+    - bollettini CAAML v6 Euregio da `static.avalanche.report`, per data di validità (CC BY 4.0, User-Agent univoco);
+    - confini delle micro-regioni EAWS (CC0);
+    - terreno dalle tile Terrarium di Mapterhorn (zoom 14, circa 3 m; fonti ufficiali a 1–10 m);
+    - mappa OpenTopoMap (CC BY-SA).
+  - **Backend:**
+    - acquisizione ogni 15 minuti in background;
+    - primo uso di EF Core: tabelle `bulletins`, con previsioni in JSONB, e `micro_regions`;
+    - micro-regioni trovate in memoria con NetTopologySuite, senza PostGIS;
+    - pendenza ed esposizione col metodo di Horn su una griglia di 10 m, nel Domain;
+    - classificazione in `RegionForecast.Assess`;
+    - nuovo bounded context Routes.
+  - **Frontend:** Leaflet 1.9 + react-leaflet 5, disegno anche da tastiera, mappa caricata in differita.
+  - **Attrezzatura (proposta):** airbag e casco per neve fresca, neve ventata e strati deboli persistenti; frontale per neve bagnata; un consiglio senza oggetti per le valanghe di slittamento.
+- **Decisione dell'utente:** il limite del bosco ("treeline"), che il bollettino usa senza un valore in metri, vale come fascia prudente 1800–2200 m. Registrata anche nella spec (Clarifications, Edge Cases).
+- **Perché:** traduce la spec in scelte tecniche verificate prima di scrivere i task. ImageSharp è stato scartato perché dalla versione 4 richiede una chiave di licenza in fase di build; MapLibre perché è più pesante per l'LCP; PostGIS perché è superfluo per circa 90 poligoni.
+- **File principali:** `specs/002-route-avalanche-risk/plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `spec.md`
+
+### 2026-12-22 — Chiarimenti sulla spec della feature 002
+- **Tipo:** Feature (fase di chiarimento, `/speckit-clarify`)
+- **Riferimenti:** `specs/002-route-avalanche-risk/spec.md` · branch `002-route-avalanche-risk`
+- **Cosa:** l'utente ha deciso cinque regole di dominio, integrate nei requisiti:
+  - **Pendenza:** soglia unica di 30° per ogni grado. La soglia che scende al crescere del grado, sul modello del metodo di riduzione, è rinviata.
+  - **Gradi 4 e 5:** un tratto ripido almeno 30° è almeno "da valutare" anche senza problemi valanghivi corrispondenti (FR-012, FR-013, nuovo scenario 7 di US1).
+  - **Mattina e pomeriggio:** vale la situazione più severa, con la parte della giornata indicata nella spiegazione (FR-014).
+  - **Pendii sopra il percorso:** non valutati; ogni valutazione dichiara il limite (FR-022).
+  - **Data proposta:** domani se il suo bollettino è già pubblicato, altrimenti oggi (FR-005).
+- **Perché:** fissare le regole di classificazione prima del piano, perché ne derivano i test di accettazione e il modello del Domain.
+- **File principali:** `specs/002-route-avalanche-risk/spec.md`
+
+### 2026-12-22 — Spec della feature 002: rischio valanghe lungo un percorso pianificato
+- **Tipo:** Feature (fase di specifica)
+- **Riferimenti:** `specs/002-route-avalanche-risk/` · branch `002-route-avalanche-risk`
+- **Cosa:** scritta la specifica del cuore del prodotto, in due storie:
+  - **US1 (P1):** l'utente sceglie la data dell'uscita (oggi o domani), disegna il percorso sulla mappa e vede ogni tratto classificato come "critico", "da valutare", "nessuna corrispondenza" o "dati non disponibili". La classificazione confronta quota, esposizione e pendenza del tratto con i problemi valanghivi del bollettino della sua micro-region. Ogni segnalazione ha una spiegazione; fonte, pubblicazione e validità sono sempre visibili.
+  - **US2 (P2):** lista dell'attrezzatura con il kit obbligatorio (ARTVA, pala, sonda) e suggerimenti motivati dai problemi valanghivi incrociati.
+- **Decisioni dell'utente prese prima della spec:**
+  - una sola fonte pilota EAWS (Euregio Tirolo–Alto Adige–Trentino);
+  - percorso solo disegnato sulla mappa;
+  - rischio valutato con quota + esposizione + pendenza;
+  - kit obbligatorio + suggerimenti.
+- **Default documentati nelle Assumptions:**
+  - soglia di pendenza a 30°;
+  - mattina/pomeriggio: si usa la situazione più severa;
+  - tratti di massimo 50 m e percorsi di massimo 30 km.
+  - Limite dichiarato: non si valutano i pendii sovrastanti il percorso.
+- **Perché:** dà vita all'app, trasformando il bollettino del giorno in indicazioni concrete sul percorso che l'utente intende fare.
+- **File principali:** `specs/002-route-avalanche-risk/spec.md`, `specs/002-route-avalanche-risk/checklists/requirements.md`, `.specify/feature.json`, `PROJECT_DOCUMENTATION.md`
 
 ### 2026-12-21 — Istruzioni aggiuntive per il validatore TDD di Probity
 - **Tipo:** Fix puntuale (configurazione, autorizzata dall'utente)

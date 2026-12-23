@@ -1,0 +1,344 @@
+openapi: 3.1.0
+info:
+  title: Valanghe API
+  version: 0.2.0
+  description: >
+    Endpoint aggiunti dalla feature 002 (rischio valanghe lungo un percorso).
+    GET /api/health resta come nel contratto della feature 001. Il documento
+    effettivo è generato dal backend (Microsoft.AspNetCore.OpenApi) e MUST
+    restare coerente con questo contratto. Vincoli dei campi: data-model.md.
+paths:
+  /api/outing-dates:
+    get:
+      operationId: getOutingDates
+      summary: Date selezionabili per l'uscita
+      description: >
+        Restituisce oggi e domani (fuso Europe/Rome) con la disponibilità del
+        bollettino e la data proposta: domani se il suo bollettino è già
+        pubblicato, altrimenti oggi (FR-005).
+      tags: [Outings]
+      responses:
+        '200':
+          description: Date selezionabili.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutingDates'
+              example:
+                proposedDate: '2026-12-23'
+                dates:
+                  - date: '2026-12-22'
+                    bulletin:
+                      sourceName: Euregio Tirolo – Alto Adige – Trentino
+                      sourceUrl: https://avalanche.report/bulletin/2026-12-22
+                      license: CC BY 4.0
+                      publishedAt: '2026-12-21T16:00:00Z'
+                      validFrom: '2026-12-21T16:00:00Z'
+                      validUntil: '2026-12-22T16:00:00Z'
+                      isExpired: false
+                  - date: '2026-12-23'
+                    bulletin:
+                      sourceName: Euregio Tirolo – Alto Adige – Trentino
+                      sourceUrl: https://avalanche.report/bulletin/2026-12-23
+                      license: CC BY 4.0
+                      publishedAt: '2026-12-22T16:00:00Z'
+                      validFrom: '2026-12-22T16:00:00Z'
+                      validUntil: '2026-12-23T16:00:00Z'
+                      isExpired: false
+        default:
+          $ref: '#/components/responses/Problem'
+  /api/route-assessments:
+    post:
+      operationId: assessRoute
+      summary: Valuta un percorso con il bollettino della data dell'uscita
+      description: >
+        Divide il percorso in tratti di al massimo 50 m, ne ricava quota,
+        pendenza, esposizione e micro-region e li classifica con il bollettino
+        della data (FR-010…FR-016). Restituisce anche riepilogo, attrezzatura
+        e attribuzioni. Non salva nulla.
+      tags: [Outings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteAssessmentRequest'
+            example:
+              outingDate: '2026-12-23'
+              points:
+                - { latitude: 46.9210, longitude: 11.0080 }
+                - { latitude: 46.9302, longitude: 11.0215 }
+      responses:
+        '200':
+          description: Percorso valutato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteAssessment'
+        '400':
+          description: >
+            Richiesta non valida. `errorCode` è uno tra route-too-short,
+            route-too-long, outing-date-not-allowed, invalid-coordinates.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ValidationProblem'
+              example:
+                type: https://valanghe.local/problems/route-too-long
+                title: Percorso troppo lungo
+                status: 400
+                detail: Il percorso supera i 30 km. Accorcialo per valutarlo.
+                errorCode: route-too-long
+        default:
+          $ref: '#/components/responses/Problem'
+components:
+  responses:
+    Problem:
+      description: Errore imprevisto.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    GeoPoint:
+      type: object
+      additionalProperties: false
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, minimum: -90, maximum: 90 }
+        longitude: { type: number, minimum: -180, maximum: 180 }
+    BulletinInfo:
+      type: object
+      additionalProperties: false
+      required: [sourceName, sourceUrl, license, publishedAt, validFrom, validUntil, isExpired]
+      properties:
+        sourceName: { type: string }
+        sourceUrl: { type: string, format: uri, description: Link al bollettino originale. }
+        license: { type: string }
+        publishedAt: { type: string, format: date-time }
+        validFrom: { type: string, format: date-time }
+        validUntil: { type: string, format: date-time }
+        isExpired:
+          type: boolean
+          description: >
+            Vero se l'istante della richiesta è uguale o successivo a validUntil.
+            Un bollettino pubblicato prima di validFrom non è scaduto.
+    OutingDate:
+      type: object
+      additionalProperties: false
+      required: [date, bulletin]
+      properties:
+        date: { type: string, format: date }
+        bulletin:
+          description: Assente (null) se il bollettino di quella data non è disponibile.
+          oneOf:
+            - $ref: '#/components/schemas/BulletinInfo'
+            - type: 'null'
+    OutingDates:
+      type: object
+      additionalProperties: false
+      required: [proposedDate, dates]
+      properties:
+        proposedDate: { type: string, format: date }
+        dates:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items: { $ref: '#/components/schemas/OutingDate' }
+    RouteAssessmentRequest:
+      type: object
+      additionalProperties: false
+      required: [outingDate, points]
+      properties:
+        outingDate: { type: string, format: date }
+        points:
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/GeoPoint' }
+    AttentionLevel:
+      type: string
+      enum: [critical, toEvaluate, noMatch, dataUnavailable]
+    DangerLevel:
+      type: object
+      additionalProperties: false
+      required: [value, label]
+      properties:
+        value: { type: integer, minimum: 1, maximum: 5 }
+        label:
+          type: string
+          enum: [debole, moderato, marcato, forte, molto forte]
+    Aspect:
+      type: string
+      enum: [N, NE, E, SE, S, SW, W, NW]
+    DayPeriod:
+      type: string
+      enum: [allDay, earlier, later]
+    AvalancheProblemType:
+      type: string
+      enum: [newSnow, windSlab, persistentWeakLayers, wetSnow, glidingSnow]
+    ElevationBand:
+      type: object
+      additionalProperties: false
+      description: >
+        Limiti in metri; `treeline` indica il limite del bosco, stimato tra
+        1800 e 2200 m. Un limite null significa "nessun limite".
+      required: [lower, upper]
+      properties:
+        lower: { oneOf: [ { type: integer }, { const: treeline }, { type: 'null' } ] }
+        upper: { oneOf: [ { type: integer }, { const: treeline }, { type: 'null' } ] }
+    AvalancheProblem:
+      type: object
+      additionalProperties: false
+      required: [type, aspects, elevation, period]
+      properties:
+        type: { $ref: '#/components/schemas/AvalancheProblemType' }
+        aspects:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Aspect' }
+        elevation: { $ref: '#/components/schemas/ElevationBand' }
+        period: { $ref: '#/components/schemas/DayPeriod' }
+    Terrain:
+      type: object
+      additionalProperties: false
+      required: [elevationMeters, slopeDegrees, aspect]
+      properties:
+        elevationMeters: { type: number }
+        slopeDegrees: { type: number, minimum: 0, maximum: 90 }
+        aspect:
+          description: Null se il terreno è pianeggiante (pendenza < 5°).
+          oneOf:
+            - $ref: '#/components/schemas/Aspect'
+            - type: 'null'
+    SegmentAssessment:
+      type: object
+      additionalProperties: false
+      required: [index, start, end, distanceFromStartMeters, lengthMeters, level]
+      properties:
+        index: { type: integer, minimum: 0 }
+        start: { $ref: '#/components/schemas/GeoPoint' }
+        end: { $ref: '#/components/schemas/GeoPoint' }
+        distanceFromStartMeters: { type: number, minimum: 0 }
+        lengthMeters: { type: number, exclusiveMinimum: 0, maximum: 50 }
+        level: { $ref: '#/components/schemas/AttentionLevel' }
+        regionId: { type: [string, 'null'] }
+        regionName: { type: [string, 'null'] }
+        terrain:
+          oneOf:
+            - $ref: '#/components/schemas/Terrain'
+            - type: 'null'
+        dangerLevel:
+          oneOf:
+            - $ref: '#/components/schemas/DangerLevel'
+            - type: 'null'
+        dangerLevelPeriod:
+          description: >
+            Parte della giornata in cui vale dangerLevel; allDay se il grado è
+            lo stesso tutto il giorno. Null se il tratto non ha un grado.
+          oneOf:
+            - $ref: '#/components/schemas/DayPeriod'
+            - type: 'null'
+        matchedProblems:
+          type: array
+          items: { $ref: '#/components/schemas/AvalancheProblem' }
+        dangerVariesDuringDay: { type: boolean }
+        usesTreelineEstimate: { type: boolean }
+        isDiffuseHighDanger: { type: boolean }
+        unavailabilityReason:
+          type: [string, 'null']
+          enum: [noValidBulletin, regionNotCovered, noRating, terrainMissing, null]
+    RouteSummary:
+      type: object
+      additionalProperties: false
+      required: [lengthMeters, ascentMeters, countsByLevel]
+      properties:
+        lengthMeters: { type: number, minimum: 0 }
+        ascentMeters: { type: number, minimum: 0 }
+        maxElevationMeters: { type: [number, 'null'] }
+        highestDangerLevel:
+          oneOf:
+            - $ref: '#/components/schemas/DangerLevel'
+            - type: 'null'
+        countsByLevel:
+          type: object
+          additionalProperties: false
+          required: [critical, toEvaluate, noMatch, dataUnavailable]
+          properties:
+            critical: { type: integer, minimum: 0 }
+            toEvaluate: { type: integer, minimum: 0 }
+            noMatch: { type: integer, minimum: 0 }
+            dataUnavailable: { type: integer, minimum: 0 }
+    EquipmentItem:
+      type: string
+      enum: [avalancheTransceiver, shovel, probe, airbagPack, helmet, headlamp]
+    Equipment:
+      type: object
+      additionalProperties: false
+      required: [mandatory, suggestions, advice, ignoresUnavailableSegments]
+      properties:
+        mandatory:
+          type: array
+          items: { $ref: '#/components/schemas/EquipmentItem' }
+          description: Sempre avalancheTransceiver, shovel, probe.
+        suggestions:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [item, motivatedBy]
+            properties:
+              item: { $ref: '#/components/schemas/EquipmentItem' }
+              motivatedBy:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/AvalancheProblemType' }
+        advice:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [text, motivatedBy]
+            properties:
+              text: { type: string }
+              motivatedBy: { $ref: '#/components/schemas/AvalancheProblemType' }
+        ignoresUnavailableSegments: { type: boolean }
+    RouteAssessment:
+      type: object
+      additionalProperties: false
+      required: [outingDate, bulletin, segments, summary, equipment, attributions]
+      properties:
+        outingDate: { type: string, format: date }
+        bulletin:
+          oneOf:
+            - $ref: '#/components/schemas/BulletinInfo'
+            - type: 'null'
+        segments:
+          type: array
+          items: { $ref: '#/components/schemas/SegmentAssessment' }
+        summary: { $ref: '#/components/schemas/RouteSummary' }
+        equipment: { $ref: '#/components/schemas/Equipment' }
+        attributions:
+          type: array
+          items: { type: string }
+          description: >
+            Servizi valanghe delle micro-regioni attraversate, dati del terreno
+            (Mapterhorn) con le rispettive licenze.
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          required: [errorCode]
+          properties:
+            errorCode:
+              type: string
+              enum: [route-too-short, route-too-long, outing-date-not-allowed, invalid-coordinates]
+    ProblemDetails:
+      description: Formato uniforme degli errori (RFC 9457).
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        traceId: { type: string }

@@ -1,0 +1,18 @@
+{
+  "bulletins": [
+    {
+      "publicationTime": "2026-12-22T16:00:00Z",
+      "validTime": { "startTime": "2026-12-22T16:00:00Z", "endTime": "2026-12-23T16:00:00Z" },
+      "unscheduled": false,
+      "regions": [ { "name": "Brenta settentrionale", "regionID": "IT-32-TN-01" } ],
+      "dangerRatings": [
+        { "mainValue": "moderate", "validTimePeriod": "earlier" },
+        { "mainValue": "considerable", "validTimePeriod": "later" }
+      ],
+      "avalancheProblems": [
+        { "problemType": "wind_slab", "aspects": ["N", "NE"], "validTimePeriod": "earlier" },
+        { "problemType": "wet_snow", "aspects": ["SE", "S", "SW"], "validTimePeriod": "later" }
+      ]
+    }
+  ]
+}
