@@ -43,6 +43,8 @@ Il wireframe **non** mostra la data dell'uscita, le informazioni sul bollettino,
 
 - Q: Dove finisce il percorso quando l'utente lo salva? → A: Sul dispositivo dell'utente. Si riapre da un elenco dei percorsi salvati; nessun account e nessuna sincronizzazione tra dispositivi.
 - Q: Dove vanno i contenuti che il wireframe non mostra (data dell'uscita, bollettino, valutazione, attrezzatura)? → A: Nel pannello a destra, sotto la legenda. Il pannello scorre; la mappa e "Salva" restano fermi.
+- Q: Quale libreria di componenti dà l'aspetto alla pagina (FR-007)? → A: HeroUI, versione 3.
+- Q: Quale servizio cerca i luoghi e gli indirizzi? → A: Geoapify, con una chiave gratuita creata dall'utente. Senza chiave la ricerca risulta non disponibile e il resto dell'app funziona.
 
 ## Contesto
 
@@ -187,13 +189,13 @@ L'utente ha costruito un percorso e non vuole rifarlo la prossima volta: sceglie
 
 ## Assumptions
 
-- **Libreria di componenti:** l'utente la fornirà dopo questa spec. Serve prima di `/speckit-plan`, perché da essa dipendono l'aspetto della pagina e parte del piano. Questa spec fissa struttura e comportamento, non lo stile.
+- **Libreria di componenti:** HeroUI v3, indicata dall'utente dopo la prima stesura. Questa spec fissa struttura e comportamento, non lo stile; le scelte di tema sono nel piano.
 - **Sfondo nero del wireframe:** è quello dell'app di disegno, non una scelta di tema. Tema e colori vengono dalla libreria di componenti.
 - **Lingua:** l'interfaccia resta in italiano, come il resto dell'app. "Build your path" diventa "Costruisci il tuo percorso", "Add waypoint" "Aggiungi tappa", "Legend" "Legenda", "Save" "Salva".
 - **Percorso tra le tappe:** le tappe si uniscono in linea retta, come oggi. Il wireframe non chiede il calcolo automatico del percorso, che resta fuori scope: per seguire un itinerario reale servono tappe intermedie.
 - **Titolo dell'app:** "Valanghe" resta come intestazione della pagina; il wireframe mostra solo il contenuto principale.
 - **Schermo stretto:** il wireframe mostra solo lo schermo largo. Per quello stretto si mantiene l'approccio attuale: una colonna, sotto i 768 px.
-- **Ricerca dei luoghi:** esiste un servizio di ricerca aperto, utilizzabile con attribuzione, che copre Tirolo, Alto Adige e Trentino. La scelta e la verifica delle condizioni d'uso sono parte del piano. I risultati nella zona coperta dai bollettini hanno la precedenza.
+- **Ricerca dei luoghi:** il servizio scelto copre Tirolo, Alto Adige e Trentino ed è utilizzabile gratis con attribuzione. Quanto bene trovi rifugi e passi (SC-003) si verifica all'inizio della User Story 2. I risultati nella zona coperta dai bollettini hanno la precedenza.
 - **Comparsa della mappa con la 4G lenta:** la soglia LCP di 2,5 s su quella connessione è già registrata tra i "Da fare" del progetto e rimandata dall'utente; questa feature non deve peggiorarla.
 - **Elenco dei percorsi salvati:** il wireframe non lo mostra, ma senza elenco il salvataggio non sarebbe utilizzabile. Si apre dal pannello; la forma precisa si decide nel piano, con la libreria di componenti.
 - **Durata dei percorsi salvati:** se l'utente cancella i dati del browser, i percorsi salvati vanno persi; è una conseguenza accettata del salvataggio sul dispositivo.

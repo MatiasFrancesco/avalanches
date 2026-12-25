@@ -32,5 +32,5 @@
 ## Notes
 
 - Validazione superata alla seconda iterazione: alla prima restavano due domande aperte (significato di "Salva" e posizione dei risultati), risolte dall'utente e registrate in "Clarifications".
-- FR-007 (aspetto uniforme con la libreria) si potrà verificare nel dettaglio solo quando la libreria sarà nota.
-- La libreria di componenti arriverà dopo la spec e serve prima di `/speckit-plan`.
+- La libreria di componenti (HeroUI v3) e il servizio di ricerca (Geoapify) sono stati scelti dall'utente il 2026-12-25, durante il piano. I loro nomi compaiono nella spec solo come decisioni dell'utente.
+- FR-007 (aspetto uniforme con la libreria) è ora verificabile: corrispondenza tra elementi e componenti in `research.md`, R1.
