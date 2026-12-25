@@ -80,7 +80,7 @@ La valutazione del rischio non cambia. Decisioni e alternative in [research.md](
 4. **US3:** `SavedRouteStore`; finestra di salvataggio; elenco; conferme; axe, prestazioni.
 5. **Documentazione:** README (chiave, fonte dei luoghi, "Non servono segreti" da correggere), quickstart eseguito, registro.
 
-**Cosa serve dall'utente:** la chiave Geoapify, prima del punto di controllo della US2. US1, US3 e il resto del codice della US2 non ne dipendono.
+**Cosa serve dall'utente:** la chiave Geoapify, prima del punto di controllo della US2. US1 e US3 non ne dipendono; della US2 si possono scrivere prima il backend, l'interpretazione del testo e l'hook di ricerca, non l'interfaccia.
 
 ## Project Structure
 
@@ -129,26 +129,31 @@ frontend/
 │   │   └── styles.css                   # + Tailwind, HeroUI, correzioni del tema
 │   ├── features/route-planner/
 │   │   ├── RoutePlanner.tsx             # ~ compone mappa e pannello
+│   │   ├── PathPanel.tsx                # + pannello
 │   │   ├── RoutePlanner.css             # - sostituito dalle utility
 │   │   ├── routeDraftReducer.ts         # ~ tappe
 │   │   ├── useRouteAssessment.ts        # ~ confronto per contenuto
 │   │   ├── api/findPlaces.ts            # + (US2)
 │   │   ├── waypoints/                   # + WaypointList, WaypointField, parseWaypointText,
-│   │   │                                #   usePlaceSearch, etichette
+│   │   │                                #   usePlaceSearch, waypointLabel, RouteCommands,
+│   │   │                                #   PlaceSearchAttribution
 │   │   ├── saved-routes/                # + savedRouteStore, SaveRouteDialog,
-│   │   │                                #   SavedRoutesDialog, nome proposto (US3)
+│   │   │                                #   SavedRoutesDialog, ConfirmDialog, SavedRoutesFooter,
+│   │   │                                #   suggestedRouteName, unsavedChanges (US3)
 │   │   ├── components/                  # ~ componenti della 002 con HeroUI;
 │   │   │                                #   PointList sostituito da waypoints/
 │   │   └── map/                         # ~ isolamento, vista, numeri delle tappe
 │   └── main.tsx                         # ~ nuove dipendenze iniettate
-└── e2e/                                 # ~ layout, home, route-planner; + places, saved-routes
+└── e2e/                                 # ~ layout, home, route-planner; + theme, loading, places, saved-routes
 ```
 
 **Structure Decision**: la struttura esistente non cambia. Nel backend la ricerca vive nel contesto Routes. Nel frontend la feature `route-planner` acquista due sottocartelle coese, `waypoints/` e `saved-routes/`, accanto a `map/`.
 
 ## Complexity Tracking
 
-Nessuna violazione della constitution da giustificare. Rischi aperti:
+**Deroga (Principio VI):** sulla 4G lenta LCP supera i 2,5 s (3,2 s oggi). L'utente ha già rimandato la correzione, annotata in "Da fare"; questa feature non deve peggiorarlo (SC-007).
+
+Rischi aperti:
 
 | Rischio | Quando si scioglie | Se va male |
 |---|---|---|

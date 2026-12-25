@@ -96,13 +96,14 @@ Aprire un percorso chiude la finestra, inquadra il percorso sulla mappa e lo val
 | Azione | Domanda | Pulsanti |
 |---|---|---|
 | aprire con modifiche non salvate | "Il percorso attuale ha modifiche non salvate. Vuoi sostituirlo?" | "Annulla" · "Sostituisci" |
-| nome di un altro percorso | "Esiste già un percorso «{nome}». Vuoi sostituirlo?" | "Annulla" · "Sostituisci" |
+| nome di un altro percorso, anche illeggibile | "Esiste già un percorso «{nome}». Vuoi sostituirlo?" | "Annulla" · "Sostituisci" |
 | eliminare | "Vuoi eliminare «{nome}»? Non si può annullare." | "Annulla" · "Elimina" |
 
 Chiusa una finestra, il focus torna al pulsante che l'ha aperta.
 
 ## Requisiti trasversali
 
+- I campi "Tappa {n}" e "Nome del percorso" non accettano più caratteri del massimo in [data-model.md](../data-model.md) (`PlaceQuery.Text`, `SavedRoute.name`): non serve un messaggio.
 - A 1280 × 800 px, senza scorrere, si vedono mappa, titolo, prima tappa, "Aggiungi tappa", legenda e "Salva" (SC-001).
 - Nessuno scorrimento orizzontale da 360 px; nessuna violazione axe WCAG 2.1 A e AA, anche con risultati o finestre aperti (SC-006).
 - I risultati della ricerca e le finestre compaiono sempre sopra la mappa.
