@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) implementata sul branch `002-route-avalanche-risk`, da unire a `main`: tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata sul branch `003-path-builder-layout`: manca la libreria di componenti per il piano |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
@@ -51,6 +51,18 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003: specifica della nuova struttura della pagina
+- **Tipo:** Feature (specifica)
+- **Riferimenti:** `specs/003-path-builder-layout/` · branch `003-path-builder-layout`
+- **Cosa:** spec ricavata dal wireframe dell'utente, in tre storie:
+  - mappa grande a sinistra e un solo pannello a destra, "Costruisci il tuo percorso", con tappe, legenda e "Salva" (P1);
+  - tappe indicate con un indirizzo o con le coordinate, oltre che sulla mappa (P2);
+  - percorsi salvati sul dispositivo, da riaprire o eliminare (P3).
+- **Decisioni dell'utente:** si salva sul dispositivo, senza account; data, bollettino, valutazione e attrezzatura vanno nel pannello, che scorre mentre mappa e "Salva" restano fermi.
+- **Perché:** la pagina attuale funziona ma non ha una gerarchia visiva, e chi conosce il luogo di partenza deve trovarlo a occhio sulla mappa.
+- **Resta aperto:** la libreria di componenti, che l'utente fornirà prima del piano.
+- **File principali:** `specs/003-path-builder-layout/spec.md`, `specs/003-path-builder-layout/checklists/requirements.md`.
 
 ### 2026-12-23 — Sezione "Da fare" nella documentazione
 - **Tipo:** Fix puntuale (documentazione)
