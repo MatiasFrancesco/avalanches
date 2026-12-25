@@ -70,6 +70,7 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
 |---|---|
 | Photon pubblico | Copre indirizzi e rifugi, ma il README ammette solo ricerche "very occasional". Nelle prove, 15 ricerche hanno risposto in 80–540 ms; poi, dopo una prova con 4 flussi paralleli, il server ha smesso di rispondere. Tra i primi risultati mancavano Solda e il Rifugio Puez. `lang=it` è rifiutato con 400 |
 | Open-Meteo | Gratis per uso non commerciale, ma gli indirizzi non sono documentati (FR-009). Su 12 località, 6 trovate: i paesi sì, rifugi e passi quasi mai |
+| Google Places API | Condizioni SEE lette il 2026-12-25: salvo latitudine, longitudine e `place_id`, i contenuti non si possono usare insieme a una mappa, nemmeno accanto. Le coordinate si conservano al massimo 30 giorni; per nomi e indirizzi non risulta un permesso di conservazione. In contrasto con tappe accanto alla mappa (FR-013) e percorsi salvati (SC-008). Qualità non provata |
 | Nominatim | La policy vieta il completamento automatico |
 | Photon in proprio | Serve ospitare un indice di grandi dimensioni: sproporzionato per una demo |
 

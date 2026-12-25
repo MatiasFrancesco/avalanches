@@ -120,8 +120,11 @@ La valutazione riparte solo se cambiano `outingDate` o le coordinate dei punti d
 
 Si ricorda l'ultima versione salvata o riaperta. Ci sono **modifiche non salvate** quando il percorso ha almeno una tappa con posizione e le sue tappe (posizioni ed etichette) differiscono da quella versione.
 
+Il **percorso aperto** è quello salvato o riaperto per ultimo. "Cancella percorso" e l'eliminazione del percorso aperto lo scollegano: da lì il percorso in costruzione è nuovo, e salvarlo con un nome già usato chiede conferma.
+
 | Situazione | Conferma (FR-020) |
 |---|---|
+| si salva con il nome di una voce illeggibile | sì |
 | si apre un percorso con modifiche non salvate | sì |
 | si salva con il nome del percorso aperto | no: si aggiorna |
 | si salva con il nome di un altro percorso salvato | sì |

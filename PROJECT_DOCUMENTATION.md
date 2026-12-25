@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata e pianificata sul branch `003-path-builder-layout`: il prossimo passo è `/speckit-tasks` |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata, pianificata e divisa in 105 task sul branch `003-path-builder-layout`: il codice non è ancora iniziato |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
@@ -51,6 +51,21 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003: correzioni dopo l'analisi di coerenza
+- **Tipo:** Feature (spec)
+- **Riferimenti:** `specs/003-path-builder-layout/` · branch `003-path-builder-layout`
+- **Cosa:** corretti gli 8 punti trovati da `/speckit-analyze`. I principali: "Cancella percorso" scollega il percorso aperto, e i livelli dei titoli hanno un test prima del codice.
+- **Perché:** senza la prima correzione, salvare un percorso nuovo poteva sostituirne uno già salvato senza chiedere conferma.
+- **File principali:** `tasks.md`, `data-model.md`, `plan.md`, `contracts/ui-path-builder.md`.
+
+### 2026-12-25 — Feature 003: lista dei task
+- **Tipo:** Feature (task)
+- **Riferimenti:** `specs/003-path-builder-layout/tasks.md` · branch `003-path-builder-layout`
+- **Cosa:** 105 task in 6 fasi, con il test prima del codice; una storia per volta. Due punti di arresto: la qualità della ricerca di Geoapify (T065) e le prestazioni sulla 4G lenta (T047).
+- **Decisione dell'utente:** si resta su Geoapify anche dopo il confronto con Google Places.
+- **Perché:** le condizioni europee di Google Places non permettono di mostrare i nomi dei luoghi insieme a una mappa e limitano a 30 giorni la conservazione delle coordinate, in contrasto con le tappe accanto alla mappa e con i percorsi salvati.
+- **File principali:** `specs/003-path-builder-layout/tasks.md`, `specs/003-path-builder-layout/research.md` (R4).
 
 ### 2026-12-25 — Feature 003: piano tecnico
 - **Tipo:** Feature (piano)
