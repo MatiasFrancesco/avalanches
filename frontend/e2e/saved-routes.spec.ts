@@ -79,10 +79,10 @@ test('every dialog is accessible and fits a 360 px wide screen', async ({ page }
 async function expectAccessibleDialogWithoutHorizontalScroll(page: Page, name: string | RegExp) {
   const dialog = page.getByRole('dialog', { name }).or(page.getByRole('alertdialog', { name }))
   await expect(dialog).toBeVisible()
-  // La dissolvenza di apertura falserebbe i contrasti misurati da axe.
-  await page.evaluate(async () => {
-    await Promise.all(document.getAnimations().map((animation) => animation.finished))
-  })
+  // La dissolvenza di apertura falserebbe i contrasti misurati da axe. `finished` non va bene: fallisce se l'animazione è annullata.
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().some(({ playState }) => playState === 'running')))
+    .toBe(false)
 
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_21_A_AA).analyze()
   expect(violations).toEqual([])

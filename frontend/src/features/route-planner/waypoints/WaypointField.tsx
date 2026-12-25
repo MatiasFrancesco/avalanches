@@ -26,7 +26,7 @@ type WaypointFieldProps = {
 const CROSSHAIR_ICON = 'M3.5 8a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M8 1v4M8 11v4M1 8h4M11 8h4'
 const CROSS_ICON = 'M3.5 3.5l9 9M12.5 3.5l-9 9'
 const MAX_PLACE_TEXT_LENGTH = 200
-const NO_PLACES:readonly Place[] = []
+const NO_PLACES: readonly Place[] = []
 
 export function WaypointField({ waypoint, number, findPlaces, onPlace, onMoveToCenter, onRemove }: WaypointFieldProps) {
   const [typedText, setTypedText] = useState<string | null>(null)

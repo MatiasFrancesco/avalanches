@@ -8,7 +8,7 @@ import type { FlaggedGroup } from '../flaggedSegments'
 import { LEVEL_STYLES } from '../levelStyles'
 import type { Waypoint } from '../waypoints/waypoints'
 import { groupBounds } from './groupBounds'
-import { INITIAL_MAP_CENTER } from './initialMapView'
+import { INITIAL_MAP_CENTER, INITIAL_ZOOM } from './initialMapView'
 import { mapClickHandler, markerDragEndHandler } from './mapEventHandlers'
 import { MAP_ATTRIBUTION, MAX_TILE_ZOOM, TILE_URL } from './mapTiles'
 
@@ -22,7 +22,6 @@ type RouteMapProps = {
   focusedGroup?: FlaggedGroup | null
 }
 
-const INITIAL_ZOOM = 9
 const MAP_NAME = 'Mappa del percorso'
 const ADD_POINT_KEY = 'Enter'
 const SEGMENT_CLASS = 'route-segment'

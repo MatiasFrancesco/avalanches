@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) in corso sul branch `003-path-builder-layout`: User Story 1 (struttura della pagina e tappe) completata; User Story 2 (tappe per nome e coordinate) funzionante, con T082 aperto: LCP con la 4G lenta è 4,0 s contro il limite di 3,7 s; User Story 3 (percorsi salvati sul dispositivo) completata. Restano la rifinitura (T101–T105) e le misure di prestazioni da rifare con il PC in carica |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 2,6 s contro 2,5 s. Feature 003 (nuova struttura della pagina, tappe per nome e coordinate, percorsi salvati sul dispositivo) completata sul branch `003-path-builder-layout`, non ancora su `main` |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`, luoghi da `api.geoapify.com` (facoltativo: serve la chiave `Sources:Geoapify:ApiKey` nei user secrets del progetto Api o nella variabile `Sources__Geoapify__ApiKey`). Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
@@ -34,10 +34,14 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 ## Da fare
 
 - [ ] **Velocizzare la comparsa della mappa con la 4G lenta** (SC-009 della feature 002).
-  - Oggi: LCP 4,0 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,9 s. Era 3,2 s prima di HeroUI e 3,7 s dopo la User Story 1 della feature 003 (deroga accettata dall'utente); la ricerca dei luoghi ha aggiunto altri 0,3 s. Misure e metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
-  - Causa: l'elemento LCP è un tile della mappa. I 6 tile iniziali pesano circa 310 KB e partono solo dopo il codice della pagina e poi quello della mappa.
-  - Idee da valutare: precaricare il codice della mappa e aprire prima la connessione ai tile (stima: aiuta, ma da solo non basta); caricare meno tile o tile più leggeri all'apertura.
+  - Oggi: LCP 2,6 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,6 s. Era 3,2 s prima di HeroUI e 4,1 s prima di precaricare il tile centrale (T082 della feature 003). Metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
+  - Causa: il tile centrale ora arriva presto; il resto dell'attesa è il codice di pagina e mappa (circa 210 KB compressi).
+  - Idee da valutare: ridurre il JavaScript iniziale, per esempio caricando in differita l'elenco dei luoghi (`ComboBox`, circa 45 KB).
   - Fatto quando: LCP ≤ 2,5 s nella stessa misura o in Lighthouse Mobile, senza peggiorare CLS e INP.
+- [ ] **Dire subito quando un percorso non è valutabile** (bug: percorso 2, `/speckit-bug-assess`).
+  - Oggi: con un percorso tutto fuori dalla zona coperta (es. Val Veny: `45.78815, 6.90456` → `45.79868, 6.88414`) l'app scrive "Valutazione pronta: 0 tratti critici, 0 da valutare" e, sotto "Attrezzatura", "Nei tratti con dati il percorso non incrocia problemi valanghivi", anche se nessun tratto ha dati. Può sembrare che il percorso sia sicuro; il motivo vero compare solo più in basso.
+  - Atteso: se nessun tratto ha dati, il messaggio in alto dice che il percorso non è valutabile e perché (es. "Percorso non valutabile: è fuori dalla zona coperta (Tirolo, Alto Adige, Trentino)."), senza "0 tratti critici" e senza la frase sull'attrezzatura. Il kit obbligatorio resta.
+  - Fatto quando: un test di regressione copre il caso e i percorsi con almeno un tratto valutato non cambiano.
 
 ## Registro modifiche
 
@@ -51,6 +55,21 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003: mappa più veloce e rifinitura finale
+- **Tipo:** Feature
+- **Riferimenti:** `specs/003-path-builder-layout/` (T082, T101–T105) · branch `003-path-builder-layout`
+- **Cosa:** il tile centrale della mappa si precarica insieme al codice. Con la 4G lenta la mappa compare in 2,6 s invece di 4,1; a 9 Mbps in 1,6 s invece di 2,0. README aggiornato con le nuove funzioni e la chiave Geoapify facoltativa. Tolta una duplicazione nel calcolo delle tappe posizionate.
+- **Perché:** rispettare SC-007 (≤ 3,7 s) e chiudere la feature. I sei tile iniziali si dividevano la banda, quindi anche il primo arrivava tardi.
+- **Test instabile corretto:** "every dialog is accessible…" falliva a volte perché attendeva `animation.finished`, che va in errore se l'animazione è annullata. Era un difetto del test, non dell'app.
+- **Verifica:** quickstart superato; 281 test del backend, 278 del frontend e 36 nel browser; lint e build puliti.
+- **File principali:** `frontend/vite.config.ts`, `frontend/src/features/route-planner/map/`, `frontend/src/features/route-planner/waypoints/waypoints.ts`, `frontend/e2e/`, `README.md`.
+
+### 2026-12-25 — Da fare: messaggio per i percorsi non valutabili
+- **Tipo:** Fix puntuale
+- **Cosa:** nuova voce in "Da fare": dire subito quando nessun tratto del percorso ha dati. Il codice non cambia.
+- **Perché:** provando l'app in Val Veny, "0 tratti critici" sembrava una buona notizia, mentre la zona non è coperta.
+- **File principali:** `PROJECT_DOCUMENTATION.md`.
 
 ### 2026-12-25 — Feature 003, User Story 3: percorsi salvati sul dispositivo
 - **Tipo:** Feature

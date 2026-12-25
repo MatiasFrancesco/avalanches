@@ -61,8 +61,12 @@ export function undoLastPoint(waypoints: readonly Waypoint[]): readonly Waypoint
   return lastPlaced === undefined ? waypoints : removeWaypoint(waypoints, lastPlaced.id)
 }
 
+export function placedWaypoints(waypoints: readonly Waypoint[]): WaypointLocation[] {
+  return waypoints.flatMap(({ position, placeName }) => (position === null ? [] : { position, placeName }))
+}
+
 export function routePoints(waypoints: readonly Waypoint[]): GeoPoint[] {
-  return waypoints.flatMap((waypoint) => waypoint.position ?? [])
+  return placedWaypoints(waypoints).map(({ position }) => position)
 }
 
 function append(waypoints: readonly Waypoint[], position: GeoPoint | null): readonly Waypoint[] {

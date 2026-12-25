@@ -142,7 +142,8 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
   2. caricare in differita le finestre di salvataggio e dei percorsi salvati;
   3. avviare il caricamento della mappa insieme alla pagina, invece che dopo il primo disegno, e aprire prima la connessione alle tile (`preconnect`). Sono le prime idee già annotate in "Da fare";
   4. rimisurare alla fine di ogni storia. Se LCP supera 3,7 s non si chiude la storia (limite iniziale 3,2 s, alzato dall'utente dopo la User Story 1).
-- **Non garantito:** l'effetto netto si saprà solo misurando.
+  5. precaricare il tile centrale (`preload`, aggiunto in T082): è l'elemento LCP e altrimenti divide la banda con gli altri cinque. L'indirizzo si calcola in build da centro e zoom iniziali.
+- **Esito misurato:** con la 4G lenta LCP 2,6 s (4,1 s senza il punto 5).
 
 ## R11. Test
 
