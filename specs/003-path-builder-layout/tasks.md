@@ -241,7 +241,7 @@ Sono refactor: i test esistenti di ogni componente restano verdi prima e dopo, s
 
 - [X] T081 [Red] [US2] `frontend/e2e/places.spec.ts`, con `/api/places` intercettato in `frontend/e2e/fixtures/plannerApis.ts`, un caso per ciclo: percorso di due tappe con la sola tastiera; a 360 px l'elenco dei risultati riceve il clic anche sopra la mappa; ricerca non disponibile; axe con i risultati aperti
   - *(Esito: axe ha trovato un difetto vero, corretto: il nome accessibile dell'opzione ora comprende il dettaglio. Con l'elenco aperto è esclusa la sola regola `aria-hidden-focus`: React Aria mette `aria-hidden` sul resto della pagina, che resta focalizzabile, e non si può disattivare. Un test verifica che `Tab` chiuda l'elenco prima di uscire dal campo.)*
-- [ ] T082 [Green + Refactor] [US2] `isolation: isolate` in `route-planner/map/RouteMap.css` (research R3) e correzioni emerse; poi quickstart, scenari 4 e 5, e misure dello scenario 8, con gli esiti annotati qui
+- [X] T082 [Green + Refactor] [US2] `isolation: isolate` in `route-planner/map/RouteMap.css` (research R3) e correzioni emerse; poi quickstart, scenari 4 e 5, e misure dello scenario 8, con gli esiti annotati qui
   - *(Esito parziale, 2026-12-25: tutto eseguito, ma **LCP con la 4G lenta supera il limite di 3,7 s** (SC-007): il task resta aperto fino alla decisione dell'utente.)*
   - *Scenario 4: superato.* Con la chiave vera: "Ortisei" scelto da tastiera, `46.61, 11.70` con `Invio`, 89 tratti valutati; trascinata la tappa 2, il campo mostra le nuove coordinate; `95, 11` dà il messaggio e il percorso non cambia.
   - *Scenario 5: superato.* Chiave svuotata solo per quell'avvio: compare "La ricerca dei luoghi non è disponibile…"; coordinate, mappa e valutazione funzionano.
@@ -253,6 +253,14 @@ Sono refactor: i test esistenti di ogni componente restano verdi prima e dopo, s
     | 9 Mbps, 170 ms | 1928 ms | 1852–2024 ms | 0 | 420 ms | 104 ms |
 
     JavaScript iniziale: 162 KB compressi (erano 118,8): l'aumento coincide con l'arrivo del `ComboBox`. CSS: 10,5 KB.
+  - *(Esito finale, 2026-12-25: **SC-007 rispettato** per LCP e CLS precaricando il tile centrale, con test in `map/initialTile.test.ts` ed `e2e/loading.spec.ts`. Misure con le tre storie, batteria al 100%, mediana di 5 caricamenti:)*
+
+    | Rete | LCP prima | LCP dopo | CLS | INP |
+    |---|---|---|---|---|
+    | 1,6 Mbps, 150 ms | 4056 ms | **2640 ms** | 0 | 112 ms |
+    | 9 Mbps, 170 ms | 2028 ms | **1620 ms** | 0 | 160 ms |
+
+    INP: mediane entro i 200 ms; un singolo caricamento su 10 ha dato 232 ms e uno 208 ms. JavaScript iniziale: 165 KB compressi.
 
 **Checkpoint**: US1 e US2 funzionano; T065 superato o decisione dell'utente registrata
 
@@ -294,7 +302,7 @@ Sono refactor: i test esistenti di ogni componente restano verdi prima e dopo, s
   - *Correzione:* un nome di 80 caratteri senza spazi faceva scorrere la pagina in orizzontale a 360 px; ora va a capo.
   - *Scenario 6:* superato in tutti i passi con database, API e frontend veri (25/12/2026).
   - *Scenario 8:* da rifare con il PC in carica. A batteria (20%) la CPU era rallentata: con la 4G lenta LCP 5,9 s, contro 5,8 s della versione precedente alla storia misurata subito dopo; a 9 Mbps 3,7 s. CLS 0,024, INP 344 ms (320 ms la versione precedente). La storia quindi non peggiora in modo misurabile, ma i valori assoluti non sono confrontabili con T082 (4,0 s), che resta aperto. JavaScript iniziale 163 KB gzip (era 162).
-  - *Test nel browser:* "every dialog is accessible…" è fallito una volta nella suite intera, con l'API di sviluppo attiva, senza che l'errore fosse registrato. Non si è più ripetuto: 26 esecuzioni isolate e due suite intere verdi.
+  - *Test nel browser:* "every dialog is accessible…" è fallito una volta nella suite intera, con l'API di sviluppo attiva, senza che l'errore fosse registrato. Causa trovata e corretta in T104.
 
 **Checkpoint**: le tre storie funzionano insieme
 
@@ -302,11 +310,20 @@ Sono refactor: i test esistenti di ogni componente restano verdi prima e dopo, s
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T101 [P] Aggiornare `README.md`: funzioni, stack (HeroUI, Tailwind), chiave Geoapify facoltativa con il comando `dotnet user-secrets`, "Non servono segreti" corretto, variabili `Sources__Geoapify__*`, Geoapify tra le fonti dei dati
-- [ ] T102 [Refactor] Passata di Clean Code e regola del boy scout sui file toccati in `backend/src/` e `frontend/src/`: niente codice morto (`RoutePlanner.css`, `PointList`), nomi, funzioni piccole; suite verde
-- [ ] T103 Eseguire per intero `specs/003-path-builder-layout/quickstart.md` con lo stack reale, compreso lo scenario 7 a mano, e annotare qui l'esito di ciascuno scenario
-- [ ] T104 Eseguire `npm run lint`, `npm test` e `npm --prefix frontend run build` dalla radice (`package.json`), tutti con codice 0
-- [ ] T105 Aggiornare `PROJECT_DOCUMENTATION.md`: voce nel registro, "Stato del progetto" (stack, struttura, dipendenze di rete) e "Da fare" sulla 4G lenta con le nuove misure
+- [X] T101 [P] Aggiornare `README.md`: funzioni, stack (HeroUI, Tailwind), chiave Geoapify facoltativa con il comando `dotnet user-secrets`, "Non servono segreti" corretto, variabili `Sources__Geoapify__*`, Geoapify tra le fonti dei dati
+- [X] T102 [Refactor] Passata di Clean Code e regola del boy scout sui file toccati in `backend/src/` e `frontend/src/`: niente codice morto (`RoutePlanner.css`, `PointList`), nomi, funzioni piccole; suite verde *(Esito: `placedWaypoints` estratta in `waypoints.ts`, era duplicata; nessun codice morto; backend senza modifiche.)*
+- [X] T103 Eseguire per intero `specs/003-path-builder-layout/quickstart.md` con lo stack reale, compreso lo scenario 7 a mano, e annotare qui l'esito di ciascuno scenario
+  - *Scenario 1:* superato, vedi T104.
+  - *Scenario 2:* superato a 1280, 768 e 360 px: a 1280 px tutti gli elementi di SC-001 sono visibili senza scorrere; una colonna a 360 px; nessuno scorrimento orizzontale. Il contratto 002 riga per riga è in T044 e non è stato ripetuto.
+  - *Scenario 3:* non ripetuto, vale T065 (19 su 21): il backend non è cambiato.
+  - *Scenario 4:* superato: valutazione pronta in 2,2 s dall'inizio della digitazione automatica; trascinamento e `95, 11` come attesi.
+  - *Scenario 5:* non ripetuto, vale T082.
+  - *Scenario 6:* superato in tutti i passi.
+  - *Scenario 7:* superato con la sola tastiera, simulata con Playwright e non da una persona: focus mai perso e sempre visibile. All'apertura il focus va alla finestra; il campo del nome è il primo `Tab`.
+  - *Scenario 8:* misure in T082.
+- [X] T104 Eseguire `npm run lint`, `npm test` e `npm --prefix frontend run build` dalla radice (`package.json`), tutti con codice 0
+  - *(Esito: codice 0. 281 test del backend, 278 del frontend, 36 nel browser. `npm test` è stato eseguito nelle sue tre parti separate. Al primo giro è fallito "every dialog is accessible…": attendeva `animation.finished`, che va in errore se l'animazione è annullata. Corretto il test; poi 25 ripetizioni e la suite intera verdi.)*
+- [X] T105 Aggiornare `PROJECT_DOCUMENTATION.md`: voce nel registro, "Stato del progetto" (stack, struttura, dipendenze di rete) e "Da fare" sulla 4G lenta con le nuove misure
 
 ---
 

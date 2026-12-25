@@ -6,12 +6,13 @@ Applicazione da portfolio che mostra in tempo reale i bollettini valanghe in Eur
 
 ## Stato
 
-La pagina principale è un pianificatore di uscite (feature [002-route-avalanche-risk](specs/002-route-avalanche-risk/spec.md)):
+La pagina principale è un pianificatore di uscite (feature [002-route-avalanche-risk](specs/002-route-avalanche-risk/spec.md) e [003-path-builder-layout](specs/003-path-builder-layout/spec.md)):
 
 - si sceglie la data, oggi o domani, e si vede il bollettino valanghe ufficiale;
-- si disegna il percorso sulla mappa, con il mouse o con la sola tastiera;
+- si costruisce il percorso a tappe: cliccando sulla mappa, cercando un luogo per nome o scrivendo le coordinate. Basta anche la sola tastiera;
 - l'app confronta quota, esposizione e pendenza di ogni tratto con il bollettino ed evidenzia i tratti critici o da valutare, spiegando perché;
-- elenca l'attrezzatura: il kit obbligatorio (ARTVA, pala, sonda) e i suggerimenti motivati dai problemi valanghivi incontrati.
+- elenca l'attrezzatura: il kit obbligatorio (ARTVA, pala, sonda) e i suggerimenti motivati dai problemi valanghivi incontrati;
+- salva i percorsi con un nome, per riaprirli in seguito. Restano solo nel browser in cui si salvano.
 
 Zona coperta: Tirolo, Alto Adige e Trentino (Euregio). La valutazione considera solo il terreno su cui passa il percorso, non i pendii sovrastanti.
 
@@ -23,7 +24,7 @@ Lo scheletro (backend, database, stato del servizio) viene dalla feature [001-pr
 |---|---|
 | Backend | .NET 10, API REST, monolite DDD a layer (Api → Application → Domain ← Infrastructure) |
 | Database | PostgreSQL 18 in Docker, EF Core |
-| Frontend | React, Vite, TypeScript, Leaflet |
+| Frontend | React, Vite, TypeScript, HeroUI v3, Tailwind CSS 4, Leaflet |
 | Test | xUnit, Testcontainers, ArchUnitNET (backend); Vitest, Testing Library, Playwright, axe (frontend) |
 
 ## Prerequisiti
@@ -79,7 +80,15 @@ In sviluppo le migrazioni si applicano da sole all'avvio del backend. Al primo a
 
 ## Configurazione
 
-Non servono segreti. Gli override facoltativi stanno in [.env.example](.env.example): copialo in `.env` e modificalo.
+L'app si avvia senza segreti. Solo la ricerca dei luoghi per nome richiede una chiave gratuita di [Geoapify](https://www.geoapify.com/). Salvala fuori dal repository, poi riavvia il backend:
+
+```powershell
+dotnet user-secrets set "Sources:Geoapify:ApiKey" "<la-tua-chiave>" --project backend/src/Valanghe.Api
+```
+
+Senza chiave la pagina avvisa che la ricerca non è disponibile. Coordinate, mappa e valutazione funzionano comunque.
+
+Gli override facoltativi del database stanno in [.env.example](.env.example): copialo in `.env` e modificalo.
 
 | Variabile | Default | Uso |
 |---|---|---|
@@ -97,6 +106,11 @@ Il backend legge le impostazioni da [appsettings.json](backend/src/Valanghe.Api/
 | `Sources__EawsRegions__BaseUrl` | repository EAWS su GitLab, `v9.6.0` | Da dove si scaricano i confini delle micro-regioni |
 | `Sources__EawsRegions__DataVersion` | `v9.6.0` | Versione dei confini: va cambiata insieme all'indirizzo |
 | `Sources__EawsRegions__RegionPrefixes__0`, `__1`, … | `AT-02`, `AT-07`, `IT-32-BZ`, `IT-32-TN` | Regioni coperte |
+| `Sources__Geoapify__ApiKey` | vuota | Chiave per la ricerca dei luoghi, in alternativa a `dotnet user-secrets` |
+| `Sources__Geoapify__BaseUrl` | `https://api.geoapify.com/v1/` | Servizio di ricerca dei luoghi |
+| `Sources__Geoapify__Language` | `it` | Lingua dei risultati |
+| `Sources__Geoapify__ResultLimit` | `5` | Numero massimo di risultati |
+| `Sources__Geoapify__PreferredArea` | `10.0,45.6,13.0,47.8` | Area i cui luoghi compaiono per primi (ovest, sud, est, nord) |
 | `Terrain__TileUrlTemplate` | `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` | Modello del terreno |
 | `Terrain__Zoom` | `14` | Livello di dettaglio del terreno |
 | `Terrain__CacheSizeTiles` | `64` | Numero massimo di tile del terreno in memoria |
@@ -110,9 +124,10 @@ Il backend legge le impostazioni da [appsettings.json](backend/src/Valanghe.Api/
 | Bollettini valanghe | [avalanche.report](https://avalanche.report), Euregio Tirolo – Alto Adige – Trentino | CC BY 4.0 |
 | Confini delle micro-regioni | [EAWS](https://gitlab.com/eaws/eaws-regions) | Vedi il repository della fonte |
 | Quota, pendenza ed esposizione | [Mapterhorn](https://mapterhorn.com) | © Mapterhorn e fonti indicate |
+| Ricerca dei luoghi | [Geoapify](https://www.geoapify.com/), solo con la chiave | Powered by Geoapify, © contributori OpenStreetMap |
 | Mappa di sfondo | [OpenTopoMap](https://opentopomap.org) | Dati: © contributori OpenStreetMap, SRTM. Stile: © OpenTopoMap (CC-BY-SA) |
 
-L'app mostra le attribuzioni sulla mappa e sotto la valutazione. Se una fonte dei bollettini non risponde, si continua a usare l'ultimo bollettino salvato finché è valido.
+L'app mostra le attribuzioni sulla mappa, sotto le tappe e sotto la valutazione. Se una fonte dei bollettini non risponde, si continua a usare l'ultimo bollettino salvato finché è valido.
 
 ## Come si sviluppa
 

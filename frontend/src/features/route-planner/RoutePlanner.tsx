@@ -16,6 +16,7 @@ import {
   clearWaypoints,
   INITIAL_WAYPOINTS,
   moveWaypoint,
+  placedWaypoints,
   placeWaypoint,
   removeWaypoint,
   replaceWaypoints,
@@ -53,9 +54,6 @@ export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces, savedRo
   }, [loadOutingDates])
 
   const selectedBulletin = outingDates?.dates.find((option) => option.date === outingDate)?.bulletin ?? null
-  const placedWaypoints = waypoints.flatMap(({ position, placeName }) =>
-    position === null ? [] : { position, placeName },
-  )
 
   return (
     <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)] md:grid-rows-[minmax(0,1fr)]">
@@ -122,7 +120,7 @@ export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces, savedRo
         footer={
           <SavedRoutesFooter
             key={clearedRoutes}
-            waypoints={placedWaypoints}
+            waypoints={placedWaypoints(waypoints)}
             store={savedRouteStore}
             onOpen={(locations) => {
               setWaypoints((current) => replaceWaypoints(current, locations))
