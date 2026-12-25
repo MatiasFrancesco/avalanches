@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata sul branch `003-path-builder-layout`: manca la libreria di componenti per il piano |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata e pianificata sul branch `003-path-builder-layout`: il prossimo passo è `/speckit-tasks` |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
@@ -51,6 +51,18 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003: piano tecnico
+- **Tipo:** Feature (piano)
+- **Riferimenti:** `specs/003-path-builder-layout/` · branch `003-path-builder-layout`
+- **Cosa:** piano, ricerca, modello dati, contratti (`GET /api/places` e pagina) e guida di verifica. Spec aggiornata con le due decisioni dell'utente.
+- **Decisioni dell'utente:** HeroUI v3 come libreria di componenti; Geoapify per cercare i luoghi, con una chiave gratuita creata dall'utente.
+- **Perché:**
+  - la ricerca passa dal backend, così la chiave e l'indirizzo IP dell'utente non arrivano dove non devono;
+  - scartati Photon pubblico (ammette solo ricerche occasionali e ha smesso di rispondere durante le prove) e Open-Meteo (trova i paesi ma quasi mai rifugi e passi);
+  - il blu e il rosso predefiniti di HeroUI non hanno contrasto sufficiente con il testo dei pulsanti: si scuriscono.
+- **Resta aperto:** la chiave Geoapify, che serve prima di verificare la qualità della ricerca (SC-003); l'effetto di HeroUI su LCP con la 4G lenta, da misurare; le condizioni di Geoapify sulla conservazione dei nomi dei luoghi.
+- **File principali:** `specs/003-path-builder-layout/` (`plan.md`, `research.md`, `data-model.md`, `quickstart.md`, `contracts/`, `spec.md`).
 
 ### 2026-12-25 — Feature 003: specifica della nuova struttura della pagina
 - **Tipo:** Feature (specifica)
