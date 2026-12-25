@@ -7,6 +7,7 @@ import {
   moveWaypoint,
   placeWaypoint,
   removeWaypoint,
+  replaceWaypoints,
   routePoints,
   undoLastPoint,
   type Waypoint,
@@ -74,6 +75,18 @@ describe('waypoints', () => {
 
   it('clearWaypoints leaves one new empty waypoint', () => {
     expect(clearWaypoints([placed(0, RIFUGIO), empty(1)])).toEqual([empty(2)])
+  })
+
+  it('replaceWaypoints puts the given places in the route, none confused with the waypoints they replace', () => {
+    const places = [
+      { position: CIMA, placeName: 'Ortisei' },
+      { position: PASSO, placeName: null },
+    ]
+
+    expect(replaceWaypoints([placed(0, RIFUGIO), empty(3)], places)).toEqual([
+      placed(4, CIMA, 'Ortisei'),
+      placed(5, PASSO),
+    ])
   })
 
   it('routePoints are the positions of the waypoints that have one, in order', () => {

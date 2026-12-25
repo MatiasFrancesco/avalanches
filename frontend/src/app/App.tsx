@@ -1,6 +1,7 @@
 import { I18nProvider } from 'react-aria-components'
 import type { OutingDates } from '../features/route-planner/api/types'
 import { RoutePlanner } from '../features/route-planner/RoutePlanner'
+import type { SavedRouteStore } from '../features/route-planner/saved-routes/savedRouteStore'
 import type { AssessRoute } from '../features/route-planner/useRouteAssessment'
 import type { FindPlaces } from '../features/route-planner/waypoints/usePlaceSearch'
 import type { SystemStatusView } from '../features/system-status/api/fetchSystemStatus'
@@ -12,11 +13,12 @@ type AppProps = {
   loadOutingDates: () => Promise<OutingDates>
   assessRoute: AssessRoute
   findPlaces: FindPlaces
+  savedRouteStore: SavedRouteStore
 }
 
 const APP_LOCALE = 'it-IT'
 
-export function App({ loadStatus, loadOutingDates, assessRoute, findPlaces }: AppProps) {
+export function App({ loadStatus, loadOutingDates, assessRoute, findPlaces, savedRouteStore }: AppProps) {
   return (
     <I18nProvider locale={APP_LOCALE}>
       {/* Da 768 px la pagina è alta quanto la finestra: scorre solo il pannello (FR-004). */}
@@ -27,7 +29,12 @@ export function App({ loadStatus, loadOutingDates, assessRoute, findPlaces }: Ap
           <SystemStatus loadStatus={loadStatus} />
         </header>
         <main className="flex min-h-0 flex-1 flex-col gap-4">
-          <RoutePlanner loadOutingDates={loadOutingDates} assessRoute={assessRoute} findPlaces={findPlaces} />
+          <RoutePlanner
+            loadOutingDates={loadOutingDates}
+            assessRoute={assessRoute}
+            findPlaces={findPlaces}
+            savedRouteStore={savedRouteStore}
+          />
           <Disclaimer />
         </main>
       </div>

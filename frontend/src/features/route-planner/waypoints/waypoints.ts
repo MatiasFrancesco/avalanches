@@ -48,6 +48,14 @@ export function clearWaypoints(waypoints: readonly Waypoint[]): readonly Waypoin
   return [{ id: nextId(waypoints), position: null, placeName: null }]
 }
 
+export function replaceWaypoints(
+  waypoints: readonly Waypoint[],
+  locations: readonly WaypointLocation[],
+): readonly Waypoint[] {
+  const firstId = nextId(waypoints)
+  return locations.map((location, index) => ({ id: firstId + index, ...location }))
+}
+
 export function undoLastPoint(waypoints: readonly Waypoint[]): readonly Waypoint[] {
   const lastPlaced = waypoints.findLast((waypoint) => waypoint.position !== null)
   return lastPlaced === undefined ? waypoints : removeWaypoint(waypoints, lastPlaced.id)

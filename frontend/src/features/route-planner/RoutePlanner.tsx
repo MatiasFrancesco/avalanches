@@ -4,6 +4,8 @@ import { OutingDatePicker } from './components/OutingDatePicker'
 import type { FlaggedGroup } from './flaggedSegments'
 import { INITIAL_MAP_CENTER } from './map/initialMapView'
 import { PathPanel } from './PathPanel'
+import type { SavedRouteStore } from './saved-routes/savedRouteStore'
+import { SavedRoutesFooter } from './saved-routes/SavedRoutesFooter'
 import { type AssessRoute, useRouteAssessment } from './useRouteAssessment'
 import { RouteCommands } from './waypoints/RouteCommands'
 import type { FindPlaces } from './waypoints/usePlaceSearch'
@@ -16,6 +18,7 @@ import {
   moveWaypoint,
   placeWaypoint,
   removeWaypoint,
+  replaceWaypoints,
   routePoints,
   undoLastPoint,
 } from './waypoints/waypoints'
@@ -27,12 +30,15 @@ type RoutePlannerProps = {
   loadOutingDates: () => Promise<OutingDates>
   assessRoute: AssessRoute
   findPlaces: FindPlaces
+  savedRouteStore: SavedRouteStore
 }
 
-export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces }: RoutePlannerProps) {
+export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces, savedRouteStore }: RoutePlannerProps) {
   const [outingDates, setOutingDates] = useState<OutingDates | null>(null)
   const [outingDate, setOutingDate] = useState('')
   const [waypoints, setWaypoints] = useState(INITIAL_WAYPOINTS)
+  // Identifica il percorso in costruzione: dopo "Cancella percorso" quello salvato non è più aperto.
+  const [clearedRoutes, setClearedRoutes] = useState(0)
   // Il centro lo decide la mappa: inquadra questi punti e riporta il nuovo centro con `onCenterChange`.
   const [focusedPoints, setFocusedPoints] = useState<readonly GeoPoint[] | null>(null)
   const [focusedGroup, setFocusedGroup] = useState<FlaggedGroup | null>(null)
@@ -47,6 +53,9 @@ export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces }: Route
   }, [loadOutingDates])
 
   const selectedBulletin = outingDates?.dates.find((option) => option.date === outingDate)?.bulletin ?? null
+  const placedWaypoints = waypoints.flatMap(({ position, placeName }) =>
+    position === null ? [] : { position, placeName },
+  )
 
   return (
     <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)] md:grid-rows-[minmax(0,1fr)]">
@@ -97,6 +106,7 @@ export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces }: Route
               }}
               onClear={() => {
                 setWaypoints(clearWaypoints)
+                setClearedRoutes((count) => count + 1)
               }}
             />
           </>
@@ -109,6 +119,17 @@ export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces }: Route
         bulletin={selectedBulletin}
         assessment={assessment}
         onShowOnMap={setFocusedGroup}
+        footer={
+          <SavedRoutesFooter
+            key={clearedRoutes}
+            waypoints={placedWaypoints}
+            store={savedRouteStore}
+            onOpen={(locations) => {
+              setWaypoints((current) => replaceWaypoints(current, locations))
+              setFocusedPoints(locations.map(({ position }) => position))
+            }}
+          />
+        }
       />
     </div>
   )

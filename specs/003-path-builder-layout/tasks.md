@@ -266,30 +266,35 @@ Sono refactor: i test esistenti di ogni componente restano verdi prima e dopo, s
 
 ### Percorsi salvati (research R8)
 
-- [ ] T083 [Red] [US3] `route-planner/PathPanel.test.tsx`: il piede mostra "Percorsi salvati" e "Salva"; con meno di due tappe posizionate "Salva" è disattivato con la sua spiegazione. In `frontend/e2e/layout.spec.ts`: "Salva" è visibile all'apertura (SC-001) e resta fermo quando il pannello scorre (FR-004)
-- [ ] T084 [Green + Refactor] [US3] `route-planner/saved-routes/SavedRoutesFooter.tsx`, collegato in `route-planner/PathPanel.tsx`
-- [ ] T085 [P] [Red] [US3] `route-planner/saved-routes/suggestedRouteName.test.ts`: nome da prima e ultima tappa, anche con coordinate; accorciato alla lunghezza massima
-- [ ] T086 [Green + Refactor] [US3] `route-planner/saved-routes/suggestedRouteName.ts`
-- [ ] T087 [P] [Red] [US3] `route-planner/saved-routes/savedRouteStore.test.ts`, un caso per ciclo: salva e rilegge con coordinate esatte e stesso ordine; elenco dal più recente; stesso nome con maiuscole o spazi diversi aggiorna la voce; elimina; spazio esaurito dà `failed`; voce illeggibile segnalata senza perdere le altre né eliminarla; memoria non accessibile distinta da elenco vuoto
-- [ ] T088 [Green + Refactor] [US3] `route-planner/saved-routes/savedRouteStore.ts`. Vincoli: `data-model.md` → `SavedRoute.name`, `SavedRoute.savedAt`, `SavedRoute.waypoints`
-- [ ] T089 [Red] [US3] `route-planner/routeDraftReducer.test.ts`: `openRoute` sostituisce le tappe e lascia la data
-- [ ] T090 [Green + Refactor] [US3] `openRoute` in `route-planner/routeDraftReducer.ts`
-- [ ] T091 [P] [Red] [US3] `route-planner/saved-routes/unsavedChanges.test.ts`: nessuna modifica dopo salvataggio o apertura; modifica di posizione, ordine o etichetta; percorso senza tappe posizionate; dopo "Cancella percorso" o l'eliminazione del percorso aperto non c'è più un percorso aperto (`data-model.md`, "Modifiche non salvate")
-- [ ] T092 [Green + Refactor] [US3] `route-planner/saved-routes/unsavedChanges.ts`
+- [X] T083 [Red] [US3] `route-planner/PathPanel.test.tsx`: il piede mostra "Percorsi salvati" e "Salva"; con meno di due tappe posizionate "Salva" è disattivato con la sua spiegazione. In `frontend/e2e/layout.spec.ts`: "Salva" è visibile all'apertura (SC-001) e resta fermo quando il pannello scorre (FR-004) *(Esito: i casi del piede sono in `saved-routes/SavedRoutesFooter.test.tsx`.)*
+- [X] T084 [Green + Refactor] [US3] `route-planner/saved-routes/SavedRoutesFooter.tsx`, collegato in `route-planner/PathPanel.tsx` *(Esito: `PathPanel` riceve il piede come `footer`; da 768 px scorre solo la parte sopra.)*
+- [X] T085 [P] [Red] [US3] `route-planner/saved-routes/suggestedRouteName.test.ts`: nome da prima e ultima tappa, anche con coordinate; accorciato alla lunghezza massima
+- [X] T086 [Green + Refactor] [US3] `route-planner/saved-routes/suggestedRouteName.ts`
+- [X] T087 [P] [Red] [US3] `route-planner/saved-routes/savedRouteStore.test.ts`, un caso per ciclo: salva e rilegge con coordinate esatte e stesso ordine; elenco dal più recente; stesso nome con maiuscole o spazi diversi aggiorna la voce; elimina; spazio esaurito dà `failed`; voce illeggibile segnalata senza perdere le altre né eliminarla; memoria non accessibile distinta da elenco vuoto
+- [X] T088 [Green + Refactor] [US3] `route-planner/saved-routes/savedRouteStore.ts`. Vincoli: `data-model.md` → `SavedRoute.name`, `SavedRoute.savedAt`, `SavedRoute.waypoints` *(Esito: i controlli su `savedAt` e sul numero minimo di tappe sono entrati prima dei loro test, aggiunti subito dopo: quei due test non sono mai stati visti fallire.)*
+- [X] T089 [Red] [US3] `route-planner/routeDraftReducer.test.ts`: `openRoute` sostituisce le tappe e lascia la data *(Esito: in `waypoints/waypoints.test.ts`, funzione `replaceWaypoints`; la data è verificata in `RoutePlanner.test.tsx`.)*
+- [X] T090 [Green + Refactor] [US3] `openRoute` in `route-planner/routeDraftReducer.ts` *(Esito: `replaceWaypoints` in `waypoints/waypoints.ts`.)*
+- [X] T091 [P] [Red] [US3] `route-planner/saved-routes/unsavedChanges.test.ts`: nessuna modifica dopo salvataggio o apertura; modifica di posizione, ordine o etichetta; percorso senza tappe posizionate; dopo "Cancella percorso" o l'eliminazione del percorso aperto non c'è più un percorso aperto (`data-model.md`, "Modifiche non salvate") *(Esito: gli ultimi due casi sono in `RoutePlanner.test.tsx` e `SavedRoutesFooter.test.tsx`. I casi "ordine", "etichetta" e "nessuna modifica" sono test di caratterizzazione, verdi da subito.)*
+- [X] T092 [Green + Refactor] [US3] `route-planner/saved-routes/unsavedChanges.ts`
 
 ### Finestre
 
-- [ ] T093 [Red] [US3] `route-planner/saved-routes/SaveRouteDialog.test.tsx`, un caso per ciclo: nome proposto e testo di FR-021; nome vuoto; errore di salvataggio con la finestra ancora aperta; il campo non accetta più caratteri del massimo (`data-model.md` → `SavedRoute.name`); conferma prima di sostituire un altro percorso; conferma prima di sostituire una voce illeggibile; conferma per il nome del percorso aperto prima di "Cancella percorso"; nessuna conferma per il percorso ancora aperto
-- [ ] T094 [Green + Refactor] [US3] `route-planner/saved-routes/SaveRouteDialog.tsx` (`Modal`, `TextField`) e `route-planner/saved-routes/ConfirmDialog.tsx` (`AlertDialog`, `Esc` annulla)
-- [ ] T095 [Red] [US3] `route-planner/saved-routes/SavedRoutesDialog.test.tsx`, un caso per ciclo: voci con nome, numero di tappe e data; elenco vuoto; voce illeggibile con "Elimina"; memoria non accessibile; conferma prima di eliminare; conferma prima di aprire con modifiche non salvate
-- [ ] T096 [Green + Refactor] [US3] `route-planner/saved-routes/SavedRoutesDialog.tsx`
-- [ ] T097 [Red] [US3] `route-planner/RoutePlanner.test.tsx`, un caso per ciclo: salvare mostra la conferma nel piede; aprire un percorso lo inquadra e lo valuta con la data scelta ora (FR-018)
-- [ ] T098 [Green + Refactor] [US3] Collegare `savedRouteStore` in `frontend/src/main.tsx`, `frontend/src/app/App.tsx` e `route-planner/RoutePlanner.tsx`, con le finestre caricate in differita (research R10)
+- *(Esito di T093–T096: le finestre sono provate dal piede che le apre, in `SavedRoutesFooter.test.tsx`, invece che in due file separati. La conferma è `ConfirmationDialog.tsx`: prende il posto del contenuto della finestra già aperta, con `role="alertdialog"`, così non sono mai aperte in due.)*
+- [X] T093 [Red] [US3] `route-planner/saved-routes/SaveRouteDialog.test.tsx`, un caso per ciclo: nome proposto e testo di FR-021; nome vuoto; errore di salvataggio con la finestra ancora aperta; il campo non accetta più caratteri del massimo (`data-model.md` → `SavedRoute.name`); conferma prima di sostituire un altro percorso; conferma prima di sostituire una voce illeggibile; conferma per il nome del percorso aperto prima di "Cancella percorso"; nessuna conferma per il percorso ancora aperto
+- [X] T094 [Green + Refactor] [US3] `route-planner/saved-routes/SaveRouteDialog.tsx` (`Modal`, `TextField`) e `route-planner/saved-routes/ConfirmDialog.tsx` (`AlertDialog`, `Esc` annulla)
+- [X] T095 [Red] [US3] `route-planner/saved-routes/SavedRoutesDialog.test.tsx`, un caso per ciclo: voci con nome, numero di tappe e data; elenco vuoto; voce illeggibile con "Elimina"; memoria non accessibile; conferma prima di eliminare; conferma prima di aprire con modifiche non salvate
+- [X] T096 [Green + Refactor] [US3] `route-planner/saved-routes/SavedRoutesDialog.tsx`
+- [X] T097 [Red] [US3] `route-planner/RoutePlanner.test.tsx`, un caso per ciclo: salvare mostra la conferma nel piede; aprire un percorso lo inquadra e lo valuta con la data scelta ora (FR-018)
+- [X] T098 [Green + Refactor] [US3] Collegare `savedRouteStore` in `frontend/src/main.tsx`, `frontend/src/app/App.tsx` e `route-planner/RoutePlanner.tsx`, con le finestre caricate in differita (research R10)
 
 ### Verifica della storia
 
-- [ ] T099 [Red] [US3] `frontend/e2e/saved-routes.spec.ts`, un caso per ciclo: salva, ricarica la pagina e riapre con le stesse tappe; tutto con la sola tastiera, con il focus che torna al pulsante di origine; axe con ciascuna finestra aperta; nessuno scorrimento orizzontale a 360 px con la finestra aperta
-- [ ] T100 [Green + Refactor] [US3] Correzioni emerse nei file di `route-planner/saved-routes/`; poi quickstart, scenario 6, e misure dello scenario 8, con gli esiti annotati qui
+- [X] T099 [Red] [US3] `frontend/e2e/saved-routes.spec.ts`, un caso per ciclo: salva, ricarica la pagina e riapre con le stesse tappe; tutto con la sola tastiera, con il focus che torna al pulsante di origine; axe con ciascuna finestra aperta; nessuno scorrimento orizzontale a 360 px con la finestra aperta
+- [X] T100 [Green + Refactor] [US3] Correzioni emerse nei file di `route-planner/saved-routes/`; poi quickstart, scenario 6, e misure dello scenario 8, con gli esiti annotati qui
+  - *Correzione:* un nome di 80 caratteri senza spazi faceva scorrere la pagina in orizzontale a 360 px; ora va a capo.
+  - *Scenario 6:* superato in tutti i passi con database, API e frontend veri (25/12/2026).
+  - *Scenario 8:* da rifare con il PC in carica. A batteria (20%) la CPU era rallentata: con la 4G lenta LCP 5,9 s, contro 5,8 s della versione precedente alla storia misurata subito dopo; a 9 Mbps 3,7 s. CLS 0,024, INP 344 ms (320 ms la versione precedente). La storia quindi non peggiora in modo misurabile, ma i valori assoluti non sono confrontabili con T082 (4,0 s), che resta aperto. JavaScript iniziale 163 KB gzip (era 162).
+  - *Test nel browser:* "every dialog is accessible…" è fallito una volta nella suite intera, con l'API di sviluppo attiva, senza che l'errore fosse registrato. Non si è più ripetuto: 26 esecuzioni isolate e due suite intere verdi.
 
 **Checkpoint**: le tre storie funzionano insieme
 

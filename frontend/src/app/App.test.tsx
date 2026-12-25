@@ -2,6 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocale } from 'react-aria-components'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import '../features/route-planner/saved-routes/SavedRoutesDialog'
+import { createSavedRouteStore } from '../features/route-planner/saved-routes/savedRouteStore'
 import { SystemStatus } from '../features/system-status/SystemStatus'
 import { App } from './App'
 
@@ -14,12 +16,21 @@ const APP_APIS = {
     Promise.resolve({ proposedDate: '2026-12-22', dates: [{ date: '2026-12-22', bulletin: null }] }),
   assessRoute: vi.fn(),
   findPlaces: vi.fn(),
+  savedRouteStore: createSavedRouteStore(() => localStorage),
 }
 
 describe('App', () => {
   // `restoreMocks` non tocca le spie dei moduli: `mockReset` rimette il componente vero.
   afterEach(() => {
     vi.mocked(SystemStatus).mockReset()
+  })
+
+  it('mostra i percorsi salvati nella memoria ricevuta', async () => {
+    render(<App {...APP_APIS} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Percorsi salvati' }))
+
+    expect(await screen.findByText('Non hai ancora percorsi salvati su questo dispositivo.')).toBeInTheDocument()
   })
 
   it("mostra un'intestazione con il titolo Valanghe", async () => {
