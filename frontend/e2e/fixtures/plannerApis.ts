@@ -7,6 +7,11 @@ const BLANK_TILE = Buffer.from(
   'base64',
 )
 
+const PLACES = [
+  { name: 'Ortisei', detail: 'Bolzano, Italia', position: { latitude: 46.5752, longitude: 11.6721 } },
+  { name: 'Rifugio Puez', detail: 'Badia, Italia', position: { latitude: 46.5894, longitude: 11.8203 } },
+]
+
 export const HEALTHY_REPORT = {
   status: 'healthy',
   checkedAt: '2026-12-22T08:00:00+00:00',
@@ -20,6 +25,10 @@ export async function interceptPlannerApis(page: Page) {
   await page.route('**/api/route-assessments', (route) =>
     route.fulfill({ path: join(FIXTURES, 'route-assessment.json') }),
   )
+  await page.route('**/api/places?*', (route) => {
+    const text = new URL(route.request().url()).searchParams.get('text') ?? ''
+    return route.fulfill({ json: { places: PLACES.filter((place) => place.name.startsWith(text)) } })
+  })
   await page.route('**/tile.opentopomap.org/**', (route) =>
     route.fulfill({ contentType: 'image/png', body: BLANK_TILE }),
   )

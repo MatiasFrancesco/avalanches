@@ -1,3 +1,6 @@
+import { Label } from '@heroui/react/label'
+import { Radio } from '@heroui/react/radio'
+import { RadioGroup } from '@heroui/react/radio-group'
 import type { OutingDate } from '../api/types'
 
 type OutingDatePickerProps = {
@@ -14,23 +17,19 @@ const DAY_MONTH_FORMAT = new Intl.DateTimeFormat('it-IT', { day: 'numeric', mont
 
 export function OutingDatePicker({ dates, selectedDate, onChange }: OutingDatePickerProps) {
   return (
-    <fieldset role="radiogroup">
-      <legend>Data dell&apos;uscita</legend>
+    <RadioGroup name="outing-date" value={selectedDate} onChange={onChange}>
+      <Label>Data dell&apos;uscita</Label>
       {dates.map((option, position) => (
-        <label key={option.date}>
-          <input
-            type="radio"
-            name="outing-date"
-            value={option.date}
-            checked={option.date === selectedDate}
-            onChange={() => {
-              onChange(option.date)
-            }}
-          />
-          {`${DAY_NAMES[position] ?? ''}, ${DAY_MONTH_FORMAT.format(new Date(option.date))}`}
-          {option.bulletin === null && ` ${BULLETIN_NOT_YET_AVAILABLE}`}
-        </label>
+        <Radio key={option.date} value={option.date}>
+          <Radio.Content>
+            <Radio.Control>
+              <Radio.Indicator />
+            </Radio.Control>
+            {`${DAY_NAMES[position] ?? ''}, ${DAY_MONTH_FORMAT.format(new Date(option.date))}`}
+            {option.bulletin === null && ` ${BULLETIN_NOT_YET_AVAILABLE}`}
+          </Radio.Content>
+        </Radio>
       ))}
-    </fieldset>
+    </RadioGroup>
   )
 }

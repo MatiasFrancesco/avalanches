@@ -63,6 +63,22 @@ public sealed class OpenApiDocumentTests(ApiFactory factory) : IClassFixture<Api
     }
 
     [Fact]
+    public async Task OpenApiDocument_DescribesPlacesEndpointWithItsErrors()
+    {
+        using var client = factory.CreateClient();
+
+        var document = await client.GetFromJsonAsync<JsonElement>(OpenApiDocumentPath, TestContext.Current.CancellationToken);
+
+        var responses = document.GetProperty("paths").GetProperty("/api/places").GetProperty("get").GetProperty("responses");
+        Assert.True(responses.TryGetProperty("200", out _));
+        Assert.All(
+            ["400", "503"],
+            statusCode => Assert.True(
+                responses.TryGetProperty(statusCode, out var response)
+                && response.GetProperty("content").TryGetProperty("application/problem+json", out _)));
+    }
+
+    [Fact]
     public async Task OpenApiDocument_DescribesEnumsAsCamelCaseStrings()
     {
         using var client = factory.CreateClient();

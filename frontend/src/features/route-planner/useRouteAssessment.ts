@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AssessRouteResult } from './api/assessRoute'
 import type { RouteAssessmentRequest } from './api/types'
-import type { RouteDraft } from './routeDraftReducer'
 
 export type AssessRoute = (request: RouteAssessmentRequest, signal: AbortSignal) => Promise<AssessRouteResult>
 
@@ -12,32 +11,39 @@ const MIN_ROUTE_POINTS = 2
 const TOO_FEW_POINTS: RouteAssessmentState = { kind: 'tooFewPoints' }
 const ASSESSING: RouteAssessmentState = { kind: 'assessing' }
 
-type SettledAssessment = { draft: RouteDraft; result: AssessRouteResult }
+type SettledAssessment = { routeContent: string; result: AssessRouteResult }
 
-export function useRouteAssessment(draft: RouteDraft, assess: AssessRoute): RouteAssessmentState {
+export function useRouteAssessment(
+  { outingDate, points }: RouteAssessmentRequest,
+  assess: AssessRoute,
+): RouteAssessmentState {
   const [settled, setSettled] = useState<SettledAssessment | null>(null)
+  const hasEnoughPoints = points.length >= MIN_ROUTE_POINTS
+  // Conta il contenuto, non l'identità dell'oggetto: le modifiche che non cambiano il percorso non lo fanno rivalutare.
+  const routeContent = JSON.stringify({ outingDate, points })
 
   useEffect(() => {
-    if (draft.points.length < MIN_ROUTE_POINTS) {
+    if (!hasEnoughPoints) {
       return
     }
     const controller = new AbortController()
     const timeoutId = setTimeout(() => {
-      void assess({ outingDate: draft.outingDate, points: draft.points }, controller.signal).then((result) => {
-        setSettled({ draft, result })
+      const request = JSON.parse(routeContent) as RouteAssessmentRequest
+      void assess(request, controller.signal).then((result) => {
+        setSettled({ routeContent, result })
       })
     }, ASSESSMENT_DEBOUNCE_MS)
     return () => {
       clearTimeout(timeoutId)
       controller.abort()
     }
-  }, [draft, assess])
+  }, [routeContent, hasEnoughPoints, assess])
 
-  if (draft.points.length < MIN_ROUTE_POINTS) {
+  if (!hasEnoughPoints) {
     return TOO_FEW_POINTS
   }
   // Un risultato vale solo per il percorso da cui è nato: dopo una modifica si torna "in corso".
-  if (settled?.draft !== draft) {
+  if (settled?.routeContent !== routeContent) {
     return ASSESSING
   }
   return settled.result

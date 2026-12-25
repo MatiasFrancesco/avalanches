@@ -77,7 +77,10 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
 - **Da verificare con la chiave (primo task della US2):**
   1. **SC-003:** l'elenco di prova del [quickstart](./quickstart.md) contiene rifugi e passi; la documentazione non conferma che il servizio li trovi. Se il risultato è sotto 9 su 10, ci si ferma e si torna dall'utente.
   2. I codici di errore (chiave non valida, quota esaurita), che la documentazione non descrive. Ogni risposta non riuscita diventa comunque "ricerca non disponibile".
-  3. Le condizioni sulla **conservazione** dei risultati: la documentazione di questa API non ne parla. Riguarda R8, dove si salvano nome e posizione scelti dall'utente.
+  3. ~~Le condizioni sulla **conservazione** dei risultati.~~ **Verificate il 2026-12-25 (T066):** nome e posizione si possono salvare, quindi `SavedRoute.waypoints` non cambia.
+     - Le [condizioni d'uso](https://www.geoapify.com/terms-and-conditions/) (versione 5) non parlano di conservazione. Le FAQ della [Geocoding API](https://www.geoapify.com/geocoding-api/) dicono che conservare i risultati non è limitato, purché l'attribuzione alla fonte resti con il dato o sia visibile quando lo si riusa. La pagina dell'autocompletamento non è stata letta: si assume che valga lo stesso.
+     - **Conseguenza per la US3:** l'attribuzione a Geoapify e OpenStreetMap MUST essere visibile anche quando si riapre un percorso salvato, non solo durante una ricerca.
+     - Il piano gratuito ammette l'uso in produzione entro i limiti, con un link visibile a Geoapify.
 - **Nessuna cache dei risultati:** la quota basta per una demo e le condizioni non la confermano (YAGNI).
 
 ## R5. Chiave API
@@ -99,7 +102,8 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
 
 ## R7. Campo della tappa
 
-- **Decisione:** `ComboBox` con `allowsCustomValue`, `allowsEmptyCollection`, `menuTrigger="input"` e filtro locale disattivato, perché i risultati li sceglie il servizio.
+- **Decisione:** `ComboBox` con `allowsCustomValue` e `menuTrigger="manual"`; i risultati li sceglie il servizio, senza filtro locale.
+  - L'elenco si apre da codice quando arrivano i luoghi. Il piano prevedeva `menuTrigger="input"` e `allowsEmptyCollection`, ma un elenco aperto nasconde il resto della pagina alle tecnologie assistive: aprendolo solo con dei risultati, i messaggi restano leggibili.
   - La ricerca parte da 3 caratteri, 300 ms dopo l'ultima battuta. Una nuova battuta annulla la richiesta precedente con `AbortController`: è lo stesso schema di `useRouteAssessment`, senza aggiungere `@react-stately/data`.
   - Un testo che è una coppia di coordinate non genera richieste.
 - **Formati delle coordinate** (latitudine, longitudine):
@@ -137,7 +141,7 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
   1. misurare la base prima di installare HeroUI: LCP, CLS, INP e peso del JavaScript iniziale;
   2. caricare in differita le finestre di salvataggio e dei percorsi salvati;
   3. avviare il caricamento della mappa insieme alla pagina, invece che dopo il primo disegno, e aprire prima la connessione alle tile (`preconnect`). Sono le prime idee già annotate in "Da fare";
-  4. rimisurare alla fine di ogni storia. Se LCP supera 3,2 s non si chiude la storia.
+  4. rimisurare alla fine di ogni storia. Se LCP supera 3,7 s non si chiude la storia (limite iniziale 3,2 s, alzato dall'utente dopo la User Story 1).
 - **Non garantito:** l'effetto netto si saprà solo misurando.
 
 ## R11. Test

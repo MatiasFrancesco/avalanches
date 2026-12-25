@@ -19,7 +19,7 @@ describe('UnavailableSegments', () => {
   it('titles the list with a visible heading', () => {
     render(<UnavailableSegments segments={[segment('noValidBulletin')]} />)
 
-    expect(screen.getByRole('heading', { level: 3, name: 'Dati non disponibili' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 4, name: 'Dati non disponibili' })).toBeInTheDocument()
   })
 
   it('shows nothing when every segment has data', () => {

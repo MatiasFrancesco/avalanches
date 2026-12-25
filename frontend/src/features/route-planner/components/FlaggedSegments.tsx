@@ -1,3 +1,4 @@
+import { Button } from '@heroui/react/button'
 import type { AvalancheProblem, DangerLevel, DayPeriod, SegmentAssessment, Terrain } from '../api/types'
 import { type FlaggedGroup, flaggedSegments } from '../flaggedSegments'
 import { formatAspect, formatAspects } from '../formatting/aspects'
@@ -35,18 +36,19 @@ export function FlaggedSegments({ segments, onShowOnMap }: FlaggedSegmentsProps)
     return <p>{NO_FLAGGED_SEGMENTS_MESSAGE}</p>
   }
   return (
-    <ul aria-label="Tratti segnalati">
+    <ul aria-label="Tratti segnalati" className="flex flex-col gap-3">
       {groups.map((group) => (
-        <li key={group.startMeters}>
+        <li key={group.startMeters} className="flex flex-col items-start gap-1 border-l-4 border-border pl-3">
           <FlaggedGroupItem group={group} />
-          <button
-            type="button"
-            onClick={() => {
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() => {
               onShowOnMap(group)
             }}
           >
             Mostra sulla mappa
-          </button>
+          </Button>
         </li>
       ))}
     </ul>
@@ -61,7 +63,7 @@ function FlaggedGroupItem({ group }: { group: FlaggedGroup }) {
   }
   return (
     <>
-      <p>{groupHeading(group, first)}</p>
+      <p className="font-medium">{groupHeading(group, first)}</p>
       {first.terrain !== null && <p>{terrainText(first.terrain)}</p>}
       {first.dangerLevel !== null && <p>{dangerText(first.dangerLevel, first.dangerLevelPeriod)}</p>}
       <ul>

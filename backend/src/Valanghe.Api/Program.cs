@@ -15,12 +15,15 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(camelCaseEnums));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<RouteValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<PlaceQueryValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<PlaceSearchUnavailableExceptionHandler>();
 builder.Services.AddOpenApi(options => options.AddSchemaTransformer<EnumAsStringSchemaTransformer>());
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton<OutingDatesService>();
-// Transient perché dipende dal modello del terreno, un client HTTP tipizzato (transient).
+// Transient perché dipendono da client HTTP tipizzati (transient): terreno e ricerca dei luoghi.
 builder.Services.AddTransient<RouteAssessmentService>();
+builder.Services.AddTransient<PlaceSearchService>();
 
 var app = builder.Build();
 

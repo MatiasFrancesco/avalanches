@@ -45,6 +45,13 @@ export type GeoPoint = {
   longitude: number
 }
 
+// Tipo del contratto della ricerca (specs/003-path-builder-layout/contracts/openapi.yaml).
+export type Place = {
+  name: string
+  detail: string
+  position: GeoPoint
+}
+
 export type DayPeriod = 'allDay' | 'earlier' | 'later'
 
 export type AvalancheProblem = {

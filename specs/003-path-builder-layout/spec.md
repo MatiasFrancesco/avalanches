@@ -184,7 +184,7 @@ L'utente ha costruito un percorso e non vuole rifarlo la prossima volta: sceglie
 - **SC-004**: I risultati della ricerca di un luogo compaiono entro 2 secondi da quando l'utente smette di scrivere.
 - **SC-005**: Il 100% dei contenuti e dei comandi del contratto della pagina della feature 002 resta disponibile nella nuova struttura.
 - **SC-006**: La pagina non ha violazioni WCAG 2.1 A e AA rilevate dai controlli automatici, è pienamente usabile da 360 px di larghezza, e il percorso si costruisce, si valuta e si salva usando solo la tastiera.
-- **SC-007**: Su mobile la pagina mantiene CLS ≤ 0,1 e INP ≤ 200 ms; LCP è ≤ 2,5 s sulla connessione di prova a 9 Mbps e, sulla 4G lenta, non peggiora rispetto ai 3,2 s attuali.
+- **SC-007**: Su mobile la pagina mantiene CLS ≤ 0,1 e INP ≤ 200 ms; LCP è ≤ 2,5 s sulla connessione di prova a 9 Mbps e, sulla 4G lenta, ≤ 3,7 s (deroga accettata dall'utente dopo la User Story 1; l'obiettivo iniziale era non superare i 3,2 s di prima).
 - **SC-008**: Il 100% dei percorsi salvati si riapre sullo stesso dispositivo, anche dopo aver chiuso e riaperto l'app, con le stesse tappe, le stesse posizioni e lo stesso ordine.
 
 ## Assumptions
@@ -196,7 +196,7 @@ L'utente ha costruito un percorso e non vuole rifarlo la prossima volta: sceglie
 - **Titolo dell'app:** "Valanghe" resta come intestazione della pagina; il wireframe mostra solo il contenuto principale.
 - **Schermo stretto:** il wireframe mostra solo lo schermo largo. Per quello stretto si mantiene l'approccio attuale: una colonna, sotto i 768 px.
 - **Ricerca dei luoghi:** il servizio scelto copre Tirolo, Alto Adige e Trentino ed è utilizzabile gratis con attribuzione. Quanto bene trovi rifugi e passi (SC-003) si verifica all'inizio della User Story 2. I risultati nella zona coperta dai bollettini hanno la precedenza.
-- **Comparsa della mappa con la 4G lenta:** la soglia LCP di 2,5 s su quella connessione è già registrata tra i "Da fare" del progetto e rimandata dall'utente; questa feature non deve peggiorarla.
+- **Comparsa della mappa con la 4G lenta:** la soglia LCP di 2,5 s su quella connessione è già registrata tra i "Da fare" del progetto e rimandata dall'utente. Con la nuova interfaccia si passa da 3,2 a 3,7 s: l'utente ha accettato il peggioramento.
 - **Elenco dei percorsi salvati:** il wireframe non lo mostra, ma senza elenco il salvataggio non sarebbe utilizzabile. Si apre dal pannello; la forma precisa si decide nel piano, con la libreria di componenti.
 - **Durata dei percorsi salvati:** se l'utente cancella i dati del browser, i percorsi salvati vanno persi; è una conseguenza accettata del salvataggio sul dispositivo.
 - **Fuori scope:** account utente e sincronizzazione tra dispositivi, esportazione GPX, calcolo automatico del percorso, nome del luogo per i punti messi sulla mappa, riordino delle tappe per trascinamento, condivisione dei percorsi, nuove fonti di bollettini, modifiche alle regole di valutazione.

@@ -1,5 +1,7 @@
+/* `isolation`: i livelli di Leaflet arrivano a 1000 e coprirebbero i popover e le finestre di HeroUI. */
 .route-map {
   height: 100%;
+  isolation: isolate;
   position: relative;
 }
 
@@ -53,7 +55,12 @@
 
 .route-point {
   background: #ffffff;
-  border: 3px solid #111827;
+  border: 2px solid #111827;
   border-radius: 50%;
   box-sizing: border-box;
+  color: #111827;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
 }

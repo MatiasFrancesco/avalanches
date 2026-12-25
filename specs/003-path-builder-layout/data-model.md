@@ -48,7 +48,7 @@ Un testo non valido lancia `PlaceQueryValidationException`, con `ErrorCode` `pla
 
 | Campo | Tipo | Vincoli |
 |---|---|---|
-| `id` | number | unico nella sessione; identifica la tappa quando l'ordine cambia |
+| `id` | number | unico tra le tappe presenti; una tappa nuova non riusa mai l'id di una presente o appena sostituita; identifica la tappa quando l'ordine cambia |
 | `position` | `GeoPoint \| null` | `null` = tappa vuota |
 | `placeName` | `string \| null` | nome del luogo scelto; sempre `null` se `position` è `null` o viene dalla mappa o da coordinate |
 

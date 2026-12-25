@@ -9,11 +9,11 @@ export function mapClickHandler(onAddPoint: (point: GeoPoint) => void): (event: 
 }
 
 export function markerDragEndHandler(
-  index: number,
-  onMovePoint: (index: number, point: GeoPoint) => void,
+  id: number,
+  onMoveWaypoint: (id: number, position: GeoPoint) => void,
 ): (event: { target: { getLatLng: () => LatLngLike } }) => void {
   return (event) => {
-    onMovePoint(index, toGeoPoint(event.target.getLatLng()))
+    onMoveWaypoint(id, toGeoPoint(event.target.getLatLng()))
   }
 }
 

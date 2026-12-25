@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { OutingDates, RouteAssessment, SegmentAssessment } from './api/types'
+import type { OutingDates, Place, RouteAssessment, SegmentAssessment } from './api/types'
 import { RoutePlanner } from './RoutePlanner'
 import type { AssessRoute } from './useRouteAssessment'
 
@@ -25,6 +25,10 @@ const OUTING_DATES: OutingDates = {
 
 const MAP_CENTER = { latitude: 46.5, longitude: 11.35 }
 const ARROW_UP_KEY_CODE = 38
+const PLACES: Place[] = [
+  { name: 'Ortisei', detail: 'Alto Adige, Italia', position: { latitude: 46.5744, longitude: 11.6719 } },
+  { name: 'Rifugio Puez', detail: 'Badia, Italia', position: { latitude: 46.5894, longitude: 11.8203 } },
+]
 const ASSESSED_STATUS = 'Valutazione pronta: 1 tratti critici, 0 da valutare.'
 
 const CRITICAL_SEGMENT: SegmentAssessment = {
@@ -67,11 +71,71 @@ const ASSESSMENT: RouteAssessment = {
 }
 
 describe('RoutePlanner', () => {
+  it('gathers waypoints, date, bulletin and evaluation in the path panel, in this order', async () => {
+    renderPlanner()
+    await screen.findByRole('radio', { name: /^Oggi/ })
+
+    const panel = within(screen.getByRole('region', { name: 'Costruisci il tuo percorso' }))
+
+    const sections = [
+      panel.getByRole('heading', { level: 2, name: 'Costruisci il tuo percorso' }),
+      panel.getByRole('list', { name: 'Tappe del percorso' }),
+      panel.getByRole('radiogroup', { name: "Data dell'uscita" }),
+      panel.getByRole('region', { name: 'Bollettino' }),
+      panel.getByRole('region', { name: 'Valutazione del percorso' }),
+    ]
+    expect(sections.toSorted(byDocumentOrder)).toEqual(sections)
+  })
+
+  it('nests the section headings under the title of the panel', async () => {
+    renderPlanner()
+    await screen.findByRole('region', { name: 'Mappa del percorso' })
+    await addPointsAtCenter(2)
+    await screen.findByText(ASSESSED_STATUS)
+
+    expect(headingNames(3)).toEqual(['Legenda', 'Bollettino', 'Valutazione del percorso', 'Attrezzatura'])
+    expect(headingNames(4)).toEqual(['Obbligatoria', 'Consigliata'])
+  })
+
+  it('shows the legend between two separators even without a route', () => {
+    renderPlanner()
+
+    const [before, after] = screen.getAllByRole('separator')
+    const legend = [
+      before,
+      screen.getByRole('heading', { level: 3, name: 'Legenda' }),
+      screen.getByRole('list', { name: 'Legenda' }),
+      after,
+    ] as Element[]
+    expect(legend.toSorted(byDocumentOrder)).toEqual(legend)
+  })
+
   it('selects the proposed date and shows bulletin info', async () => {
     renderPlanner()
 
     expect(await screen.findByRole('radio', { name: /^Oggi/ })).toBeChecked()
     expect(within(screen.getByRole('region', { name: 'Bollettino' })).getByText(/Licenza CC BY 4.0/)).toBeInTheDocument()
+  })
+
+  it('starts with one empty waypoint', () => {
+    renderPlanner()
+
+    const waypoints = screen.getByRole('list', { name: 'Tappe del percorso' })
+    expect(within(waypoints).getByRole('combobox', { name: 'Tappa 1' })).toHaveValue('')
+  })
+
+  it('a point added at the map center fills the first empty waypoint', async () => {
+    renderPlanner()
+
+    await addPointsAtCenter(1)
+
+    expect(waypointLabels()).toEqual(['46.50000, 11.35000'])
+  })
+
+  it('lists the route only as waypoints, not as separate points', () => {
+    renderPlanner()
+
+    expect(screen.queryByRole('list', { name: 'Punti del percorso' })).not.toBeInTheDocument()
   })
 
   it('assesses the route after two points and shows status, summary and flagged segments', async () => {
@@ -88,6 +152,48 @@ describe('RoutePlanner', () => {
     expect(assessRoute).toHaveBeenCalledWith(
       { outingDate: '2026-12-22', points: [MAP_CENTER, MAP_CENTER] },
       expect.any(AbortSignal),
+    )
+  })
+
+  it('assesses the route between two waypoints chosen by name', async () => {
+    const assessRoute = assessingRoute()
+    renderPlanner(assessRoute)
+    await screen.findByRole('radio', { name: /^Oggi/ })
+
+    await choosePlace('Tappa 1', 'Ortisei')
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi tappa' }))
+    await choosePlace('Tappa 2', 'Rifugio Puez')
+
+    await waitFor(() => {
+      expect(assessRoute).toHaveBeenCalledWith(
+        { outingDate: '2026-12-22', points: PLACES.map((place) => place.position) },
+        expect.any(AbortSignal),
+      )
+    })
+  })
+
+  it('moves the map to the waypoint placed from the panel', async () => {
+    renderPlanner()
+    await screen.findByRole('region', { name: 'Mappa del percorso' })
+
+    await choosePlace('Tappa 1', 'Ortisei')
+    await addPointsAtCenter(1)
+
+    expect(parseFloat(waypointLabels()[1] ?? '')).toBeCloseTo(46.5744, 2)
+  })
+
+  it('credits the sources of the place search, with links', () => {
+    renderPlanner()
+
+    const credits = screen.getByText(/^Ricerca:/)
+    expect(credits).toHaveTextContent('Ricerca: Powered by Geoapify · © contributori OpenStreetMap')
+    expect(within(credits).getByRole('link', { name: 'Powered by Geoapify' })).toHaveAttribute(
+      'href',
+      'https://www.geoapify.com/',
+    )
+    expect(within(credits).getByRole('link', { name: '© contributori OpenStreetMap' })).toHaveAttribute(
+      'href',
+      'https://www.openstreetmap.org/copyright',
     )
   })
 
@@ -124,7 +230,7 @@ describe('RoutePlanner', () => {
     map.focus()
     await userEvent.keyboard('{Enter}')
 
-    expect(pointItems()).toEqual(['Punto 1: 46.50000, 11.35000'])
+    expect(waypointLabels()).toEqual(['46.50000, 11.35000'])
   })
 
   it('"Annulla ultimo punto" removes the last point', async () => {
@@ -134,17 +240,17 @@ describe('RoutePlanner', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Annulla ultimo punto' }))
 
-    expect(pointItems()).toEqual(['Punto 1: 46.50000, 11.35000'])
+    expect(waypointLabels()).toEqual(['46.50000, 11.35000'])
   })
 
-  it('"Cancella percorso" removes every point', async () => {
+  it('"Cancella percorso" leaves one empty waypoint', async () => {
     renderPlanner()
     await screen.findByRole('radio', { name: /^Oggi/ })
     await addPointsAtCenter(2)
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancella percorso' }))
 
-    expect(pointItems()).toEqual([])
+    expect(waypointLabels()).toEqual([''])
   })
 
   it('adds the point at the current map center after the map moves', async () => {
@@ -154,31 +260,47 @@ describe('RoutePlanner', () => {
     panMapNorth(map)
     await addPointsAtCenter(1)
 
-    expect(latitudeOf(pointItems()[0])).toBeGreaterThan(MAP_CENTER.latitude)
+    expect(parseFloat(waypointLabels()[0] ?? '')).toBeGreaterThan(MAP_CENTER.latitude)
   })
 
-  it('"Sposta al centro della mappa" moves the point under the crosshair', async () => {
+  it('"Sposta la tappa 1 al centro della mappa" moves that waypoint under the crosshair', async () => {
     renderPlanner()
     const map = await screen.findByRole('region', { name: 'Mappa del percorso' })
     await addPointsAtCenter(1)
 
     panMapNorth(map)
-    await userEvent.click(screen.getByRole('button', { name: 'Sposta al centro della mappa' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Sposta la tappa 1 al centro della mappa' }))
 
-    expect(latitudeOf(pointItems()[0])).toBeGreaterThan(MAP_CENTER.latitude)
+    expect(parseFloat(waypointLabels()[0] ?? '')).toBeGreaterThan(MAP_CENTER.latitude)
   })
 
-  it('"Rimuovi" removes that point', async () => {
+  it('"Rimuovi la tappa 1" removes that waypoint', async () => {
     renderPlanner()
-    const map = await screen.findByRole('region', { name: 'Mappa del percorso' })
-    await addPointsAtCenter(1)
-    panMapNorth(map)
     await addPointsAtCenter(1)
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Rimuovi' })[0] as HTMLElement)
+    await userEvent.click(screen.getByRole('button', { name: 'Rimuovi la tappa 1' }))
 
-    expect(pointItems()).toHaveLength(1)
-    expect(latitudeOf(pointItems()[0])).toBeGreaterThan(MAP_CENTER.latitude)
+    expect(waypointLabels()).toEqual([''])
+  })
+
+  it('"Aggiungi tappa" adds an empty waypoint', async () => {
+    renderPlanner()
+    await addPointsAtCenter(1)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi tappa' }))
+
+    expect(waypointLabels()).toEqual(['46.50000, 11.35000', ''])
+  })
+
+  it('"Aggiungi tappa" focuses the new waypoint, which the next point on the map fills', async () => {
+    renderPlanner()
+    await addPointsAtCenter(1)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Aggiungi tappa' }))
+    expect(screen.getByRole('combobox', { name: 'Tappa 2' })).toHaveFocus()
+    await addPointsAtCenter(1)
+
+    expect(waypointLabels()).toEqual(['46.50000, 11.35000', '46.50000, 11.35000'])
   })
 
   it('draws the route points and the assessed segments on the map', async () => {
@@ -192,12 +314,11 @@ describe('RoutePlanner', () => {
     expect(container.querySelectorAll('.route-point')).toHaveLength(2)
   })
 
-  it('shows legend, slopes-above limit and attributions in the evaluation', async () => {
+  it('shows slopes-above limit and attributions in the evaluation', async () => {
     renderPlanner()
     await screen.findByRole('radio', { name: /^Oggi/ })
 
     const evaluation = screen.getByRole('region', { name: 'Valutazione del percorso' })
-    expect(within(evaluation).getByRole('list', { name: 'Legenda' })).toBeInTheDocument()
     expect(within(evaluation).getByText(/non i pendii sovrastanti/)).toBeInTheDocument()
     expect(within(evaluation).getByRole('list', { name: 'Attribuzioni' })).toBeInTheDocument()
   })
@@ -237,7 +358,18 @@ function assessingRoute() {
 }
 
 function renderPlanner(assessRoute: AssessRoute = assessingRoute()) {
-  return render(<RoutePlanner loadOutingDates={() => Promise.resolve(OUTING_DATES)} assessRoute={assessRoute} />)
+  return render(
+    <RoutePlanner
+      loadOutingDates={() => Promise.resolve(OUTING_DATES)}
+      assessRoute={assessRoute}
+      findPlaces={(text) => Promise.resolve({ kind: 'found', places: PLACES.filter((place) => place.name === text) })}
+    />,
+  )
+}
+
+async function choosePlace(field: string, placeName: string) {
+  await userEvent.type(screen.getByRole('combobox', { name: field }), placeName)
+  await userEvent.click(await screen.findByRole('option', { name: new RegExp(`^${placeName}`) }))
 }
 
 async function addPointsAtCenter(count: number) {
@@ -252,14 +384,17 @@ function panMapNorth(map: HTMLElement) {
   fireEvent.keyDown(map, { key: 'ArrowUp', keyCode: ARROW_UP_KEY_CODE })
 }
 
-function latitudeOf(pointText: string | null | undefined): number {
-  const latitude = /^Punto \d+: (?<latitude>[\d.]+),/.exec(pointText ?? '')?.groups?.latitude
-  return Number(latitude)
+function byDocumentOrder(first: Element, second: Element): number {
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 }
 
-function pointItems(): (string | null)[] {
-  const list = screen.getByRole('list', { name: 'Punti del percorso' })
+function headingNames(level: number): (string | null)[] {
+  return screen.queryAllByRole('heading', { level }).map((heading) => heading.textContent)
+}
+
+function waypointLabels(): string[] {
+  const list = screen.getByRole('list', { name: 'Tappe del percorso' })
   return within(list)
-    .queryAllByRole('listitem')
-    .map((item) => item.querySelector('span')?.textContent ?? null)
+    .getAllByRole<HTMLInputElement>('combobox')
+    .map((field) => field.value)
 }

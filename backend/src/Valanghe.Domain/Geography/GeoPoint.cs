@@ -2,8 +2,9 @@ namespace Valanghe.Domain.Geography;
 
 public sealed record GeoPoint
 {
-    private const double MaxLatitude = 90;
-    private const double MaxLongitude = 180;
+    public const double MaxLatitude = 90;
+    public const double MaxLongitude = 180;
+
     private const double MeanEarthRadiusMeters = 6_371_000;
 
     public GeoPoint(double latitude, double longitude)

@@ -1,13 +1,17 @@
+using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Valanghe.Infrastructure.Ingestion;
 using Valanghe.Infrastructure.Persistence;
 using Valanghe.Application.Bulletins;
 using Valanghe.Application.Regions;
 using Valanghe.Application.Routes;
+using Valanghe.Domain.Routes;
+using Valanghe.Infrastructure.Tests.Sources;
 using Valanghe.Infrastructure.Tests.Sources.Mapterhorn;
 using Valanghe.Infrastructure.Repositories;
 using Valanghe.Infrastructure.Sources.EawsRegions;
@@ -19,6 +23,7 @@ namespace Valanghe.Infrastructure.Tests;
 public sealed class DependencyInjectionTests
 {
     private const string ConnectionString = "Host=localhost;Database=valanghe;Username=valanghe;Password=unused";
+    private const string GeoapifyKey = "test-key";
 
     [Fact]
     public void AddInfrastructure_RegistersDatabaseHealthCheckWithThreeSecondTimeout()
@@ -95,6 +100,39 @@ public sealed class DependencyInjectionTests
     }
 
     [Fact]
+    public async Task AddInfrastructure_RegistersAPlaceFinderUsingTheConfiguredKey()
+    {
+        var geoapify = new StubHttpMessageHandler(HttpStatusCode.OK, """{ "results": [] }""");
+        var services = new ServiceCollection();
+        services.AddInfrastructure(CompleteConfiguration());
+        services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(() => geoapify));
+        await using var provider = services.BuildServiceProvider();
+
+        await provider.GetRequiredService<IPlaceFinder>()
+            .FindAsync(new PlaceQuery("Ortisei"), TestContext.Current.CancellationToken);
+
+        Assert.EndsWith($"&apiKey={GeoapifyKey}", Assert.Single(geoapify.RequestedUris).Query, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AddInfrastructure_KeepsTheGeoapifyKeyOutOfTheLogs()
+    {
+        using var logs = new RecordingLoggerProvider();
+        var services = new ServiceCollection()
+            .AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        services.AddInfrastructure(CompleteConfiguration());
+        services.ConfigureHttpClientDefaults(builder => builder.ConfigurePrimaryHttpMessageHandler(
+            () => new StubHttpMessageHandler(HttpStatusCode.OK, """{ "results": [] }""")));
+        await using var provider = services.BuildServiceProvider();
+
+        await provider.GetRequiredService<IPlaceFinder>()
+            .FindAsync(new PlaceQuery("Ortisei"), TestContext.Current.CancellationToken);
+
+        Assert.Contains(logs.Messages, message => message.Contains("api.example.test", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Messages, message => message.Contains(GeoapifyKey, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void AddInfrastructure_RegistersIngestionWorker()
     {
         var services = new ServiceCollection().AddLogging();
@@ -165,6 +203,11 @@ public sealed class DependencyInjectionTests
                 ["Sources:EawsRegions:BaseUrl"] = "https://gitlab.example.test/micro-regions/",
                 ["Sources:EawsRegions:DataVersion"] = "v9.6.0",
                 ["Sources:EawsRegions:RegionPrefixes:0"] = "IT-32-BZ",
+                ["Sources:Geoapify:BaseUrl"] = "https://api.example.test/v1/",
+                ["Sources:Geoapify:ApiKey"] = GeoapifyKey,
+                ["Sources:Geoapify:Language"] = "it",
+                ["Sources:Geoapify:ResultLimit"] = "5",
+                ["Sources:Geoapify:PreferredArea"] = "10.0,45.6,13.0,47.8",
                 ["Ingestion:Interval"] = "00:15:00",
                 ["Http:UserAgent"] = "Valanghe-demo/1.0",
                 ["Http:TimeoutSeconds"] = "10",

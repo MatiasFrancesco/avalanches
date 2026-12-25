@@ -4,12 +4,50 @@ import { interceptPlannerApis } from './fixtures/plannerApis'
 // SC-009: soglia "buona" del Core Web Vital CLS.
 const MAX_CUMULATIVE_LAYOUT_SHIFT = 0.1
 
+// SC-001
+test('at 1280 × 800 the map, title, first waypoint, "Aggiungi tappa" and legend are visible without scrolling', async ({
+  page,
+}) => {
+  await openPlanner(page, { width: 1280, height: 800 })
+
+  const withoutScrolling = { ratio: 1 }
+  await expect(page.getByRole('region', { name: 'Mappa del percorso' })).toBeInViewport(withoutScrolling)
+  await expect(page.getByRole('heading', { name: 'Costruisci il tuo percorso' })).toBeInViewport(withoutScrolling)
+  await expect(page.getByRole('combobox', { name: 'Tappa 1' })).toBeInViewport(withoutScrolling)
+  await expect(page.getByRole('button', { name: 'Aggiungi tappa' })).toBeInViewport(withoutScrolling)
+  await expect(page.getByRole('list', { name: 'Legenda' })).toBeInViewport(withoutScrolling)
+})
+
+// FR-004
+test('at 1280 × 800 the map and the disclaimer stay visible while the panel scrolls', async ({ page }) => {
+  await openPlanner(page, { width: 1280, height: 800 })
+  await expect(page.getByRole('region', { name: 'Bollettino' })).toBeVisible()
+  const attributions = page.getByRole('list', { name: 'Attribuzioni' })
+  await expect(attributions).not.toBeInViewport()
+
+  await attributions.scrollIntoViewIfNeeded()
+
+  await expect(attributions).toBeInViewport()
+  await expect(page.getByRole('region', { name: 'Mappa del percorso' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByText(/^Progetto dimostrativo/)).toBeInViewport({ ratio: 1 })
+})
+
 test('at 1024 px the panels are beside the map', async ({ page }) => {
   await openPlanner(page, { width: 1024, height: 768 })
 
   const { map, evaluation } = await layoutBoxes(page)
 
   expect(evaluation.x).toBeGreaterThanOrEqual(map.x + map.width)
+})
+
+// FR-001
+test('at 768 px the map is still wider than the panel', async ({ page }) => {
+  await openPlanner(page, { width: 768, height: 1024 })
+
+  const { map, evaluation } = await layoutBoxes(page)
+
+  expect(evaluation.x).toBeGreaterThanOrEqual(map.x + map.width)
+  expect(map.width).toBeGreaterThan(evaluation.width)
 })
 
 test('at 375 px the panels are below the map', async ({ page }) => {

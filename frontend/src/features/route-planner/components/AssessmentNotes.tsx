@@ -11,7 +11,7 @@ export function AssessmentNotes({ attributions }: AssessmentNotesProps) {
   return (
     <>
       <p>{SLOPES_ABOVE_LIMIT}</p>
-      <ul aria-label="Attribuzioni">
+      <ul aria-label="Attribuzioni" className="text-xs text-muted">
         {[...attributions, MAP_ATTRIBUTION].map((attribution) => (
           <li key={attribution}>{attribution}</li>
         ))}

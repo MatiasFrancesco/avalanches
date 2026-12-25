@@ -1,3 +1,4 @@
+import { Link } from '@heroui/react/link'
 import { useId } from 'react'
 import type { BulletinInfo as Bulletin } from '../api/types'
 
@@ -17,11 +18,11 @@ export function BulletinInfo({ bulletin }: BulletinInfoProps) {
   const headingId = useId()
 
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>Bollettino</h2>
+    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+      <h3 id={headingId}>Bollettino</h3>
       {bulletin.isExpired && <p>Bollettino scaduto</p>}
       <p>
-        Fonte: {bulletin.sourceName} (<a href={bulletin.sourceUrl}>bollettino originale</a>) · Licenza{' '}
+        Fonte: {bulletin.sourceName} (<Link href={bulletin.sourceUrl} className="underline">bollettino originale</Link>) · Licenza{' '}
         {bulletin.license}
       </p>
       <p>

@@ -1,11 +1,12 @@
 import 'leaflet/dist/leaflet.css'
 import './RouteMap.css'
 import { divIcon, type LeafletEvent, type Path, SVG } from 'leaflet'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import type { GeoPoint, SegmentAssessment } from '../api/types'
 import type { FlaggedGroup } from '../flaggedSegments'
 import { LEVEL_STYLES } from '../levelStyles'
+import type { Waypoint } from '../waypoints/waypoints'
 import { groupBounds } from './groupBounds'
 import { INITIAL_MAP_CENTER } from './initialMapView'
 import { mapClickHandler, markerDragEndHandler } from './mapEventHandlers'
@@ -13,10 +14,11 @@ import { MAP_ATTRIBUTION, MAX_TILE_ZOOM, TILE_URL } from './mapTiles'
 
 type RouteMapProps = {
   onAddPoint: (point: GeoPoint) => void
-  onMovePoint: (index: number, point: GeoPoint) => void
+  onMoveWaypoint: (id: number, position: GeoPoint) => void
   onCenterChange: (center: GeoPoint) => void
-  points?: readonly GeoPoint[]
+  waypoints?: readonly Waypoint[]
   segments?: readonly SegmentAssessment[]
+  focusedPoints?: readonly GeoPoint[] | null
   focusedGroup?: FlaggedGroup | null
 }
 
@@ -27,15 +29,15 @@ const SEGMENT_CLASS = 'route-segment'
 const HIGHLIGHT_CLASS = 'route-segment-highlight'
 const HIGHLIGHT_COLOR = '#facc15'
 const HIGHLIGHT_EXTRA_WEIGHT = 8
-const POINT_ICON_SIZE = 16
-const POINT_ICON = divIcon({ className: 'route-point', iconSize: [POINT_ICON_SIZE, POINT_ICON_SIZE] })
+const WAYPOINT_ICON_SIZE = 24
 
 export function RouteMap({
   onAddPoint,
-  onMovePoint,
+  onMoveWaypoint,
   onCenterChange,
-  points = [],
+  waypoints = [],
   segments = [],
+  focusedPoints = null,
   focusedGroup = null,
 }: RouteMapProps) {
   // SVG esplicito: i tratti restano elementi del DOM anche dove Leaflet ripiegherebbe sul canvas.
@@ -47,6 +49,7 @@ export function RouteMap({
         <AccessibleMapContainer />
         <AddPointOnClickOrEnter onAddPoint={onAddPoint} />
         <ReportCenter onCenterChange={onCenterChange} />
+        {focusedPoints !== null && <FitPoints points={focusedPoints} />}
         {focusedGroup !== null && <FitGroup group={focusedGroup} />}
         {focusedGroup?.segments.map((segment) => (
           <SegmentHighlight key={segment.index} segment={segment} />
@@ -54,21 +57,41 @@ export function RouteMap({
         {segments.map((segment) => (
           <SegmentLine key={segment.index} segment={segment} />
         ))}
-        {points.map((point, index) => (
-          // I punti si gestiscono da tastiera nell'elenco dei punti: i marcatori restano fuori dall'ordine di tabulazione.
-          <Marker
-            key={index}
-            position={toLatLng(point)}
-            icon={POINT_ICON}
-            title={`Punto ${String(index + 1)}`}
-            draggable
-            keyboard={false}
-            eventHandlers={{ dragend: markerDragEndHandler(index, onMovePoint) }}
-          />
-        ))}
+        {waypoints.map(
+          ({ id, position }, index) =>
+            position !== null && (
+              <WaypointMarker key={id} id={id} number={index + 1} position={position} onMove={onMoveWaypoint} />
+            ),
+        )}
       </MapContainer>
       <div className="route-map__crosshair" aria-hidden="true" />
     </div>
+  )
+}
+
+type WaypointMarkerProps = {
+  id: number
+  number: number
+  position: GeoPoint
+  onMove: RouteMapProps['onMoveWaypoint']
+}
+
+// Le tappe si gestiscono da tastiera nel pannello: i marcatori restano fuori dall'ordine di tabulazione.
+function WaypointMarker({ id, number, position, onMove }: WaypointMarkerProps) {
+  // Con un'icona nuova a ogni disegno Leaflet ricreerebbe il marcatore, anche mentre lo si trascina.
+  const icon = useMemo(
+    () => divIcon({ className: 'route-point', html: String(number), iconSize: [WAYPOINT_ICON_SIZE, WAYPOINT_ICON_SIZE] }),
+    [number],
+  )
+  return (
+    <Marker
+      position={toLatLng(position)}
+      icon={icon}
+      title={`Tappa ${String(number)}`}
+      draggable
+      keyboard={false}
+      eventHandlers={{ dragend: markerDragEndHandler(id, onMove) }}
+    />
   )
 }
 
@@ -111,6 +134,17 @@ function FitGroup({ group }: { group: FlaggedGroup }) {
   useEffect(() => {
     map.fitBounds(groupBounds(group))
   }, [map, group])
+  return null
+}
+
+// Un punto solo non ha estensione: senza un limite la mappa si avvicinerebbe tanto da nascondere i dintorni.
+const FOCUSED_POINTS_MAX_ZOOM = 14
+
+function FitPoints({ points }: { points: readonly GeoPoint[] }) {
+  const map = useMap()
+  useEffect(() => {
+    map.fitBounds(points.map(toLatLng), { maxZoom: FOCUSED_POINTS_MAX_ZOOM })
+  }, [map, points])
   return null
 }
 

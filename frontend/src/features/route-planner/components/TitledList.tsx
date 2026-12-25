@@ -14,8 +14,8 @@ export function TitledList({ title, items }: TitledListProps) {
 
   return (
     <>
-      <h3 id={headingId}>{title}</h3>
-      <ul aria-labelledby={headingId}>
+      <h4 id={headingId}>{title}</h4>
+      <ul aria-labelledby={headingId} className="list-disc pl-5">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
