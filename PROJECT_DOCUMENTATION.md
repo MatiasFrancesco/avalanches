@@ -8,7 +8,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) in corso sul branch `003-path-builder-layout`: User Story 1 (struttura della pagina e tappe) completata; User Story 2 (tappe per nome e coordinate) funzionante, con T082 aperto: LCP con la 4G lenta è 4,0 s contro il limite di 3,7 s; salvataggio non iniziato |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) in corso sul branch `003-path-builder-layout`: User Story 1 (struttura della pagina e tappe) completata; User Story 2 (tappe per nome e coordinate) funzionante, con T082 aperto: LCP con la 4G lenta è 4,0 s contro il limite di 3,7 s; User Story 3 (percorsi salvati sul dispositivo) completata. Restano la rifinitura (T101–T105) e le misure di prestazioni da rifare con il PC in carica |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
 | Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`, luoghi da `api.geoapify.com` (facoltativo: serve la chiave `Sources:Geoapify:ApiKey` nei user secrets del progetto Api o nella variabile `Sources__Geoapify__ApiKey`). Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
@@ -51,6 +51,17 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003, User Story 3: percorsi salvati sul dispositivo
+- **Tipo:** Feature
+- **Riferimenti:** `specs/003-path-builder-layout/` (T083–T100) · branch `003-path-builder-layout`
+- **Cosa:**
+  - in fondo al pannello, sempre visibili da 768 px, "Percorsi salvati" e "Salva". Un percorso con almeno due tappe si salva con un nome e resta solo in quel browser;
+  - dall'elenco si riapre un percorso, che viene inquadrato e valutato con la data scelta in quel momento, oppure si elimina;
+  - conferma prima di sostituire un altro percorso, perdere modifiche non salvate o eliminare. Salvare di nuovo il percorso aperto lo aggiorna senza domande;
+  - messaggi per memoria piena o non accessibile; una voce rovinata è segnalata e le altre restano utilizzabili.
+- **Perché:** ritrovare i propri percorsi senza ricostruirli e senza creare un account (FR-017–FR-021).
+- **File principali:** `frontend/src/features/route-planner/` (`saved-routes/`, `waypoints/waypoints.ts`, `PathPanel.tsx`, `RoutePlanner.tsx`), `frontend/src/app/`, `frontend/src/main.tsx`, `frontend/e2e/saved-routes.spec.ts`, `frontend/e2e/layout.spec.ts`.
 
 ### 2026-12-25 — Feature 003, User Story 2: tappe per nome e per coordinate
 - **Tipo:** Feature

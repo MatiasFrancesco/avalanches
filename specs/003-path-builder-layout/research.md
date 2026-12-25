@@ -24,7 +24,7 @@ Documentazione di HeroUI letta con l'MCP `heroui-react` (v3.2.9), condizioni dei
 | Messaggi importanti | `Alert` |
 | Nome del percorso | `Modal` + `TextField` |
 | Percorsi salvati | `Modal` |
-| Conferme | `AlertDialog` |
+| Conferme | `Modal.Dialog` con `role="alertdialog"`, al posto del contenuto della finestra già aperta (in origine `AlertDialog`) |
 | Titoli, testi, link | `Typography`, `Link` |
 
 - **Alternative scartate:** HeroUI v2 (richiede un provider, non è documentata dall'MCP); componenti di HeroUI Pro (a pagamento).

@@ -18,22 +18,34 @@ type PathPanelProps = {
   bulletin: Bulletin | null
   assessment: RouteAssessmentState
   onShowOnMap: (group: FlaggedGroup) => void
+  footer: ReactNode
 }
 
-export function PathPanel({ waypointEditor, outingDatePicker, bulletin, assessment, onShowOnMap }: PathPanelProps) {
+export function PathPanel({
+  waypointEditor,
+  outingDatePicker,
+  bulletin,
+  assessment,
+  onShowOnMap,
+  footer,
+}: PathPanelProps) {
   const headingId = useId()
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 text-sm md:overflow-y-auto md:p-1">
-      <h2 id={headingId}>Costruisci il tuo percorso</h2>
-      {waypointEditor}
-      <Separator />
-      <h3>Legenda</h3>
-      <Legend />
-      <Separator />
-      {outingDatePicker}
-      {bulletin !== null && <BulletinInfo bulletin={bulletin} />}
-      <RouteEvaluation assessment={assessment} onShowOnMap={onShowOnMap} />
-      {assessment.kind === 'assessed' && <EquipmentSection equipment={assessment.assessment.equipment} />}
+    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 text-sm md:min-h-0">
+      {/* Da 768 px scorre solo questa parte: il piede resta fermo (FR-004). */}
+      <div className="flex min-w-0 flex-col gap-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-1">
+        <h2 id={headingId}>Costruisci il tuo percorso</h2>
+        {waypointEditor}
+        <Separator />
+        <h3>Legenda</h3>
+        <Legend />
+        <Separator />
+        {outingDatePicker}
+        {bulletin !== null && <BulletinInfo bulletin={bulletin} />}
+        <RouteEvaluation assessment={assessment} onShowOnMap={onShowOnMap} />
+        {assessment.kind === 'assessed' && <EquipmentSection equipment={assessment.assessment.equipment} />}
+      </div>
+      {footer}
     </section>
   )
 }

@@ -32,6 +32,19 @@ test('at 1280 × 800 the map and the disclaimer stay visible while the panel scr
   await expect(page.getByText(/^Progetto dimostrativo/)).toBeInViewport({ ratio: 1 })
 })
 
+// SC-001, FR-004
+test('at 1280 × 800 "Salva" is visible from the start and stays still while the panel scrolls', async ({ page }) => {
+  await openPlanner(page, { width: 1280, height: 800 })
+  const save = page.getByRole('button', { name: 'Salva', exact: true })
+  await expect(save).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('region', { name: 'Bollettino' })).toBeVisible()
+  const positionBeforeScrolling = await save.boundingBox()
+
+  await page.getByRole('list', { name: 'Attribuzioni' }).scrollIntoViewIfNeeded()
+
+  expect(await save.boundingBox()).toEqual(positionBeforeScrolling)
+})
+
 test('at 1024 px the panels are beside the map', async ({ page }) => {
   await openPlanner(page, { width: 1024, height: 768 })
 

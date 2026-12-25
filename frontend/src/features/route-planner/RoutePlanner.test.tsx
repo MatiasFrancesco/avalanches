@@ -1,8 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OutingDates, Place, RouteAssessment, SegmentAssessment } from './api/types'
 import { RoutePlanner } from './RoutePlanner'
+// Le finestre si caricano in differita: averle già pronte toglie dai test il tempo del primo caricamento.
+import './saved-routes/SavedRoutesDialog'
+import './saved-routes/SaveRouteDialog'
+import { createSavedRouteStore } from './saved-routes/savedRouteStore'
 import type { AssessRoute } from './useRouteAssessment'
 
 const BULLETIN = {
@@ -70,7 +74,13 @@ const ASSESSMENT: RouteAssessment = {
   attributions: [],
 }
 
+const SAVED_ROUTE_STORE = createSavedRouteStore(() => localStorage)
+
 describe('RoutePlanner', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
   it('gathers waypoints, date, bulletin and evaluation in the path panel, in this order', async () => {
     renderPlanner()
     await screen.findByRole('radio', { name: /^Oggi/ })
@@ -351,6 +361,54 @@ describe('RoutePlanner', () => {
 
     expect(container.querySelectorAll('path.route-segment-highlight')).toHaveLength(1)
   })
+
+  it('saves the route from the bottom of the path panel', async () => {
+    renderPlanner()
+    await addPointsAtCenter(2)
+
+    const panel = within(screen.getByRole('region', { name: 'Costruisci il tuo percorso' }))
+    await userEvent.click(panel.getByRole('button', { name: 'Salva' }))
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Nome del percorso' }), '{Enter}')
+
+    expect(await panel.findByText(/^Percorso «.+» salvato su questo dispositivo\.$/)).toBeInTheDocument()
+  })
+
+  it('opens a saved route, shows it on the map and assesses it with the date chosen now', async () => {
+    const [start, end] = PLACES.map(({ name, position }) => ({ position, placeName: name }))
+    SAVED_ROUTE_STORE.save({ name: 'Giro del Puez', savedAt: '2026-12-20T08:00:00.000Z', waypoints: [start!, end!] })
+    const assessRoute = assessingRoute()
+    renderPlanner(assessRoute)
+    await screen.findByRole('region', { name: 'Mappa del percorso' })
+    await userEvent.click(await screen.findByRole('radio', { name: /^Domani/ }))
+
+    await userEvent.click(screen.getByRole('button', { name: 'Percorsi salvati' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Apri Giro del Puez' }))
+
+    expect(waypointLabels()).toEqual(['Ortisei', 'Rifugio Puez'])
+    await waitFor(() => {
+      expect(assessRoute).toHaveBeenLastCalledWith(
+        { outingDate: '2026-12-23', points: PLACES.map((place) => place.position) },
+        expect.any(AbortSignal),
+      )
+    })
+    await addPointsAtCenter(1)
+    expect(parseFloat(waypointLabels()[2] ?? '')).toBeCloseTo(46.58, 1)
+  })
+
+  it('"Cancella percorso" starts a new route, no longer the one that was open', async () => {
+    renderPlanner()
+    await addPointsAtCenter(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }))
+    const nameField = await screen.findByRole('textbox', { name: 'Nome del percorso' })
+    await userEvent.clear(nameField)
+    await userEvent.type(nameField, 'Giro del Puez{Enter}')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancella percorso' }))
+    await addPointsAtCenter(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }))
+
+    expect(await screen.findByRole('textbox', { name: 'Nome del percorso' })).not.toHaveValue('Giro del Puez')
+  })
 })
 
 function assessingRoute() {
@@ -363,6 +421,7 @@ function renderPlanner(assessRoute: AssessRoute = assessingRoute()) {
       loadOutingDates={() => Promise.resolve(OUTING_DATES)}
       assessRoute={assessRoute}
       findPlaces={(text) => Promise.resolve({ kind: 'found', places: PLACES.filter((place) => place.name === text) })}
+      savedRouteStore={SAVED_ROUTE_STORE}
     />,
   )
 }

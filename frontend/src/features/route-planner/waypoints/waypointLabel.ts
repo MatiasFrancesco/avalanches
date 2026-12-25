@@ -1,9 +1,9 @@
 import type { GeoPoint } from '../api/types'
-import type { Waypoint } from './waypoints'
+import type { Waypoint, WaypointLocation } from './waypoints'
 
 const COORDINATE_DECIMALS = 5
 
-export function waypointLabel({ position, placeName }: Waypoint): string {
+export function waypointLabel({ position, placeName }: Waypoint | WaypointLocation): string {
   if (placeName !== null) {
     return placeName
   }

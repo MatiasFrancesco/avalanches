@@ -40,6 +40,6 @@ function toNumber(text: string): number {
   return Number(text.replace(',', '.'))
 }
 
-function isOnEarth({ latitude, longitude }: GeoPoint): boolean {
+export function isOnEarth({ latitude, longitude }: GeoPoint): boolean {
   return Math.abs(latitude) <= MAX_LATITUDE && Math.abs(longitude) <= MAX_LONGITUDE
 }
