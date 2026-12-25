@@ -1,20 +1,24 @@
-import './RoutePlanner.css'
-import { lazy, Suspense, useEffect, useId, useReducer, useState } from 'react'
-import type { Equipment, GeoPoint, OutingDates, RouteAssessment } from './api/types'
-import { AssessmentNotes } from './components/AssessmentNotes'
-import { AssessmentStatus } from './components/AssessmentStatus'
-import { BulletinInfo } from './components/BulletinInfo'
-import { EquipmentPanel } from './components/EquipmentPanel'
-import { FlaggedSegments } from './components/FlaggedSegments'
-import { Legend } from './components/Legend'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import type { GeoPoint, OutingDates } from './api/types'
 import { OutingDatePicker } from './components/OutingDatePicker'
-import { PointList } from './components/PointList'
-import { RouteSummary } from './components/RouteSummary'
-import { UnavailableSegments } from './components/UnavailableSegments'
 import type { FlaggedGroup } from './flaggedSegments'
 import { INITIAL_MAP_CENTER } from './map/initialMapView'
-import { routeDraftReducer } from './routeDraftReducer'
-import { type AssessRoute, type RouteAssessmentState, useRouteAssessment } from './useRouteAssessment'
+import { PathPanel } from './PathPanel'
+import { type AssessRoute, useRouteAssessment } from './useRouteAssessment'
+import { RouteCommands } from './waypoints/RouteCommands'
+import type { FindPlaces } from './waypoints/usePlaceSearch'
+import { WaypointList } from './waypoints/WaypointList'
+import {
+  addEmptyWaypoint,
+  addPoint,
+  clearWaypoints,
+  INITIAL_WAYPOINTS,
+  moveWaypoint,
+  placeWaypoint,
+  removeWaypoint,
+  routePoints,
+  undoLastPoint,
+} from './waypoints/waypoints'
 
 // La mappa (Leaflet) si carica dopo il primo disegno della pagina; il suo spazio è riservato dal CSS (CLS).
 const RouteMap = lazy(() => import('./map/RouteMap').then((module) => ({ default: module.RouteMap })))
@@ -22,116 +26,90 @@ const RouteMap = lazy(() => import('./map/RouteMap').then((module) => ({ default
 type RoutePlannerProps = {
   loadOutingDates: () => Promise<OutingDates>
   assessRoute: AssessRoute
+  findPlaces: FindPlaces
 }
 
-export function RoutePlanner({ loadOutingDates, assessRoute }: RoutePlannerProps) {
+export function RoutePlanner({ loadOutingDates, assessRoute, findPlaces }: RoutePlannerProps) {
   const [outingDates, setOutingDates] = useState<OutingDates | null>(null)
-  const [draft, dispatch] = useReducer(routeDraftReducer, { outingDate: '', points: [] })
+  const [outingDate, setOutingDate] = useState('')
+  const [waypoints, setWaypoints] = useState(INITIAL_WAYPOINTS)
+  // Il centro lo decide la mappa: inquadra questi punti e riporta il nuovo centro con `onCenterChange`.
+  const [focusedPoints, setFocusedPoints] = useState<readonly GeoPoint[] | null>(null)
   const [focusedGroup, setFocusedGroup] = useState<FlaggedGroup | null>(null)
   const [mapCenter, setMapCenter] = useState<GeoPoint>(INITIAL_MAP_CENTER)
-  const assessment = useRouteAssessment(draft, assessRoute)
-  const assessed = assessedRoute(assessment)
+  const assessment = useRouteAssessment({ outingDate, points: routePoints(waypoints) }, assessRoute)
 
   useEffect(() => {
     void loadOutingDates().then((loaded) => {
       setOutingDates(loaded)
-      dispatch({ type: 'setDate', outingDate: loaded.proposedDate })
+      setOutingDate(loaded.proposedDate)
     })
   }, [loadOutingDates])
 
-  const selectedBulletin = outingDates?.dates.find((option) => option.date === draft.outingDate)?.bulletin ?? null
+  const selectedBulletin = outingDates?.dates.find((option) => option.date === outingDate)?.bulletin ?? null
 
   return (
-    <div className="route-planner">
-      <div className="route-planner__setup">
-        {outingDates !== null && (
-          <OutingDatePicker
-            dates={outingDates.dates}
-            selectedDate={draft.outingDate}
-            onChange={(outingDate) => {
-              dispatch({ type: 'setDate', outingDate })
-            }}
-          />
-        )}
-        {selectedBulletin !== null && <BulletinInfo bulletin={selectedBulletin} />}
-      </div>
-      <div className="route-planner__map">
+    <div className="grid gap-4 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,2fr)_minmax(20rem,1fr)] md:grid-rows-[minmax(0,1fr)]">
+      {/* Lo spazio della mappa è riservato prima che Leaflet si carichi (CLS). */}
+      <div className="h-[60vh] min-h-80 md:h-auto md:min-h-0">
         <Suspense fallback={null}>
           <RouteMap
             onAddPoint={(point) => {
-              dispatch({ type: 'addPoint', point })
+              setWaypoints((current) => addPoint(current, point))
             }}
-            onMovePoint={(index, point) => {
-              dispatch({ type: 'movePoint', index, point })
+            onMoveWaypoint={(id, position) => {
+              setWaypoints((current) => moveWaypoint(current, id, position))
             }}
             onCenterChange={setMapCenter}
-            points={draft.points}
-            segments={assessed?.segments ?? []}
+            waypoints={waypoints}
+            segments={assessment.kind === 'assessed' ? assessment.assessment.segments : []}
+            focusedPoints={focusedPoints}
             focusedGroup={focusedGroup}
           />
         </Suspense>
       </div>
-      <div className="route-planner__panels">
-        <PointList
-          points={draft.points}
-          onAddAtCenter={() => {
-            dispatch({ type: 'addPoint', point: mapCenter })
-          }}
-          onUndo={() => {
-            dispatch({ type: 'undoLastPoint' })
-          }}
-          onClear={() => {
-            dispatch({ type: 'clear' })
-          }}
-          onMoveToCenter={(index) => {
-            dispatch({ type: 'movePoint', index, point: mapCenter })
-          }}
-          onRemove={(index) => {
-            dispatch({ type: 'removePoint', index })
-          }}
-        />
-        <RouteEvaluation assessment={assessment} onShowOnMap={setFocusedGroup} />
-        {assessed !== null && <EquipmentSection equipment={assessed.equipment} />}
-      </div>
+      <PathPanel
+        waypointEditor={
+          <>
+            <WaypointList
+              waypoints={waypoints}
+              findPlaces={findPlaces}
+              onAdd={() => {
+                setWaypoints(addEmptyWaypoint)
+              }}
+              onPlace={(id, location) => {
+                setWaypoints((current) => placeWaypoint(current, id, location))
+                setFocusedPoints([location.position])
+              }}
+              onMoveToCenter={(id) => {
+                setWaypoints((current) => moveWaypoint(current, id, mapCenter))
+              }}
+              onRemove={(id) => {
+                setWaypoints((current) => removeWaypoint(current, id))
+              }}
+            />
+            <RouteCommands
+              onAddAtCenter={() => {
+                setWaypoints((current) => addPoint(current, mapCenter))
+              }}
+              onUndo={() => {
+                setWaypoints(undoLastPoint)
+              }}
+              onClear={() => {
+                setWaypoints(clearWaypoints)
+              }}
+            />
+          </>
+        }
+        outingDatePicker={
+          outingDates !== null && (
+            <OutingDatePicker dates={outingDates.dates} selectedDate={outingDate} onChange={setOutingDate} />
+          )
+        }
+        bulletin={selectedBulletin}
+        assessment={assessment}
+        onShowOnMap={setFocusedGroup}
+      />
     </div>
   )
-}
-
-type RouteEvaluationProps = {
-  assessment: RouteAssessmentState
-  onShowOnMap: (group: FlaggedGroup) => void
-}
-
-function RouteEvaluation({ assessment, onShowOnMap }: RouteEvaluationProps) {
-  const headingId = useId()
-  const assessed = assessedRoute(assessment)
-  return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>Valutazione del percorso</h2>
-      <AssessmentStatus state={assessment} />
-      {assessed !== null && (
-        <>
-          <RouteSummary summary={assessed.summary} />
-          <FlaggedSegments segments={assessed.segments} onShowOnMap={onShowOnMap} />
-          <UnavailableSegments segments={assessed.segments} />
-        </>
-      )}
-      <Legend />
-      <AssessmentNotes attributions={assessed?.attributions ?? []} />
-    </section>
-  )
-}
-
-function EquipmentSection({ equipment }: { equipment: Equipment }) {
-  const headingId = useId()
-  return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>Attrezzatura</h2>
-      <EquipmentPanel equipment={equipment} />
-    </section>
-  )
-}
-
-function assessedRoute(assessment: RouteAssessmentState): RouteAssessment | null {
-  return assessment.kind === 'assessed' ? assessment.assessment : null
 }

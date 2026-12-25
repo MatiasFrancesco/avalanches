@@ -8,12 +8,12 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 
 | Voce | Valore |
 |---|---|
-| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) specificata, pianificata e divisa in 105 task sul branch `003-path-builder-layout`: il codice non è ancora iniziato |
+| Fase | Feature 001 (scheletro) su `main` (PR #1): backend con `GET /api/health`, pagina iniziale con lo stato del servizio, test di architettura e `npm test` unico. Resta Lighthouse in modalità Mobile (SC-008). Feature 002 (rischio valanghe lungo un percorso) su `main` (PR #2): tutte le 5 fasi completate (acquisizione di bollettini Euregio e micro-regioni EAWS, persistenza, regole di architettura di Domain e Application; US1: valutazione del percorso via API e pianificatore come pagina principale; US2: attrezzatura da portare; rifinitura e quickstart). Resta aperto SC-009 con la 4G lenta: LCP 3,2 s contro 2,5 s. Feature 003 (nuova struttura della pagina) in corso sul branch `003-path-builder-layout`: User Story 1 (struttura della pagina e tappe) completata; User Story 2 (tappe per nome e coordinate) funzionante, con T082 aperto: LCP con la 4G lenta è 4,0 s contro il limite di 3,7 s; salvataggio non iniziato |
 | Avvio | `npm run dev`: PostgreSQL in Docker (porta 5433), API su 5080, frontend su 5173. Preparazione e comandi nel [README](README.md) |
-| Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`. Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
+| Dipendenze di rete | Serve Internet. API: bollettini da `static.avalanche.report`, micro-regioni EAWS da GitHub, terreno da `tiles.mapterhorn.com`, luoghi da `api.geoapify.com` (facoltativo: serve la chiave `Sources:Geoapify:ApiKey` nei user secrets del progetto Api o nella variabile `Sources__Geoapify__ApiKey`). Browser: mappa da `tile.opentopomap.org`. Se la fonte dei bollettini non risponde si usa l'ultimo bollettino salvato |
 | Comandi | `npm test` (tutti i test), `npm run lint` (build backend con warning come errori + ESLint), `npm --prefix frontend run build` (tipi + build di produzione) |
 | Struttura | `backend/`: `Valanghe.slnx`, `src/` (Api, Application, Domain, Infrastructure), `tests/` (Domain.Tests, Application.Tests, Infrastructure.Tests, Api.Tests, ArchitectureTests). `frontend/`: `src/app/`, `src/features/system-status/`, `src/features/route-planner/`, `src/shared/ui/`, `e2e/` (con `fixtures/`) |
-| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript · Leaflet per la mappa |
+| Stack | Backend .NET 10 (REST, monolite DDD a layer) · PostgreSQL (EF Core) · Frontend React + Vite + TypeScript · HeroUI v3 + Tailwind CSS 4 per l'interfaccia · Leaflet per la mappa |
 | Test | xUnit + Testcontainers + test di architettura (backend); Vitest + Testing Library + Playwright (frontend) |
 | Metodologia | Spec-Driven Development con GitHub Spec Kit v1.5.1 + TDD (red → green → refactor) imposto da Probity |
 | Estensioni Spec Kit | `git` (branching per feature), `bug` (triage dei bug) |
@@ -34,7 +34,7 @@ Questo file raccoglie lo stato del progetto e il registro di **tutte** le modifi
 ## Da fare
 
 - [ ] **Velocizzare la comparsa della mappa con la 4G lenta** (SC-009 della feature 002).
-  - Oggi: LCP 3,2 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,5 s. Misure e metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
+  - Oggi: LCP 4,0 s a 1,6 Mbps, contro la soglia di 2,5 s; a 9 Mbps è 1,9 s. Era 3,2 s prima di HeroUI e 3,7 s dopo la User Story 1 della feature 003 (deroga accettata dall'utente); la ricerca dei luoghi ha aggiunto altri 0,3 s. Misure e metodo in `specs/002-route-avalanche-risk/tasks.md`, T138, scenario 8.
   - Causa: l'elemento LCP è un tile della mappa. I 6 tile iniziali pesano circa 310 KB e partono solo dopo il codice della pagina e poi quello della mappa.
   - Idee da valutare: precaricare il codice della mappa e aprire prima la connessione ai tile (stima: aiuta, ma da solo non basta); caricare meno tile o tile più leggeri all'apertura.
   - Fatto quando: LCP ≤ 2,5 s nella stessa misura o in Lighthouse Mobile, senza peggiorare CLS e INP.
@@ -51,6 +51,39 @@ Le voci più recenti vanno in cima. Formato:
 - **Perché:** motivazione
 - **File principali:** elenco dei file o delle cartelle toccate
 ```
+
+### 2026-12-25 — Feature 003, User Story 2: tappe per nome e per coordinate
+- **Tipo:** Feature
+- **Riferimenti:** `specs/003-path-builder-layout/` (T065, T073–T081; T082 aperto) · branch `003-path-builder-layout`
+- **Cosa:**
+  - ogni tappa si può scrivere: si sceglie un luogo dall'elenco, con mouse o tastiera, oppure si confermano le coordinate con `Invio`. La mappa si sposta sulla tappa e la valutazione parte da sola;
+  - messaggi accanto al campo per testo troppo corto, coordinate fuori intervallo, nessun risultato, luogo non scelto e ricerca non disponibile: in questi casi il percorso non cambia;
+  - attribuzione di Geoapify e OpenStreetMap sempre visibile sotto le tappe;
+  - prova di qualità della ricerca: 19 località su 21, la soglia esatta.
+- **Perché:** costruire un percorso senza cercare i punti sulla mappa (FR-009, FR-010, FR-014–FR-016). Resta aperto il tempo di comparsa della mappa con la 4G lenta: 4,0 s contro il limite di 3,7 s.
+- **File principali:** `frontend/src/features/route-planner/` (`waypoints/WaypointField.tsx`, `waypoints/WaypointList.tsx`, `waypoints/waypointFieldError.ts`, `waypoints/PlaceSearchAttribution.tsx`, `map/RouteMap.tsx`, `RoutePlanner.tsx`), `frontend/src/app/`, `frontend/e2e/places.spec.ts`.
+
+### 2026-12-25 — Feature 003, User Story 2 (parziale): ricerca dei luoghi, senza interfaccia
+- **Tipo:** Feature
+- **Riferimenti:** `specs/003-path-builder-layout/` (T048–T064, T066–T072) · branch `003-path-builder-layout`
+- **Cosa:**
+  - nuovo endpoint `GET /api/places?text=…`, che cerca luoghi e indirizzi con Geoapify; senza chiave o con il servizio non raggiungibile risponde "non disponibile";
+  - nel frontend, lettura delle coordinate scritte a mano e ricerca mentre si digita. Non sono ancora collegate ai campi delle tappe;
+  - lette le condizioni di Geoapify: nome e posizione di un luogo si possono salvare, mantenendo visibile l'attribuzione.
+- **Perché:** la ricerca passa dal backend, così la chiave e l'IP di chi usa l'app non arrivano dove non devono. L'interfaccia aspetta la prova di qualità sulle 21 località (T065), che richiede la chiave.
+- **File principali:** `backend/src/` (`Valanghe.Domain/Routes/`, `Valanghe.Application/Routes/`, `Valanghe.Infrastructure/Sources/Geoapify/`, `Valanghe.Api/Controllers/PlacesController.cs`), `frontend/src/features/route-planner/` (`api/findPlaces.ts`, `waypoints/parseWaypointText.ts`, `waypoints/usePlaceSearch.ts`).
+
+### 2026-12-25 — Feature 003, User Story 1: nuova struttura della pagina
+- **Tipo:** Feature
+- **Riferimenti:** `specs/003-path-builder-layout/` (T001–T047) · branch `003-path-builder-layout`
+- **Cosa:**
+  - mappa a sinistra e pannello "Costruisci il tuo percorso" a destra, con tappe numerate, legenda, data, bollettino, valutazione e attrezzatura; da 768 px scorre solo il pannello;
+  - i punti del percorso sono diventati tappe, anche vuote, con lo stesso numero sulla mappa;
+  - controlli di HeroUI v3 con Tailwind 4; colori corretti per il contrasto e bordo visibile sui campi;
+  - codice della mappa precaricato, connessione anticipata alle tile, stili dei soli componenti usati.
+- **Perché:** è la struttura chiesta nella specifica, e la base per la ricerca dei luoghi e il salvataggio.
+- **Deroga:** LCP con la 4G lenta passa da 3,2 a 3,7 s per il peso di HeroUI. L'utente l'ha accettata e SC-007 è aggiornato.
+- **File principali:** `frontend/src/features/route-planner/` (`PathPanel.tsx`, `RoutePlanner.tsx`, `waypoints/`, `map/RouteMap.tsx`), `frontend/src/app/`, `frontend/vite.config.ts`, `frontend/e2e/`.
 
 ### 2026-12-25 — Feature 003: correzioni dopo l'analisi di coerenza
 - **Tipo:** Feature (spec)

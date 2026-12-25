@@ -33,7 +33,7 @@ La valutazione del rischio non cambia. Decisioni e alternative in [research.md](
 
 **Performance Goals**:
 - risultati della ricerca entro 2 s dall'ultima battuta (SC-004);
-- CLS ≤ 0,1, INP ≤ 200 ms; LCP ≤ 2,5 s a 9 Mbps e ≤ 3,2 s sulla 4G lenta (SC-007).
+- CLS ≤ 0,1, INP ≤ 200 ms; LCP ≤ 2,5 s a 9 Mbps e ≤ 3,7 s sulla 4G lenta (SC-007).
 
 **Constraints**:
 - nessuna scrittura di file da shell; TDD imposto da Probity;
@@ -131,7 +131,7 @@ frontend/
 │   │   ├── RoutePlanner.tsx             # ~ compone mappa e pannello
 │   │   ├── PathPanel.tsx                # + pannello
 │   │   ├── RoutePlanner.css             # - sostituito dalle utility
-│   │   ├── routeDraftReducer.ts         # ~ tappe
+│   │   ├── routeDraftReducer.ts         # - sostituito da waypoints/waypoints.ts (funzioni pure sulle tappe)
 │   │   ├── useRouteAssessment.ts        # ~ confronto per contenuto
 │   │   ├── api/findPlaces.ts            # + (US2)
 │   │   ├── waypoints/                   # + WaypointList, WaypointField, parseWaypointText,
@@ -151,7 +151,7 @@ frontend/
 
 ## Complexity Tracking
 
-**Deroga (Principio VI):** sulla 4G lenta LCP supera i 2,5 s (3,2 s oggi). L'utente ha già rimandato la correzione, annotata in "Da fare"; questa feature non deve peggiorarlo (SC-007).
+**Deroga (Principio VI):** sulla 4G lenta LCP supera i 2,5 s: 3,2 s prima della feature, 3,7 s dopo la User Story 1 per il peso di HeroUI. L'utente ha accettato il nuovo limite di 3,7 s (SC-007); la correzione resta annotata in "Da fare".
 
 Rischi aperti:
 

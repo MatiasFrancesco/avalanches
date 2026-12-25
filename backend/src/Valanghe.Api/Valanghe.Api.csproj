@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Valanghe.Api</RootNamespace>
+    <UserSecretsId>valanghe-api</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

@@ -6,11 +6,11 @@ const SAMPLE_HEIGHT = 12
 
 export function Legend() {
   return (
-    <ul aria-label="Legenda">
+    <ul aria-label="Legenda" className="grid grid-cols-2 gap-x-4 gap-y-1">
       {ATTENTION_LEVELS.map((level) => {
         const style = LEVEL_STYLES[level]
         return (
-          <li key={level}>
+          <li key={level} className="flex items-center gap-2">
             <svg
               width={SAMPLE_WIDTH}
               height={SAMPLE_HEIGHT}

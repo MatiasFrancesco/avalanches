@@ -13,6 +13,7 @@ using Valanghe.Infrastructure.Persistence;
 using Valanghe.Infrastructure.Repositories;
 using Valanghe.Infrastructure.Sources.EawsRegions;
 using Valanghe.Infrastructure.Sources.Euregio;
+using Valanghe.Infrastructure.Sources.Geoapify;
 using Valanghe.Infrastructure.Sources.Mapterhorn;
 
 namespace Valanghe.Infrastructure;
@@ -25,6 +26,7 @@ public static class DependencyInjection
     private const string MigrateOnStartupKey = "Database:MigrateOnStartup";
     private const string EuregioSection = "Sources:Euregio";
     private const string EawsRegionsSection = "Sources:EawsRegions";
+    private const string GeoapifySection = "Sources:Geoapify";
     private const string TerrainSection = "Terrain";
     private const string IngestionSection = "Ingestion";
     private const string HttpUserAgentKey = "Http:UserAgent";
@@ -41,6 +43,7 @@ public static class DependencyInjection
         AddBulletins(services, configuration);
         AddMicroRegions(services, configuration);
         AddTerrain(services, configuration);
+        AddPlaces(services, configuration);
         AddIngestion(services, configuration);
 
         return services;
@@ -95,6 +98,12 @@ public static class DependencyInjection
                 SizeLimit = provider.GetRequiredService<IOptions<TerrainOptions>>().Value.CacheSizeTiles,
             }));
         services.AddHttpClient<ITerrainModel, MapterhornTerrainModel>();
+    }
+
+    private static void AddPlaces(IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<GeoapifyOptions>(configuration.GetSection(GeoapifySection));
+        services.AddHttpClient<IPlaceFinder, GeoapifyPlaceFinder>();
     }
 
     private static void AddIngestion(IServiceCollection services, IConfiguration configuration)

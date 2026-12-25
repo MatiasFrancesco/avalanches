@@ -26,7 +26,7 @@ describe('EquipmentPanel', () => {
 
     render(<EquipmentPanel equipment={equipment} />)
 
-    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+    expect(screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent)).toEqual([
       'Obbligatoria',
       'Consigliata',
       'Consigli',

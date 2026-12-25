@@ -1,15 +1,27 @@
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useLocale } from 'react-aria-components'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SystemStatus } from '../features/system-status/SystemStatus'
 import { App } from './App'
+
+// Spia: il componente resta quello vero, tranne nei test che lo sostituiscono.
+vi.mock('../features/system-status/SystemStatus', { spy: true })
 
 const APP_APIS = {
   loadStatus: () => Promise.resolve({ kind: 'operational' } as const),
   loadOutingDates: () =>
     Promise.resolve({ proposedDate: '2026-12-22', dates: [{ date: '2026-12-22', bulletin: null }] }),
   assessRoute: vi.fn(),
+  findPlaces: vi.fn(),
 }
 
 describe('App', () => {
+  // `restoreMocks` non tocca le spie dei moduli: `mockReset` rimette il componente vero.
+  afterEach(() => {
+    vi.mocked(SystemStatus).mockReset()
+  })
+
   it("mostra un'intestazione con il titolo Valanghe", async () => {
     render(<App {...APP_APIS} />)
 
@@ -17,11 +29,10 @@ describe('App', () => {
     expect(within(banner).getByRole('heading', { level: 1, name: 'Valanghe' })).toBeInTheDocument()
   })
 
-  it('mostra lo stato del servizio nel contenuto principale', async () => {
+  it('shows the service status in the banner', async () => {
     render(<App {...APP_APIS} />)
 
-    const status = within(screen.getByRole('main')).getByRole('status')
-    expect(await within(status).findByText('Servizio operativo')).toBeInTheDocument()
+    expect(await within(screen.getByRole('banner')).findByText('Servizio operativo')).toBeInTheDocument()
   })
 
   it('mostra il disclaimer fuori dalla regione di stato', async () => {
@@ -32,13 +43,34 @@ describe('App', () => {
     expect(screen.getByRole('status')).not.toContainElement(disclaimer)
   })
 
+  it('gives its components the Italian locale even when the browser uses another language', () => {
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
+    vi.mocked(SystemStatus).mockImplementation(function LocaleProbe() {
+      return <p>{useLocale().locale}</p>
+    })
+
+    render(<App {...APP_APIS} />)
+
+    expect(screen.getByText('it-IT')).toBeInTheDocument()
+  })
+
+  it('searches the typed place', async () => {
+    const findPlaces = vi.fn().mockResolvedValue({ kind: 'found', places: [] })
+    render(<App {...APP_APIS} findPlaces={findPlaces} />)
+
+    await userEvent.type(screen.getByRole('combobox', { name: 'Tappa 1' }), 'Ortisei')
+
+    await waitFor(() => {
+      expect(findPlaces).toHaveBeenCalledWith('Ortisei', expect.any(AbortSignal))
+    })
+  })
+
   it('renders the route planner with service status and disclaimer', async () => {
     render(<App {...APP_APIS} />)
 
     const main = screen.getByRole('main')
     expect(await within(main).findByRole('radiogroup', { name: "Data dell'uscita" })).toBeInTheDocument()
     expect(within(main).getByRole('region', { name: 'Valutazione del percorso' })).toBeInTheDocument()
-    expect(within(main).getByRole('status')).toBeInTheDocument()
     expect(within(main).getByText(/Progetto dimostrativo/)).toBeVisible()
   })
 })

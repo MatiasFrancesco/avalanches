@@ -41,29 +41,31 @@ test('dragging a marker moves the point and re-assesses the route', async ({ pag
   const map = await openPlanner(page)
   await drawRoute(map)
   await expect(page.getByText(ASSESSED_STATUS)).toBeVisible()
-  const firstPoint = routePoints(page).first().locator('span')
-  const firstPointBefore = (await firstPoint.textContent()) ?? ''
+  const firstWaypoint = page.getByRole('combobox', { name: 'Tappa 1' })
+  const positionBefore = await firstWaypoint.inputValue()
   const reassessment = page.waitForRequest('**/api/route-assessments')
 
-  await dragBy(page, page.getByTitle('Punto 1'), { x: 40, y: 40 })
+  await dragBy(page, page.getByTitle('Tappa 1'), { x: 40, y: 40 })
 
-  await expect(firstPoint).not.toHaveText(firstPointBefore)
+  await expect(firstWaypoint).not.toHaveValue(positionBefore)
   await reassessment
 })
 
 test('completes the flow with the keyboard only', async ({ page }) => {
   await openPlanner(page)
 
-  await tabTo(page, page.getByRole('radio', { name: /^Oggi/ }))
-  await page.keyboard.press('ArrowDown')
-  await expect(page.getByRole('radio', { name: /^Domani/ })).toBeChecked()
-  await page.keyboard.press('ArrowUp')
+  // Ordine del contratto UI: mappa, tappe, data, valutazione.
   await tabTo(page, page.getByRole('region', { name: 'Mappa del percorso' }))
   await page.keyboard.press('Enter')
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
-
   await expect(routePoints(page)).toHaveCount(2)
+  await tabTo(page, page.getByRole('combobox', { name: 'Tappa 1' }))
+  await tabTo(page, page.getByRole('radio', { name: /^Oggi/ }))
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('radio', { name: /^Domani/ })).toBeChecked()
+  await page.keyboard.press('ArrowUp')
+
   await expect(page.getByText(ASSESSED_STATUS)).toBeVisible()
   await tabTo(page, page.getByRole('button', { name: 'Mostra sulla mappa' }).first())
   await page.keyboard.press('Enter')
@@ -121,7 +123,7 @@ async function drawRoute(map: Locator) {
 }
 
 function routePoints(page: Page): Locator {
-  return page.getByRole('list', { name: 'Punti del percorso' }).getByRole('listitem')
+  return page.getByRole('list', { name: 'Tappe del percorso' }).getByRole('listitem')
 }
 
 async function dragBy(page: Page, target: Locator, offset: { x: number; y: number }) {

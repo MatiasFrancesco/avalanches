@@ -33,17 +33,29 @@ describe('RouteMap', () => {
     expect(onAddPoint).toHaveBeenCalledOnce()
   })
 
-  it('renders a draggable marker for each point', () => {
-    const points = [
-      { latitude: 46.5, longitude: 11.35 },
-      { latitude: 46.51, longitude: 11.36 },
+  it('renders a draggable marker for each placed waypoint', () => {
+    const waypoints = [
+      { id: 0, position: { latitude: 46.5, longitude: 11.35 }, placeName: null },
+      { id: 1, position: { latitude: 46.51, longitude: 11.36 }, placeName: null },
     ]
 
-    const { container } = renderRouteMap({ points })
+    const { container } = renderRouteMap({ waypoints })
 
     const markers = [...container.querySelectorAll('.route-point')]
-    expect(markers.map((marker) => marker.getAttribute('title'))).toEqual(['Punto 1', 'Punto 2'])
+    expect(markers.map((marker) => marker.getAttribute('title'))).toEqual(['Tappa 1', 'Tappa 2'])
     expect(markers.every((marker) => marker.classList.contains('leaflet-marker-draggable'))).toBe(true)
+  })
+
+  it('numbers the markers like the waypoints and draws none for the empty ones', () => {
+    const waypoints = [
+      { id: 5, position: null, placeName: null },
+      { id: 6, position: { latitude: 46.51, longitude: 11.36 }, placeName: null },
+    ]
+
+    const { container } = renderRouteMap({ waypoints })
+
+    const markers = [...container.querySelectorAll('.route-point')]
+    expect(markers.map((marker) => marker.textContent)).toEqual(['2'])
   })
 
   it('renders one polyline per segment with the style of its level', () => {
@@ -72,7 +84,7 @@ describe('RouteMap', () => {
     rerender(
       <RouteMap
         onAddPoint={() => {}}
-        onMovePoint={() => {}}
+        onMoveWaypoint={() => {}}
         onCenterChange={() => {}}
         segments={segments}
         focusedGroup={{ segments, startMeters: 0, endMeters: 50 }}
@@ -97,15 +109,30 @@ describe('RouteMap', () => {
     expect(center.longitude).toBeCloseTo(11.35, 5)
   })
 
+  it('centers the map on the requested points', async () => {
+    const onAddPoint = vi.fn()
+    renderRouteMap({ onAddPoint, focusedPoints: [{ latitude: 46.9, longitude: 11.1 }] })
+
+    mapRegion().focus()
+    await userEvent.keyboard('{Enter}')
+
+    const center = onAddPoint.mock.lastCall?.[0] as { latitude: number; longitude: number }
+    expect(center.latitude).toBeCloseTo(46.9, 2)
+    expect(center.longitude).toBeCloseTo(11.1, 2)
+  })
+
+  it('keeps the surroundings visible when a single point is requested', () => {
+    const { container } = renderRouteMap({ focusedPoints: [{ latitude: 46.9, longitude: 11.1 }] })
+
+    expect(Math.max(...tileLevels(container))).toBe(14)
+  })
+
   it('does not zoom past the last level of the background map', () => {
     const segments = [segment(0, 'critical')]
 
     const { container } = renderRouteMap({ segments, focusedGroup: { segments, startMeters: 0, endMeters: 50 } })
 
-    const tileLevels = [...container.querySelectorAll('img.leaflet-tile')].map((tile) =>
-      Number(new URL(tile.getAttribute('src') ?? '').pathname.split('/')[1]),
-    )
-    expect(Math.max(...tileLevels)).toBe(17)
+    expect(Math.max(...tileLevels(container))).toBe(17)
   })
 
   it('shows the OpenTopoMap attribution', () => {
@@ -118,7 +145,13 @@ describe('RouteMap', () => {
 })
 
 function renderRouteMap(overrides: Partial<ComponentProps<typeof RouteMap>> = {}) {
-  return render(<RouteMap onAddPoint={() => {}} onMovePoint={() => {}} onCenterChange={() => {}} {...overrides} />)
+  return render(<RouteMap onAddPoint={() => {}} onMoveWaypoint={() => {}} onCenterChange={() => {}} {...overrides} />)
+}
+
+function tileLevels(container: HTMLElement): number[] {
+  return [...container.querySelectorAll('img.leaflet-tile')].map((tile) =>
+    Number(new URL(tile.getAttribute('src') ?? '').pathname.split('/')[1]),
+  )
 }
 
 function mapRegion() {

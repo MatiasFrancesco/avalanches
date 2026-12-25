@@ -10,12 +10,12 @@ describe('mapEventHandlers', () => {
     expect(onAddPoint).toHaveBeenCalledWith({ latitude: 46.5, longitude: 11.3 })
   })
 
-  it('marker dragend calls onMovePoint with index and new coordinates', () => {
-    const onMovePoint = vi.fn()
+  it('marker dragend calls onMoveWaypoint with the id and the new coordinates', () => {
+    const onMoveWaypoint = vi.fn()
     const draggedMarker = { getLatLng: () => ({ lat: 46.6, lng: 11.4 }) }
 
-    markerDragEndHandler(2, onMovePoint)({ target: draggedMarker })
+    markerDragEndHandler(2, onMoveWaypoint)({ target: draggedMarker })
 
-    expect(onMovePoint).toHaveBeenCalledWith(2, { latitude: 46.6, longitude: 11.4 })
+    expect(onMoveWaypoint).toHaveBeenCalledWith(2, { latitude: 46.6, longitude: 11.4 })
   })
 })

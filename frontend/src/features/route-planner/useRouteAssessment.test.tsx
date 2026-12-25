@@ -102,6 +102,18 @@ describe('useRouteAssessment', () => {
     expect(result.current).toEqual({ kind: 'assessing' })
   })
 
+  it('keeps the result when a new draft has the same date and coordinates', async () => {
+    const assess = vi.fn<AssessRoute>().mockResolvedValue({ kind: 'failed' })
+    const { result, rerender } = renderHook(({ draft }) => useRouteAssessment(draft, assess), {
+      initialProps: { draft: TWO_POINT_ROUTE },
+    })
+    await act(() => vi.advanceTimersByTimeAsync(ASSESSMENT_DEBOUNCE_MS))
+
+    rerender({ draft: structuredClone(TWO_POINT_ROUTE) })
+
+    expect(result.current).toEqual({ kind: 'failed' })
+  })
+
   it('ignores the result of a request aborted by a later change', async () => {
     let settleFirstRequest: (result: AssessRouteResult) => void = () => {}
     const assess = vi
